@@ -48,7 +48,8 @@ impl Binary {
         1 << self.degree
     }
 
-    /// The product of `a` and `b`, both below 2^m.
+    /// The product of `a` and `b`, both below 2^m. `gf256` and `gf2048` repeat this rule with their
+    /// constants.
     pub(super) const fn multiply(self, a: u16, b: u16) -> u16 {
         let (mut a, b) = (a as u32, b as u32);
         let mut product = 0;

@@ -13,12 +13,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bytemuck"
-version = "1.25.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
-
-[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -119,9 +113,8 @@ dependencies = [
 
 [[package]]
 name = "reed-solomon-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
- "bytemuck",
  "secret-protection-core",
  "sha2",
  "zeroize",
@@ -136,9 +129,9 @@ dependencies = [
 
 [[package]]
 name = "secret-protection-core"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27c89c8b0707b953e159a053fbc22e240ca221010229b5759803c6d314548ef7"
+checksum = "72254c7299488b9826e3e68f973d459bcc7221317ce2646c93385363eff37fe4"
 dependencies = [
  "landlock",
  "libc",

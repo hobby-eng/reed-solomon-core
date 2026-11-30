@@ -2,7 +2,7 @@
 //! known answers of the self-test, a set written and rebuilt with its buffers in the allocator's
 //! memory, and the strict mode's refusal, as a browser gives no protected stack.
 
-use reed_solomon_core::{Buffer, Code, CodeError, Field, protect, self_test, strict};
+use reed_solomon_core::{Buffer, Code, CodeError, Correction, Field, protect, self_test, strict};
 
 /// How many known answers the self-test ran, when every one held and none was left out; else 0.
 /// `run.mjs` asks for exactly 17: the fields, the codes and the shard file give what independent
@@ -22,9 +22,10 @@ pub extern "C" fn known_answers() -> u32 {
     }
 }
 
-/// Five checks of a set of three shards, two of them data: the parity shard, the data rebuilt
-/// from shards 1 and 2, a wrong shard refused, and buffers that report no protection, as the
-/// browser gives none.
+/// Six checks of a set of shards, two of them data: the parity shard, the data rebuilt from
+/// shards 1 and 2, a wrong shard refused, buffers that report no protection, as the browser gives
+/// none, and a wrong byte put right by a correction, whose decoder keeps its lists in the
+/// allocator's memory.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -56,7 +57,35 @@ pub extern "C" fn codes() -> u32 {
     ));
     passed += u32::from(!parity.is_locked() && !parity.is_out_of_dumps());
     passed += u32::from(!parity.is_out_of_children());
-    passed
+    passed + corrected(&code, &data)
+}
+
+/// 1 when a correction finds a byte made wrong in the first data shard, of four shards, two of
+/// them parity, and puts it right; else 0.
+fn corrected(code: &Code, data: &[&[u8]; 2]) -> u32 {
+    let Ok(parity) = code.encode(data, &[2, 3]) else {
+        return 0;
+    };
+    let [first, second] = data.map(<[u8]>::to_vec);
+    let mut shards = [first, second]
+        .into_iter()
+        .chain(parity.iter().map(|shard| shard.as_slice().to_vec()));
+    let (Some(mut first), Some(mut second), Some(mut third), Some(mut fourth)) =
+        (shards.next(), shards.next(), shards.next(), shards.next())
+    else {
+        return 0;
+    };
+    if let Some(byte) = first.get_mut(1) {
+        *byte ^= 0x5A;
+    }
+    let mut given = [
+        (0, first.as_mut_slice()),
+        (1, second.as_mut_slice()),
+        (2, third.as_mut_slice()),
+        (3, fourth.as_mut_slice()),
+    ];
+    let fixed = matches!(code.correct(&mut given), Ok(Correction::Corrected(_)));
+    u32::from(fixed && data.first().is_some_and(|original| first == *original))
 }
 
 /// Three checks of the strict mode, which a browser cannot give its protected stack: a work area
