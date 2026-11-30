@@ -41,13 +41,23 @@ pub(crate) const fn guarded(locked: bool, out_of_dumps: bool, out_of_children: b
     locked && dumps && out_of_children
 }
 
+/// New pages the crate made, refused in the strict mode unless they are `guarded`: dropped, and
+/// so wiped, before anything is written into them.
+pub(crate) fn admitted(guarded: bool) -> Result<(), Shortfall> {
+    match required() && !guarded {
+        true => Err(Shortfall::Unprotected),
+        false => Ok(()),
+    }
+}
+
 use core::fmt;
 use core::ops::{Deref, DerefMut};
 
 /// Bytes of data the crate made, wiped when dropped: a shard, a shard file, rebuilt data. With the
 /// `protect` feature they lie in pages of their own (the allocator's in WebAssembly) that the
-/// system is asked to lock and keep out of dumps and child processes; the methods below say what
-/// it did, and a strict call refuses pages that lack what it requires. `Debug` gives the length
+/// system is asked to lock and keep out of dumps and child processes, on x86-64 and AArch64 Linux
+/// in the kernel's secret memory where it gives it; the methods below say what it did, and a
+/// strict call refuses pages that lack what it requires. `Debug` gives the length
 /// only, and two buffers are compared without stopping at a difference.
 #[derive(Default)]
 pub struct Buffer(Store);
@@ -57,9 +67,7 @@ impl Buffer {
     /// is checked before a byte is written; otherwise the buffer goes, wiped, and is refused.
     pub(crate) fn zeros(length: usize) -> Result<Self, Shortfall> {
         let buffer = Store::zeros(length).map(Self).ok_or(Shortfall::Memory)?;
-        if required() && !buffer.guarded() {
-            return Err(Shortfall::Unprotected);
-        }
+        admitted(buffer.guarded())?;
         Ok(buffer)
     }
 
@@ -83,8 +91,9 @@ impl Buffer {
         self.0.as_mut_slice()
     }
 
-    /// Whether the system keeps the buffer's pages in memory, out of swap; an image written when
-    /// the machine hibernates still holds them. Without the `protect` feature this, like the two
+    /// Whether the system keeps the buffer's pages in memory, out of swap. Pages of the kernel's
+    /// secret memory keep the machine from hibernating while they live; other locked pages go
+    /// into the image a hibernation writes. Without the `protect` feature this, like the two
     /// answers below, holds for an empty buffer only.
     #[must_use]
     pub fn is_locked(&self) -> bool {
@@ -135,9 +144,9 @@ impl fmt::Debug for Buffer {
 
 impl PartialEq for Buffer {
     /// Of two buffers of one length every byte is looked at, whichever differs; buffers of
-    /// different lengths are unequal, their common part read all the same. With `protect` on a
-    /// native system a fixed window of the stack below is cleared after it, best effort
-    /// (docs/TECHNICAL.md, Secrets in memory); WebAssembly clears nothing.
+    /// different lengths are unequal, their common part read all the same. With `protect` a
+    /// fixed window of the stack below is cleared after it, best effort (docs/TECHNICAL.md,
+    /// Secrets in memory).
     fn eq(&self, other: &Self) -> bool {
         crate::cleared(|| {
             let differ = self

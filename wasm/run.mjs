@@ -12,7 +12,7 @@ const digest = createHash("sha256").update(bytes).digest("hex");
 const { instance } = await WebAssembly.instantiate(bytes);
 const groups = [
   ["known_answers", 17],
-  ["codes", 5],
+  ["codes", 6],
   ["strict", 3],
 ];
 

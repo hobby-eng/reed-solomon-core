@@ -12,7 +12,9 @@ const fn mask(bit: u16) -> u16 {
     0_u16.wrapping_sub(bit & 1)
 }
 
-/// The product of `a` and `b`, both below 2,048.
+/// The product of `a` and `b`, both below 2,048. It repeats `Binary::multiply` with the degree
+/// and polynomial as constants, for the same reason as `gf256::multiply`, and the same test
+/// compares them.
 pub(super) const fn multiply(a: u16, b: u16) -> u16 {
     let (mut a, mut product) = (a, 0);
     let mut bit = 0;

@@ -6,6 +6,7 @@
 use super::plan::{Change, ChangeKind, Record};
 use crate::buffer::{Buffer, Shortfall};
 use core::fmt;
+use zeroize::Zeroize;
 
 /// Bytes of one record: the symbol's place (8), its shard's place (8), what the symbol holds (2)
 /// and becomes (2), its kind (1) and three spare bytes, each number low byte first.
@@ -154,15 +155,20 @@ fn write(slot: &mut [u8; RECORD], record: Record) {
         ChangeKind::Filled => 0,
         ChangeKind::Replaced => REPLACED,
     };
+    // The two values' bytes are borrowed, so that no iterator holds a copy, and wiped once
+    // written.
+    let (mut was, mut becomes) = (record.was.to_le_bytes(), record.becomes.to_le_bytes());
     let fields = place(record.symbol)
         .into_iter()
         .chain(place(record.shard))
-        .chain(record.was.to_le_bytes())
-        .chain(record.becomes.to_le_bytes())
+        .chain(was.iter().copied())
+        .chain(becomes.iter().copied())
         .chain([kind]);
     for (byte, field) in slot.iter_mut().zip(fields) {
         *byte = field;
     }
+    was.zeroize();
+    becomes.zeroize();
 }
 
 /// The place and kind that `slot` holds, from their bytes alone: the two values are not read.
@@ -209,11 +215,11 @@ fn read(slot: &[u8; RECORD]) -> Record {
 impl PartialEq for Changes {
     /// The fingerprints and every record are looked at, whichever differs; room not yet used
     /// does not count; lists of different lengths are unequal, their common part read all the
-    /// same. The values are read too, on the caller's stack; with `protect` on a native system a
-    /// fixed window of the stack below is cleared after it, best effort (docs/TECHNICAL.md,
-    /// Secrets in memory); WebAssembly clears nothing. Lists equal in every change but made for
-    /// other shards differ, by their fingerprints, which only `==` compares; `get` and the strict
-    /// mode's `values` show that the changes are the same, not the plans.
+    /// same. The values are read too, on the caller's stack; with `protect` a fixed window of
+    /// the stack below is cleared after it, best effort (docs/TECHNICAL.md, Secrets in memory).
+    /// Lists equal in every change but made for other shards differ, by their fingerprints, which
+    /// only `==` compares; `get` and the strict mode's `values` show that the changes are the
+    /// same, not the plans.
     fn eq(&self, other: &Self) -> bool {
         crate::cleared(|| {
             let differ = self

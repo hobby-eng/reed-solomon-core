@@ -278,3 +278,21 @@ fn protected(changes: &Changes) -> Result<&Changes, Shortfall> {
     all_guarded([changes.guarded()].into_iter())?;
     Ok(changes)
 }
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::Scope;
+    use crate::buffer::{Shortfall, admitted};
+
+    /// New pages are refused for want of protection only inside a strict call, and the call's
+    /// end gives back the ordinary mode.
+    #[test]
+    fn only_a_strict_call_refuses_pages_that_are_not_guarded() {
+        assert_eq!(admitted(false), Ok(()));
+        let scope = Scope::enter();
+        assert_eq!(admitted(false), Err(Shortfall::Unprotected));
+        assert_eq!(admitted(true), Ok(()));
+        drop(scope);
+        assert_eq!(admitted(false), Ok(()));
+    }
+}

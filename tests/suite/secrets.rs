@@ -40,8 +40,10 @@ fn flags_at(address: usize) -> Option<String> {
 }
 
 /// With the `protect` feature every result lies in pages of its own, which the system keeps out
-/// of core dumps (`dd`) and gives a child process as zeros (`wf`), and which are locked (`lo`)
-/// exactly when the buffer says so.
+/// of core dumps (`dd`) and gives a child process as zeros (`wf`), or not at all for the kernel's
+/// secret memory (`sh` with `dc`), and which are locked (`lo`, or secret memory) exactly when the
+/// buffer says so. A test harness has threads, so its process gets ordinary pages;
+/// tests/secret_pages.rs shows secret memory.
 #[cfg(all(feature = "protect", target_os = "linux"))]
 #[test]
 fn with_protect_a_result_lies_in_pages_kept_out_of_core_dumps() {
@@ -56,8 +58,16 @@ fn with_protect_a_result_lies_in_pages_kept_out_of_core_dumps() {
         .unwrap();
     for bytes in files.iter().chain(&shards).chain([&rebuilt.data]) {
         let flags = flags_at(bytes.as_ptr() as usize).unwrap();
-        assert!(flags.contains(" dd") && flags.contains(" wf"), "{flags}");
-        assert_eq!(flags.contains(" lo"), bytes.is_locked(), "{flags}");
+        let secret_memory = flags.contains(" sh") && flags.contains(" dc");
+        assert!(
+            flags.contains(" dd") && (secret_memory || flags.contains(" wf")),
+            "{flags}"
+        );
+        assert_eq!(
+            secret_memory || flags.contains(" lo"),
+            bytes.is_locked(),
+            "{flags}"
+        );
         assert!(bytes.is_out_of_dumps() && bytes.is_out_of_children());
     }
 }
