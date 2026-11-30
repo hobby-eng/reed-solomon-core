@@ -25,7 +25,8 @@ pub(crate) use plan::{Record, apply_changes, fingerprint, sorted_marks, value};
 /// Most bytes of syndromes held at a time, whatever the size of the shards.
 pub(crate) const SYNDROME_BYTES: usize = 1 << 22;
 
-/// What [`Code::correct`] found.
+/// What [`Code::correct`] found, and [`crate::CyclicCode::correct`] too, under `2e + s ≤ parity`;
+/// its `Corrected` counts every lost position it wrote.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Correction {
     /// Exactly `threshold` shards were given: there is nothing to compare them with, and nothing

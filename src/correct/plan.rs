@@ -59,7 +59,7 @@ pub(crate) struct Record {
     pub(crate) kind: ChangeKind,
 }
 
-/// What [`Code::plan`] found. Nothing was changed.
+/// What [`Code::plan`] or [`crate::CyclicCode::plan`] found. Nothing was changed.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Plan {
     /// Exactly `threshold` shards and no mark: there is nothing to compare them with, and nothing

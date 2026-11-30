@@ -14,8 +14,8 @@ What each target is for the crate, and how CI and an audit check it. A release a
 | `aarch64-apple-ios` | Checked and linted by Clippy, not built; no runner tests it yet | Optional until a runner exists | Clippy only | A signed test app on a device: the ordinary and strict paths. |
 | `aarch64-apple-ios-sim` | Checked and linted by Clippy, not built, for apps tested in the simulator; no runner tests it yet | Optional until a runner exists | Clippy only | The simulator, for the cases of the device row it can show. |
 
-Not built: Intel macOS, Windows with the GNU toolchain and 32-bit Linux, which the crate does not test; their code is that of the rows above.
+Not built: Intel macOS, Windows with the GNU toolchain and 32-bit Linux, which the crate does not test; their code is that of the rows above, but for 32-bit Linux, where secret-protection-core gives no secret memory and every buffer lies in ordinary pages.
 
 ## Fuzzing
 
-The five targets under `fuzz/` (`files`, `sets`, `plans`, `calls`, `cyclic`) are linted by CI. `release.yml` runs each for 90 seconds under the sanitizer before it packages a tag, `files` from the whole sets that `fuzz/examples/seeds.rs` writes; a longer campaign is the one `AGENTS.md` gives, before a release and after a change of the decoder, the shard file or a call on sets.
+The five targets under `fuzz/` (`files`, `sets`, `plans`, `calls`, `cyclic`) are linted by CI. `release.yml` runs each for 90 seconds under the sanitizer before it packages a tag, `files` from the whole sets that `fuzz/examples/seeds.rs` writes; `AGENTS.md` gives a local run of 60 seconds a target, before a release and after a change of the decoder, the shard file or a call on sets.

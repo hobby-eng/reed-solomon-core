@@ -8,11 +8,13 @@ Toolchain: Rust 1.99.1 (`rust-toolchain.toml`). On the development machine set `
 
 Fast gates (CORE-43):
 
-- `cargo fmt --check`
+- `cargo fmt --check`, and `dprint check` for the Markdown
 - `cargo clippy --all-targets -- -D warnings`
 - `cargo clippy --no-default-features --features alloc --all-targets -- -D warnings` (buffers in
   the allocator's memory)
 - `cargo clippy --no-default-features -- -D warnings` (the crate without an allocator)
+- `cargo clippy --target wasm32-unknown-unknown -- -D warnings`, and `cargo fmt --check` and
+  `cargo clippy --target wasm32-unknown-unknown -- -D warnings` with `--manifest-path wasm/Cargo.toml`
 - `cargo clippy --no-default-features --target thumbv7em-none-eabihf -- -D warnings`, and with
   `--features alloc`: a target without an operating system (`rustup target add` it first)
 - `cargo test`, and `cargo test --no-default-features --features alloc`
@@ -49,7 +51,8 @@ its own (`owned.rs`), with the search of one word (`decode.rs`); `src/recurrence
 Berlekamp–Massey for both codes; `src/file*` the shard file, its header, checksum and reading, and sets of
 files (`pile`, `set`, `writing`), with the vote that names the files that differ from the rest
 (`set/vote`); `tests/strict/` the strict mode, in a test process of its own whose lock limit
-no other test uses up; `tests/suite/` the tests against an independent implementation, over every choice
+no other test uses up; `tests/secret_pages.rs` a program of one thread, with no test harness,
+whose buffers lie in Linux's secret memory; `tests/suite/` the tests against an independent implementation, over every choice
 of shards, of shard files written apart and damaged, and of sets put together from their files.
 Keep `docs/API.md` in sync with public Rust calls and their contracts. Update
 `docs/TECHNICAL.md` when the algorithms, file format or implementation guarantees change.
@@ -60,8 +63,8 @@ one in the scaling kernel or in the checksum; keep that when changing `src/field
 `src/file/crc32c.rs`. Every buffer that holds data or values that follow from it is wiped
 when let go, every result that holds data and every working buffer of its bytes is a `Buffer`,
 and no `Debug` text shows data; keep that in new code (`docs/TECHNICAL.md`, Secrets in memory).
-A new buffer of data comes from `Buffer::zeros`, which a strict call checks before a byte goes
-in, and the calls of `src/strict*` take a secret only through the sealed `Held` traits; a new
+A new buffer of data comes from `Buffer::zeros`, or for numbers from `Numbers::zeros`, which a
+strict call checks before anything goes in, and the calls of `src/strict*` take a secret only through the sealed `Held` traits; a new
 call that handles data gets its strict counterpart (`docs/TECHNICAL.md`, The strict mode) and runs
 its body in `crate::cleared`, which clears the stack below it with `protect`.
 

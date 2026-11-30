@@ -414,7 +414,7 @@ impl<'s, 'a> Sweep<'s, 'a> {
 /// A run of blocks, one after another, that the same number of shards hold.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stretch {
-    /// The blocks: from the first number to before the last.
+    /// The blocks: the start included, the end excluded.
     pub blocks: Range<u64>,
     /// How many shards hold each of them.
     pub holders: usize,

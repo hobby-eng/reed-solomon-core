@@ -23,10 +23,14 @@ pub enum CodeError {
     Index,
     /// The same shard index twice.
     Repeated,
-    /// Not as many shards as the request needs: exactly the threshold for [`Code::sources`] and
-    /// for the stripes of a [`Sources`], at least the threshold elsewhere.
+    /// A number of shards the request does not take: exactly the threshold for `Code::encode`,
+    /// [`Code::sources`] and the stripes of a [`Sources`], at least the threshold for rebuilding,
+    /// redundancy, correction and plans, and exactly `data`, `parity` or `length` for the cyclic
+    /// codes.
     Count,
-    /// Shards of different lengths, or a length that is not a whole number of symbols.
+    /// Shards of different lengths, or a length that is not a whole number of symbols; for the
+    /// cyclic codes also a word, a room, a remainder, a parity output or a generator of the wrong
+    /// size.
     Length,
     /// A working buffer shorter than the threshold, or a room shorter than [`COMPARED`].
     Buffer,
@@ -34,7 +38,8 @@ pub enum CodeError {
     /// 2,048 or more.
     Symbol,
     /// A symbol marked unreadable that is not among the shards given: a shard past the last one,
-    /// or a symbol past the end of the shards.
+    /// or a symbol past the end of the shards; for the cyclic codes also erasures not in rising
+    /// order and lost places outside the word.
     Mark,
     /// A change that does not fit the shards: a place outside them, a symbol that no longer holds
     /// what the change says was there, or a new value that is not an element of the field.
@@ -117,9 +122,9 @@ impl Code {
     }
 
     /// Takes the shards numbered `indexes` (exactly `threshold` different ones) as sources for others.
-    /// `weights` is working memory of at least `threshold` elements; the cost, `threshold²`
-    /// multiplications, is paid once for any number of shards made later. Fails on a wrong count, a
-    /// short buffer, or a bad or repeated index.
+    /// `weights` is working memory of at least `threshold` elements; the cost, `threshold` times
+    /// `threshold − 1` multiplications and `threshold` inversions, is paid once for any number of
+    /// shards made later. Fails on a wrong count, a short buffer, or a bad or repeated index.
     pub fn sources<'a>(
         &self,
         indexes: &'a [u16],

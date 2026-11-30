@@ -16,7 +16,7 @@ use zeroize::Zeroizing;
 /// A shortened systematic cyclic Reed–Solomon code: `data` shards, then `parity` more that hold
 /// the remainder of the data divided by Π (x + β^(first_root + i)), β = α^root_step, α = x. Each
 /// word is put right while `2e + s ≤ parity`. Unlike [`crate::Code`]'s, its shards have fixed
-/// places: a lost one is filled where it stands, and none can be added later. The README says
+/// places: a lost one is filled where it stands, and none can be added later. docs/API.md says
 /// which to choose; [`CyclicWords`] is the same code without an allocator.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CyclicCode {
