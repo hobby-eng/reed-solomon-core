@@ -209,11 +209,11 @@ fn read(slot: &[u8; RECORD]) -> Record {
 impl PartialEq for Changes {
     /// The fingerprints and every record are looked at, whichever differs; room not yet used
     /// does not count; lists of different lengths are unequal, their common part read all the
-    /// same. The values are read too, on the caller's stack; with `protect` on a native system a
-    /// fixed window of the stack below is cleared after it, best effort (docs/TECHNICAL.md,
-    /// Secrets in memory); WebAssembly clears nothing. Lists equal in every change but made for
-    /// other shards differ, by their fingerprints, which only `==` compares; `get` and the strict
-    /// mode's `values` show that the changes are the same, not the plans.
+    /// same. The values are read too, on the caller's stack; with `protect` a fixed window of
+    /// the stack below is cleared after it, best effort (docs/TECHNICAL.md, Secrets in memory).
+    /// Lists equal in every change but made for other shards differ, by their fingerprints, which
+    /// only `==` compares; `get` and the strict mode's `values` show that the changes are the
+    /// same, not the plans.
     fn eq(&self, other: &Self) -> bool {
         crate::cleared(|| {
             let differ = self

@@ -65,8 +65,9 @@ fn add_products(out: &mut [u8], source: &[u8], product: impl Fn(u64) -> u64) {
         *padded = *byte;
     }
     let mut made = product(u64::from_be_bytes(last)).to_be_bytes();
-    for (out, byte) in out_rest.iter_mut().zip(made) {
-        *out ^= byte;
+    // Through a reference: `zip(made)` would take a copy of the array, which the wipe misses.
+    for (out, byte) in out_rest.iter_mut().zip(&made) {
+        *out ^= *byte;
     }
     last.zeroize();
     made.zeroize();

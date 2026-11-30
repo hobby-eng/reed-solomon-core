@@ -1,60 +1,91 @@
-//! Room for numbers of two bytes in a [`Buffer`]: the decoders cut their short lists from it, so
-//! that the lists lie in the same pages as the data they follow from, and are wiped with them.
+//! Room for numbers of two bytes: the decoders cut their short lists from it. With the `protect`
+//! feature the numbers lie in pages of their own, a `SecretVec` of `secret-protection-core`, as a
+//! [`Buffer`](super::Buffer)'s bytes do; without it, in the allocator's memory. Either is wiped
+//! when let go.
 
-use super::{Buffer, Shortfall};
+use super::Shortfall;
 use core::ops::{Deref, DerefMut};
 
-/// `count` numbers in a buffer of their own, seen through `bytemuck`, which needs no `unsafe`
-/// code of this crate's own.
+#[cfg(feature = "protect")]
+use {super::required, secret_protection_core::SecretVec};
+#[cfg(not(feature = "protect"))]
+use {alloc::vec::Vec, zeroize::Zeroizing};
+
+/// `count` numbers. No numbers take no pages.
 #[derive(Default)]
 pub(crate) struct Numbers {
-    buffer: Buffer,
-    count: usize,
+    #[cfg(feature = "protect")]
+    values: Option<SecretVec<u16>>,
+    #[cfg(not(feature = "protect"))]
+    values: Zeroizing<Vec<u16>>,
 }
 
 impl Numbers {
-    /// `count` zeros, refused as [`Buffer::zeros`] refuses, and when the numbers would not fit.
+    /// `count` zeros, refused as [`Buffer::zeros`](super::Buffer::zeros) refuses: in the strict
+    /// mode the pages must be protected as it requires, which is checked before a number is
+    /// written; otherwise they go, wiped.
+    #[cfg(feature = "protect")]
     pub(crate) fn zeros(count: usize) -> Result<Self, Shortfall> {
-        let buffer = Buffer::zeros(Self::bytes(count))?;
-        let numbers = Self { buffer, count };
-        // `align_to` may leave numbers out of its middle; then the room is refused, not short.
-        if numbers.all().len() < count {
-            return Err(Shortfall::Memory);
+        if count == 0 {
+            return Ok(Self::default());
         }
-        Ok(numbers)
+        let mut values = SecretVec::try_with_capacity(count).map_err(|_| Shortfall::Memory)?;
+        let guarded = super::guarded(
+            values.is_locked(),
+            values.is_out_of_dumps(),
+            values.is_out_of_children(),
+        );
+        if required() && !guarded {
+            return Err(Shortfall::Unprotected);
+        }
+        for _ in 0..count {
+            values.push(0).map_err(|_| Shortfall::Memory)?;
+        }
+        Ok(Self {
+            values: Some(values),
+        })
     }
 
-    /// The bytes [`Numbers::zeros`] asks for: one more than the numbers take, so that they can
-    /// start on an even address whatever the memory.
+    /// `count` zeros, refused when the allocator has no room for them.
+    #[cfg(not(feature = "protect"))]
+    pub(crate) fn zeros(count: usize) -> Result<Self, Shortfall> {
+        let mut values = Zeroizing::new(Vec::new());
+        values
+            .try_reserve_exact(count)
+            .map_err(|_| Shortfall::Memory)?;
+        values.resize(count, 0);
+        Ok(Self { values })
+    }
+
+    /// The bytes [`Numbers::zeros`] asks for.
     pub(crate) const fn bytes(count: usize) -> usize {
-        match count {
-            0 => 0,
-            _ => count.saturating_mul(2).saturating_add(1),
-        }
-    }
-
-    /// The buffer's bytes from their first even address, as numbers.
-    fn all(&self) -> &[u16] {
-        bytemuck::pod_align_to::<u8, u16>(self.buffer.as_slice()).1
-    }
-
-    fn all_mut(&mut self) -> &mut [u16] {
-        bytemuck::pod_align_to_mut::<u8, u16>(self.buffer.as_mut_slice()).1
+        count.saturating_mul(size_of::<u16>())
     }
 }
 
 impl Deref for Numbers {
     type Target = [u16];
 
+    #[cfg(feature = "protect")]
     fn deref(&self) -> &[u16] {
-        self.all().get(..self.count).unwrap_or_default()
+        self.values.as_deref().unwrap_or_default()
+    }
+
+    #[cfg(not(feature = "protect"))]
+    fn deref(&self) -> &[u16] {
+        &self.values
     }
 }
 
 impl DerefMut for Numbers {
+    #[cfg(feature = "protect")]
     fn deref_mut(&mut self) -> &mut [u16] {
-        let count = self.count;
-        self.all_mut().get_mut(..count).unwrap_or_default()
+        self.values.as_deref_mut().unwrap_or_default()
+    }
+
+    #[cfg(not(feature = "protect"))]
+    fn deref_mut(&mut self) -> &mut [u16] {
+        &mut self.values
     }
 }
 
@@ -63,13 +94,12 @@ mod tests {
     use super::Numbers;
 
     #[test]
-    fn the_room_holds_its_numbers_from_an_even_address() {
+    fn the_room_holds_its_numbers() {
         let mut room = Numbers::zeros(3).unwrap();
         assert_eq!(*room, [0, 0, 0]);
         room.copy_from_slice(&[7, 8, 9]);
         assert_eq!(*room, [7, 8, 9]);
-        assert_eq!(room.as_ptr().align_offset(2), 0);
-        assert_eq!((Numbers::bytes(3), Numbers::bytes(0)), (7, 0));
+        assert_eq!((Numbers::bytes(3), Numbers::bytes(0)), (6, 0));
         assert!(Numbers::zeros(0).unwrap().is_empty());
     }
 }

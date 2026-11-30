@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- secret-protection-core 0.3.0, which `reed_solomon_core::protect` passes on with every change of its 0.3 line. Three of them break code built for its 0.2 line: `Protection::ALL` is two entries longer, `SecretError` has the variant `NotGuaranteed` and is `#[non_exhaustive]`, and `Worker` is neither `Send` nor `Sync`. So this crate's version moves to 0.3.0 too.
+- With `protect`, the short lists the decoders keep lie in a `SecretVec<u16>` of pages of their own, as numbers, where they were a buffer of bytes seen as numbers. `bytemuck` is no longer a dependency, and a list takes no extra byte to start on an even address.
+- The clearing of the stack after each call that works on data comes from secret-protection-core 0.3.0. It writes its frames twice, as one pass left a few bytes of each frame unwritten on 32-bit x86, Apple's AArch64 and Windows. It clears on WebAssembly too, where it cleared nothing. It stops 16 KiB above the end of the thread's stack, and clears nothing where the system does not give that end.
+- The product of a shard's last bytes is wiped where it was made: the loop that added it to the parity took a copy of the array, which the wipe missed.
+
 ## 0.2.0 — 2026-11-26
 
 - secret-protection-core 0.2.0, which `reed_solomon_core::protect` passes on with every change of its 0.2 line, such as the new field of `OpenChannels`, the protection `FolderWrites` in `Protection::ALL`, and a Linux worker that has another thread at its start being refused: its changelog has them all. This crate's own interface does not change. The strict calls take the protection crate's `Secret` and `WorkArea`, so a program that uses secret-protection-core itself must resolve to the same copy: 0.2 from the same source, as two copies of one version, say from crates.io and from git, are different types. `Cargo.lock` and the fuzz lockfile hold secret-protection-core 0.2.0 from crates.io.

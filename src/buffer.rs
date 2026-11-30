@@ -135,9 +135,9 @@ impl fmt::Debug for Buffer {
 
 impl PartialEq for Buffer {
     /// Of two buffers of one length every byte is looked at, whichever differs; buffers of
-    /// different lengths are unequal, their common part read all the same. With `protect` on a
-    /// native system a fixed window of the stack below is cleared after it, best effort
-    /// (docs/TECHNICAL.md, Secrets in memory); WebAssembly clears nothing.
+    /// different lengths are unequal, their common part read all the same. With `protect` a
+    /// fixed window of the stack below is cleared after it, best effort (docs/TECHNICAL.md,
+    /// Secrets in memory).
     fn eq(&self, other: &Self) -> bool {
         crate::cleared(|| {
             let differ = self
