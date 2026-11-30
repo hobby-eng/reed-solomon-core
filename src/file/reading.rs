@@ -56,9 +56,8 @@ pub enum Block<'a> {
 impl PartialEq for Block<'_> {
     /// Intact blocks of one length are equal when every byte is, all of them looked at whichever
     /// differs; of different lengths they are unequal, their common part read all the same. For
-    /// intact blocks with `protect` on a native system a fixed window of the stack below is
-    /// cleared after it, best effort (docs/TECHNICAL.md, Secrets in memory); WebAssembly clears
-    /// nothing.
+    /// intact blocks with `protect` a fixed window of the stack below is cleared after it, best
+    /// effort (docs/TECHNICAL.md, Secrets in memory).
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::Intact(own), Self::Intact(others)) => crate::cleared(|| {

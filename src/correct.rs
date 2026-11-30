@@ -667,13 +667,17 @@ fn remove(shards: &mut [(u16, &mut [u8])], position: usize, at: usize, symbol: u
 /// Removes `error` from the symbol of `symbol` bytes at byte `at` of `shard`: the error is added,
 /// which in the field takes it out.
 pub(crate) fn remove_error(shard: &mut [u8], at: usize, symbol: usize, error: u16) {
-    // The last `symbol` bytes of the error, high byte first.
-    let error = error.to_be_bytes();
-    let error = error.iter().skip(error.len() - symbol);
+    // The last `symbol` bytes of the error, high byte first, wiped once added.
+    let mut error = error.to_be_bytes();
     let bytes = shard.get_mut(at..at + symbol);
-    for (byte, e) in bytes.into_iter().flatten().zip(error) {
+    for (byte, e) in bytes
+        .into_iter()
+        .flatten()
+        .zip(error.iter().skip(2 - symbol))
+    {
         *byte ^= e;
     }
+    error.zeroize();
 }
 
 /// Bytes of one stripe of each syndrome, so that `spare` syndromes take at most
@@ -722,7 +726,7 @@ mod tests {
         let elements =
             decoder.points.capacity() + decoder.weights.capacity() + decoder.factors.capacity();
         elements * size_of::<u16>()
-            + Numbers::bytes(decoder.room.len())
+            + size_of_val(&*decoder.room)
             + decoder.syndromes.len()
             + decoder.changed.capacity() * size_of::<usize>()
     }

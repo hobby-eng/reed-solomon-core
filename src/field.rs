@@ -182,6 +182,27 @@ impl Field {
 mod tests {
     use super::*;
 
+    /// GF(2^8) and GF(2^11) repeat the rule of a binary field with their constants: every product
+    /// of GF(2^8), and every element of GF(2^11) times a spread of factors, is the binary field's.
+    #[test]
+    fn the_fixed_fields_multiply_as_their_binary_fields() {
+        let bytes = Binary::checked(8, 0x11D);
+        for a in 0..=u8::MAX {
+            for b in 0..=u8::MAX {
+                assert_eq!(
+                    u16::from(gf256::multiply(a, b)),
+                    bytes.multiply(a.into(), b.into())
+                );
+            }
+        }
+        let words = Binary::checked(11, 0x805);
+        for a in 0..2048 {
+            for b in (0..2048).step_by(37).chain([2047]) {
+                assert_eq!(gf2048::multiply(a, b), words.multiply(a, b), "{a} {b}");
+            }
+        }
+    }
+
     /// Degree, polynomial, a, b, a · b and 1 / b, computed apart from this crate with tables of
     /// logarithms in Python.
     const PRODUCTS: [(u8, u32, u16, u16, u16, u16); 17] = [

@@ -10,7 +10,9 @@ const fn mask(bit: u16) -> u16 {
     0_u16.wrapping_sub(bit & 1)
 }
 
-/// The product of `a` and `b`.
+/// The product of `a` and `b`. It repeats `Binary::multiply` with the degree and polynomial as
+/// constants, a fixed count of rounds for the field most shards use, which `examples/timing.rs`
+/// checks in the compiled code; `the_fixed_fields_multiply_as_their_binary_fields` compares them.
 pub(super) const fn multiply(a: u8, b: u8) -> u8 {
     let (mut a, b) = (a as u16, b as u16);
     let mut product = 0;

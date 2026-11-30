@@ -65,8 +65,9 @@ fn add_products(out: &mut [u8], source: &[u8], product: impl Fn(u64) -> u64) {
         *padded = *byte;
     }
     let mut made = product(u64::from_be_bytes(last)).to_be_bytes();
-    for (out, byte) in out_rest.iter_mut().zip(made) {
-        *out ^= byte;
+    // Through a reference: `zip(made)` would take a copy of the array, which the wipe misses.
+    for (out, byte) in out_rest.iter_mut().zip(&made) {
+        *out ^= *byte;
     }
     last.zeroize();
     made.zeroize();
@@ -97,7 +98,9 @@ const fn doubled_pairs(word: u64) -> u64 {
 }
 
 /// `out ^= factor · source` in GF(2^11), two bytes per symbol, the high byte first, every
-/// symbol below 2,048.
+/// symbol below 2,048. It repeats `add_scaled_binary` with the field's masks and reduction as
+/// constants, which the compiler folds into the kernel of the word code;
+/// `whole_shards_of_words_scale_as_their_symbols_do` checks it symbol by symbol.
 pub(super) fn add_scaled_words(out: &mut [u8], source: &[u8], factor: u16) {
     match factor {
         0 => {}
@@ -123,7 +126,8 @@ pub(super) fn add_scaled_words(out: &mut [u8], source: &[u8], factor: u16) {
 }
 
 /// `out ^= factor · source` in GF(2^m) by its polynomial, one byte per symbol up to `m = 8`, two
-/// above. Every lane of a word is doubled at once, without carries crossing lanes.
+/// above. Every lane of a word is doubled at once, without carries crossing lanes. The kernels
+/// of GF(2^8) and GF(2^11) repeat this rule with their constants.
 pub(super) fn add_scaled_binary(out: &mut [u8], source: &[u8], factor: u16, field: Binary) {
     let degree = field.degree();
     let ones = if degree <= 8 { LANE_ONES } else { PAIR_ONES };
