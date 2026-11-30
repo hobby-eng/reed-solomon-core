@@ -12,6 +12,7 @@
 | [AUD-008](AUD-008-2026-11-24.md) · [JSON](AUD-008-2026-11-24.json) | 2026-11-24 | `23968f4` + README-only `15643f2` | Expanded complete-source review: 166 files, 182 public operations, AUD-007 fix verification and independent completeness challenge | 3 low; none release-blocking; execution and provenance limits recorded explicitly |
 | [AUD-009](AUD-009-2026-11-26.md) · [JSON](AUD-009-2026-11-26.json) | 2026-11-26 | `4ababf97cabe` + working tree `f4791153c044` | Full V2 audit of the library and integrated SPC 0.2.0 paths | 8 new findings. Public equality bypasses the ordinary stack wrapper. AUD-007-DOC001 reopened. |
 | [AUD-010](AUD-010-2026-11-26.md) · [JSON](AUD-010-2026-11-26.json) | 2026-11-26 | `4ababf97cabe` + working tree `3f2552537404` | Follow-up V2 audit of the integrated protection and CI changes | 6 Low findings. The comparison paths now use stack clearing. |
+| [0.3.0](0.3.0.md) · [JSON](0.3.0.json) | 2026-11-30 | AUD-011 at `8671e17`, AUD-012 at `17b044d` | Version 0.3.0: Codex's and Kimi's full V2 audits of the move to secret-protection-core 0.3 | AUD-011: three Low, fixed and verified by AUD-012, which found none and is INCOMPLETE for native CI and a short fuzz budget. AUD-013, a review of the move to 0.3.1, found one Low documentation finding, fixed. |
 
 The coverage of the current tree is in [Test coverage](../COVERAGE.md); each audit records the coverage of the tree it reviewed.
 
