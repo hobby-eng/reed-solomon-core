@@ -11,7 +11,7 @@ use crate::field::Field;
 use alloc::vec::Vec;
 use core::ops::Deref;
 use sha2::{Digest as _, Sha256};
-use zeroize::Zeroizing;
+use zeroize::{Zeroize, Zeroizing};
 
 /// A symbol known to be unreadable: a gap at this place, whatever element of the field its bytes
 /// hold. They must still hold one, such as zero: a value outside the field is refused with
@@ -215,14 +215,12 @@ pub(crate) fn apply_changes(
         let bytes = shards
             .get_mut(record.shard)
             .and_then(|(_, bytes)| bytes.get_mut(start..start + symbol));
-        let new = record.becomes.to_be_bytes();
-        for (byte, &b) in bytes
-            .into_iter()
-            .flatten()
-            .zip(new.iter().skip(new.len() - symbol))
-        {
+        // The new symbol's bytes, high byte first, wiped once written.
+        let mut new = record.becomes.to_be_bytes();
+        for (byte, &b) in bytes.into_iter().flatten().zip(new.iter().skip(2 - symbol)) {
             *byte = b;
         }
+        new.zeroize();
     }
     Ok(())
 }

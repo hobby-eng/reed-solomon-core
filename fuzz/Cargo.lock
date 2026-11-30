@@ -191,9 +191,9 @@ dependencies = [
 
 [[package]]
 name = "secret-protection-core"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72254c7299488b9826e3e68f973d459bcc7221317ce2646c93385363eff37fe4"
+checksum = "288d21b2b184cb1e9e73ed046cbcf3efa52a29bb203fcc3aa35be0fb3c31cc91"
 dependencies = [
  "landlock",
  "libc",

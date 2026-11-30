@@ -1,13 +1,13 @@
 //! Room for numbers of two bytes: the decoders cut their short lists from it. With the `protect`
 //! feature the numbers lie in pages of their own, a `SecretVec` of `secret-protection-core`, as a
-//! [`Buffer`](super::Buffer)'s bytes do; without it, in the allocator's memory. Either is wiped
-//! when let go.
+//! [`Buffer`](super::Buffer)'s bytes do, in the kernel's secret memory where Linux gives it;
+//! without it, in the allocator's memory. Either is wiped when let go.
 
 use super::Shortfall;
 use core::ops::{Deref, DerefMut};
 
 #[cfg(feature = "protect")]
-use {super::required, secret_protection_core::SecretVec};
+use secret_protection_core::SecretVec;
 #[cfg(not(feature = "protect"))]
 use {alloc::vec::Vec, zeroize::Zeroizing};
 
@@ -30,14 +30,11 @@ impl Numbers {
             return Ok(Self::default());
         }
         let mut values = SecretVec::try_with_capacity(count).map_err(|_| Shortfall::Memory)?;
-        let guarded = super::guarded(
+        super::admitted(super::guarded(
             values.is_locked(),
             values.is_out_of_dumps(),
             values.is_out_of_children(),
-        );
-        if required() && !guarded {
-            return Err(Shortfall::Unprotected);
-        }
+        ))?;
         for _ in 0..count {
             values.push(0).map_err(|_| Shortfall::Memory)?;
         }
