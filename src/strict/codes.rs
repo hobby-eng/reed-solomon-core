@@ -177,6 +177,13 @@ impl CyclicCode {
         strict(|| self.0.encode(&data))
     }
 
+    /// As [`crate::CyclicCode::encode_word`]: the word's data symbols in one [`Held`] buffer, its
+    /// parity symbols in a protected one.
+    pub fn encode_word(&self, data: &dyn Held) -> Result<Buffer, CodeError> {
+        let data = one(data)?;
+        strict(|| self.0.encode_word(data))
+    }
+
     /// As [`crate::CyclicCode::agrees`].
     pub fn agrees(&self, shards: &[&dyn Held]) -> Result<bool, CodeError> {
         let shards = held(shards)?;

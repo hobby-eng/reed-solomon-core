@@ -62,6 +62,99 @@ fn the_code_in_given_memory_is_the_code_that_allocates() {
     }
 }
 
+/// One word encoded in numbers has the check symbols of the same word in bytes, in every field
+/// and shape, and is a word of the code: putting it right writes nothing.
+#[test]
+fn one_word_in_numbers_has_the_checks_of_the_word_in_bytes() {
+    for (field, data, parity, first, step) in shapes() {
+        let mut generator = vec![0; parity + 1];
+        let words = CyclicWords::new(field, data, parity, first, step, &mut generator).unwrap();
+        let width = field.symbol_bytes();
+        for seed in 0..12_u64 {
+            let given: Vec<Vec<u8>> = (0..data)
+                .map(|i| symbols(field, bytes(seed * 97 + i as u64, width)))
+                .collect();
+            let mut checks = vec![vec![0xEE; width]; parity];
+            let mut outs: Vec<&mut [u8]> = checks.iter_mut().map(Vec::as_mut_slice).collect();
+            let mut remainder = vec![0; parity];
+            words
+                .encode(&views(&given), &mut outs, &mut remainder)
+                .unwrap();
+            let mut parities = vec![0xEEEE; parity];
+            words.encode_word(&words_of(&given), &mut parities).unwrap();
+            assert_eq!(parities, words_of(&checks), "{field:?}");
+            // The owned code gives the same symbols as bytes, from the word as bytes.
+            let code = CyclicCode::new(field, data, parity, first, step).unwrap();
+            let made = code.encode_word(&given.concat()).unwrap();
+            assert_eq!(*made, checks.concat(), "{field:?}");
+            let mut whole: Vec<u16> = words_of(&given).into_iter().chain(parities).collect();
+            let kept = whole.clone();
+            let mut room = vec![0; CyclicWords::room(parity)];
+            assert_eq!(words.correct_word(&mut whole, &[], &mut room), Ok(Some(0)));
+            assert_eq!(whole, kept);
+        }
+    }
+}
+
+/// A word in bytes of another length, or with a symbol outside the field, makes no parity.
+#[test]
+fn a_word_in_bytes_is_refused_before_anything_is_made() {
+    let code = CyclicCode::new(Field::Gf2048, 3, 2, 1, 1).unwrap();
+    assert_eq!(
+        code.encode_word(&[0, 1, 0, 2]).err(),
+        Some(CodeError::Length)
+    );
+    assert_eq!(
+        code.encode_word(&[0, 1, 0, 2, 0, 3, 0]).err(),
+        Some(CodeError::Length)
+    );
+    assert_eq!(
+        code.encode_word(&[0, 1, 0x08, 0, 0, 3]).err(),
+        Some(CodeError::Symbol)
+    );
+    assert_eq!(
+        code.encode_word(&[0, 1, 0x07, 0xFF, 0, 3]).unwrap().len(),
+        4
+    );
+}
+
+/// The repair words of MHFE-REPAIR-1 as published, made from each container's numbers in place.
+#[test]
+fn the_repair_words_of_mhfe_are_made_in_numbers() {
+    for (data, parities) in MHFE {
+        for (index, published) in parities.iter().enumerate() {
+            let parity = 2 * (index + 1);
+            let mut generator = vec![0; parity + 1];
+            let code = CyclicWords::new(Field::Gf2048, data.len(), parity, 1, 1, &mut generator);
+            let mut made = vec![0; parity];
+            code.unwrap().encode_word(data, &mut made).unwrap();
+            assert_eq!(made, *published);
+        }
+    }
+}
+
+/// A word of the wrong length, a check of the wrong length and a symbol outside the field are
+/// refused before anything is written.
+#[test]
+fn a_word_in_numbers_is_refused_before_anything_is_written() {
+    let mut generator = vec![0; 3];
+    let code = CyclicWords::new(Field::Gf2048, 3, 2, 1, 1, &mut generator).unwrap();
+    let mut parity = [0xEEEE; 2];
+    assert_eq!(
+        code.encode_word(&[1, 2], &mut parity),
+        Err(CodeError::Length)
+    );
+    assert_eq!(
+        code.encode_word(&[1, 2, 3], &mut [0; 3]),
+        Err(CodeError::Length)
+    );
+    assert_eq!(
+        code.encode_word(&[1, 2048, 3], &mut parity),
+        Err(CodeError::Symbol)
+    );
+    assert_eq!(parity, [0xEEEE; 2]);
+}
+
 /// The repairs of MHFE-REPAIR-1 as published, each word put right in place, its room wiped.
 #[test]
 fn the_repairs_of_mhfe_put_one_word_right_in_place() {
