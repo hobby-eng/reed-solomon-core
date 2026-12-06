@@ -1,10 +1,10 @@
 # Test coverage
 
-On 2026-11-30 UTC the tests of version 0.3.0 covered **98.29%** of the source lines that LLVM reports for the Linux x86-64 build with the default features (6,282 of 6,391). The run passed every test the build has: 53 unit tests, 157 tests of the public interface (`tests/suite`), 9 tests of the strict mode (`tests/strict`), which runs in a test process of its own, and the 2 checks of `tests/secret_pages.rs`, a program of one thread whose buffers lie in the kernel's secret memory.
+On 2026-12-07 UTC the tests of version 0.4.0 covered **97.44%** of the source lines that LLVM reports for the Linux x86-64 build with the default features (6,633 of 6,807). The run passed every test the build has: 55 unit tests, 185 tests of the public interface (`tests/suite`), 14 tests of the strict mode (`tests/strict`), which runs in a test process of its own, and the 2 checks of `tests/secret_pages.rs`, a program of one thread whose buffers lie in the kernel's secret memory.
 
 ## Measurement
 
-Rust 1.99.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-44-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source is version 0.3.0 as committed in `56aa41872a6c2309d4d2b65ad08c3f033e515eb2`, with two test threads; the SHA-256 fingerprint of its inputs is `e2434ecc5a0e26dab2418f73b521eea9b1a9cc17b0cc28d9fa4c5f7faee7bf65`. The commits after it, up to the release of 0.3.0, change comments and documents only. Version 0.4.0 changes the code, the tests, the dependencies and the compiler; its coverage is measured before its release.
+Rust 1.100.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-44-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source is version 0.4.0 as committed in `0cb1086da15d308f577277ba62b8e45037aef134`, with two test threads; the SHA-256 fingerprint of its inputs is `0452a2fe639a5d5d0d1c2b58ccb5d46bcd525d99f5d8f8160446657c4285cb63`. The commits after it change documents only.
 
 What the figure leaves out:
 
@@ -28,41 +28,44 @@ The figure sums the lines of the files under `src/`. For the source fingerprint,
 
 | File                     | Covered lines | Measured lines | Coverage |
 | ------------------------ | ------------: | -------------: | -------: |
-| `src/buffer.rs`          |            82 |             82 |  100.00% |
-| `src/buffer/numbers.rs`  |            32 |             33 |   96.97% |
-| `src/buffer/pages.rs`    |            27 |             27 |  100.00% |
-| `src/code.rs`            |           190 |            202 |   94.06% |
-| `src/code/owned.rs`      |           107 |            108 |   99.07% |
-| `src/correct.rs`         |           702 |            704 |   99.72% |
-| `src/correct/changes.rs` |           209 |            209 |  100.00% |
+| `src/buffer.rs`          |            76 |             76 |  100.00% |
+| `src/buffer/numbers.rs`  |            29 |             32 |   90.62% |
+| `src/buffer/pages.rs`    |            36 |             36 |  100.00% |
+| `src/code.rs`            |           199 |            212 |   93.87% |
+| `src/code/owned.rs`      |           152 |            154 |   98.70% |
+| `src/correct.rs`         |           682 |            688 |   99.13% |
+| `src/correct/changes.rs` |           199 |            201 |   99.00% |
 | `src/correct/errors.rs`  |            27 |             27 |  100.00% |
-| `src/correct/plan.rs`    |           292 |            295 |   98.98% |
+| `src/correct/plan.rs`    |           279 |            283 |   98.59% |
 | `src/cyclic.rs`          |            10 |             10 |  100.00% |
-| `src/cyclic/decode.rs`   |           235 |            237 |   99.16% |
-| `src/cyclic/owned.rs`    |           309 |            312 |   99.04% |
-| `src/cyclic/words.rs`    |           191 |            192 |   99.48% |
-| `src/field.rs`           |           242 |            242 |  100.00% |
-| `src/field/binary.rs`    |            63 |             69 |   91.30% |
-| `src/field/gf2048.rs`    |            70 |             70 |  100.00% |
-| `src/field/gf256.rs`     |            58 |             58 |  100.00% |
-| `src/field/gf65536.rs`   |            64 |             64 |  100.00% |
-| `src/field/lanes.rs`     |           118 |            118 |  100.00% |
-| `src/field/proof.rs`     |           106 |            120 |   88.33% |
-| `src/file.rs`            |           106 |            115 |   92.17% |
-| `src/file/crc32c.rs`     |            28 |             28 |  100.00% |
-| `src/file/facts.rs`      |           151 |            151 |  100.00% |
-| `src/file/header.rs`     |           273 |            276 |   98.91% |
-| `src/file/pile.rs`       |            49 |             50 |   98.00% |
-| `src/file/reading.rs`    |           160 |            163 |   98.16% |
-| `src/file/set.rs`        |           451 |            476 |   94.75% |
-| `src/file/set/shards.rs` |           392 |            398 |   98.49% |
-| `src/file/set/sink.rs`   |            58 |             58 |  100.00% |
-| `src/file/set/vote.rs`   |           340 |            343 |   99.13% |
-| `src/file/writing.rs`    |           214 |            216 |   99.07% |
-| `src/list.rs`            |            52 |             52 |  100.00% |
-| `src/recurrence.rs`      |            40 |             40 |  100.00% |
-| `src/self_test.rs`       |           284 |            292 |   97.26% |
-| `src/stack.rs`           |            59 |             59 |  100.00% |
-| `src/strict.rs`          |           133 |            134 |   99.25% |
-| `src/strict/codes.rs`    |           152 |            152 |  100.00% |
-| `src/strict/files.rs`    |           206 |            209 |   98.56% |
+| `src/cyclic/decode.rs`   |           229 |            234 |   97.86% |
+| `src/cyclic/owned.rs`    |           322 |            330 |   97.58% |
+| `src/cyclic/words.rs`    |           208 |            210 |   99.05% |
+| `src/field.rs`           |           231 |            231 |  100.00% |
+| `src/field/binary.rs`    |           115 |            121 |   95.04% |
+| `src/field/gf2048.rs`    |            68 |             68 |  100.00% |
+| `src/field/gf256.rs`     |            56 |             56 |  100.00% |
+| `src/field/gf65536.rs`   |            63 |             63 |  100.00% |
+| `src/field/lanes.rs`     |           112 |            112 |  100.00% |
+| `src/field/proof.rs`     |            97 |            111 |   87.39% |
+| `src/file.rs`            |            97 |            107 |   90.65% |
+| `src/file/crc32c.rs`     |            25 |             25 |  100.00% |
+| `src/file/facts.rs`      |           150 |            150 |  100.00% |
+| `src/file/header.rs`     |           266 |            269 |   98.88% |
+| `src/file/pile.rs`       |            45 |             48 |   93.75% |
+| `src/file/reading.rs`    |           151 |            154 |   98.05% |
+| `src/file/set.rs`        |           432 |            457 |   94.53% |
+| `src/file/set/shards.rs` |           372 |            379 |   98.15% |
+| `src/file/set/sink.rs`   |            54 |             54 |  100.00% |
+| `src/file/set/vote.rs`   |           338 |            341 |   99.12% |
+| `src/file/writing.rs`    |           202 |            206 |   98.06% |
+| `src/list.rs`            |            50 |             52 |   96.15% |
+| `src/recurrence.rs`      |            36 |             37 |   97.30% |
+| `src/self_test.rs`       |           300 |            308 |   97.40% |
+| `src/sharing.rs`         |           210 |            224 |   93.75% |
+| `src/sharing/groups.rs`  |            88 |             92 |   95.65% |
+| `src/stack.rs`           |            62 |             62 |  100.00% |
+| `src/strict.rs`          |           103 |            105 |   98.10% |
+| `src/strict/codes.rs`    |           173 |            173 |  100.00% |
+| `src/strict/files.rs`    |           203 |            208 |   97.60% |
+| `src/strict/sharing.rs`  |            86 |            101 |   85.15% |

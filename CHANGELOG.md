@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-07
 
 - secret-protection-core 0.4.0, which `reed_solomon_core::protect` passes on with every change of its 0.4 line, so the crate becomes 0.4.0; it needs Rust 1.100, as that crate does.
 - The strict calls run as strict work of secret-protection-core 0.4.0, which holds every buffer it makes meanwhile on the thread to the guarantees a call asks, this crate's own and those it makes for itself, and refuses one that lacks them before a secret goes in. The crate's own flag of the strict mode and its own check of each new buffer are gone. A strict call inside a program's own strict work that asks as much runs on that work's stack, and its refusal is the program's too.
