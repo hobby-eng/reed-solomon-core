@@ -13,7 +13,8 @@ const { instance } = await WebAssembly.instantiate(bytes);
 const groups = [
   ["known_answers", 17],
   ["codes", 6],
-  ["strict", 3],
+  ["words", 3],
+  ["strict", 4],
 ];
 
 console.log(`Node ${process.version}, V8 ${process.versions.v8}, module SHA-256 ${digest}`);
