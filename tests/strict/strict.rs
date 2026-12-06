@@ -541,6 +541,16 @@ fn skip(why: &str) {
     eprintln!("skipped: {why}");
 }
 
+/// Says in the test log that a check the system could show was made, so that a log tells a run
+/// that reached it from one that was skipped.
+#[expect(
+    clippy::print_stderr,
+    reason = "a check made under a condition says so in the test log"
+)]
+fn reached(what: &str) {
+    eprintln!("reached: {what}");
+}
+
 /// `length` bytes of 0xEE in a secret: an output that a refusal must leave as it was.
 fn filled(length: usize) -> Secret {
     let mut secret = Secret::zeroed(length);
@@ -563,7 +573,21 @@ struct Ready {
     whole: Secret,
 }
 
-/// The inputs, or `None` if the plan of one gap with one spare shard lists no change.
+/// The value of `answer`, or `None` where the system did not protect memory as the strict mode
+/// requires (`unprotected`); a refusal for any other reason fails the test.
+fn protected<T, E: core::fmt::Debug + PartialEq>(
+    answer: Result<T, E>,
+    unprotected: E,
+) -> Option<T> {
+    match answer {
+        Ok(value) => Some(value),
+        Err(error) if error == unprotected => None,
+        Err(error) => panic!("refused for another reason than protection: {error:?}"),
+    }
+}
+
+/// The inputs, or `None` where the lock limit holds less than they need; a plan of one gap with
+/// one spare shard always lists a change, and any other refusal fails the test.
 fn ready() -> Option<Ready> {
     let refs: [&[u8]; 2] = [b"ab", b"cd"];
     let made = Code::new(Field::Gf256, 2)
@@ -577,16 +601,20 @@ fn ready() -> Option<Ready> {
         shard: 0,
         symbol: 0,
     };
-    let Ok(Plan::Changes(plan)) = code.plan(&shown, &[mark]) else {
-        return None;
+    let plan = match code.plan(&shown, &[mark]) {
+        Ok(Plan::Changes(plan)) => plan,
+        Ok(_) => panic!("one gap with one spare shard is a change"),
+        Err(CodeError::Unprotected) => return None,
+        Err(error) => panic!("refused for another reason than protection: {error:?}"),
     };
     let cyclic = strict::CyclicCode::new(Field::Gf2048, 2, 2, 1, 1).unwrap();
     let [first, second] = [0x123_u16, 0x456].map(|word| secret(&word.to_be_bytes()));
-    let check = cyclic.encode(&[&first, &second]).unwrap();
+    let check = protected(cyclic.encode(&[&first, &second]), CodeError::Unprotected)?;
     let word = [first, second, secret(&check[0]), secret(&check[1])];
     let data = secret(b"twenty-six bytes of a text");
     let digest = DataDigest::Sha256;
-    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest).unwrap();
+    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest);
+    let facts = protected(facts, FileError::Unprotected)?;
     let pieces: Vec<&[u8]> = b"twenty-six bytes of a text\0".chunks(9).collect();
     let shard = Code::new(Field::Gf256, 3).unwrap().encode(&pieces, &[3]);
     let length = usize::try_from(facts.file_len()).unwrap();
@@ -712,10 +740,13 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
         return skip("the lock limit is lowered on Linux only");
     }
     if std::env::var_os("STRICT_CHILD").is_none() {
-        // The child's soft lock limit is lowered to 4 MiB where the hard one allows it.
+        // The child's soft lock limit is lowered to 4 MiB where it is higher; a lower one, which
+        // the test inherited, is kept as it is.
         let name = "strict::strict_calls_refuse_memory_the_system_does_not_protect";
+        let lower = "l=$(ulimit -S -l); if [ \"$l\" = unlimited ] || [ \"$l\" -gt 4096 ]; then \
+                     ulimit -S -l 4096 2>/dev/null; fi; exec \"$0\" \"$@\"";
         let status = std::process::Command::new("sh")
-            .args(["-c", "ulimit -S -l 4096 2>/dev/null; exec \"$0\" \"$@\""])
+            .args(["-c", lower])
             .arg(std::env::current_exe().unwrap())
             .args([name, "--exact", "--test-threads=1", "--nocapture"])
             .env("STRICT_CHILD", "1")
@@ -725,23 +756,43 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
         return;
     }
     let code = strict::Code::new(Field::Gf256, 2).unwrap();
-    // Two data shards and every input, locked while the limit has room.
+    // Two data shards and every input, locked while the limit has room. A hard limit too small for
+    // them leaves no limit to spend: the test says so, before a strict call could refuse them.
     let data = [secret(&[7; 256 * 1024]), secret(&[9; 256 * 1024])];
     let small = [secret(&[1; 16]), secret(&[2; 16])];
-    let mut ready = ready().unwrap();
-    let files = ready.facts.files(&ready.data, &[0, 1, 2, 3]).unwrap();
+    if !data.iter().chain(&small).all(Held::guarded) {
+        return skip("the lock limit holds less than the data shards");
+    }
+    let short = "the lock limit holds less than the inputs of every call";
+    let Some(mut ready) = ready() else {
+        return skip(short);
+    };
+    let made = ready.facts.files(&ready.data, &[0, 1, 2, 3]);
+    let Some(files) = protected(made, FileError::Unprotected) else {
+        return skip(short);
+    };
     let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
-    let pile = strict::Pile::new(&held).unwrap();
+    let Some(pile) = protected(strict::Pile::new(&held), FileError::Unprotected) else {
+        return skip(short);
+    };
     // A set of one shard of 192 KiB in one block: a rebuild holds a block of 192 KiB.
     let big = secret(&vec![5; 192 * 1024]);
     let facts = strict::SetFacts::new(Field::Gf256, b"big", 1, 192 * 1024, 192 * 1024, None);
-    let big_files = facts.unwrap().files(&big, &[0]).unwrap();
+    let Some(big_files) = protected(facts.unwrap().files(&big, &[0]), FileError::Unprotected)
+    else {
+        return skip(short);
+    };
     drop(big);
     let big_held: [&dyn Held; 1] = [&big_files[0]];
-    let big_pile = strict::Pile::new(&big_held).unwrap();
+    let Some(big_pile) = protected(strict::Pile::new(&big_held), FileError::Unprotected) else {
+        return skip(short);
+    };
+    // The outputs are protected before the limit is spent, so that a refusal below is the
+    // call's own buffer's, not the output's.
     let mut big_out = filled(192 * 1024);
-    if !data.iter().chain(&small).all(Held::guarded) {
-        return skip("the lock limit holds less than the data shards");
+    let outputs = [&big_out, &ready.out, &ready.whole, &ready.piece];
+    if !outputs.iter().all(|output| Held::guarded(*output)) {
+        return skip("the lock limit holds less than the outputs of every call");
     }
     // Pages of 64 KiB, then of 4 KiB, until one is not locked: then the limit is spent.
     let (mut fillers, mut pages) = (Vec::new(), Vec::new());
@@ -805,6 +856,7 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
     // With the room back, the same call is made.
     fillers.clear();
     assert_eq!(code.encode(&given, &[2]).unwrap().len(), 1);
+    reached("every strict call refused under a spent lock limit");
 }
 
 /// What a program shows before the work: the code, the facts of a set, the header of a file, its
