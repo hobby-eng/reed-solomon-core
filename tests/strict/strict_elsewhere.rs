@@ -1,4 +1,4 @@
-//! The strict mode where the system gives no protected stack, as on Windows: a code is made and
+//! The strict mode where the system gives no protected stack: a code is made and
 //! its public facts read, but every call on the bytes of shards refuses and writes nothing,
 //! whether or not the system protected its inputs.
 

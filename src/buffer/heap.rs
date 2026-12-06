@@ -8,11 +8,13 @@ use zeroize::Zeroizing;
 pub(super) struct Store(Zeroizing<Vec<u8>>);
 
 impl Store {
-    pub(super) fn zeros(length: usize) -> Option<Self> {
+    pub(super) fn zeros(length: usize) -> Result<Self, super::Shortfall> {
         let mut bytes = Zeroizing::new(Vec::new());
-        bytes.try_reserve_exact(length).ok()?;
+        bytes
+            .try_reserve_exact(length)
+            .map_err(|_| super::Shortfall::Memory)?;
         bytes.resize(length, 0);
-        Some(Self(bytes))
+        Ok(Self(bytes))
     }
 
     pub(super) fn as_slice(&self) -> &[u8] {

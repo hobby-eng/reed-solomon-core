@@ -3,6 +3,9 @@
 ## Unreleased
 
 - secret-protection-core 0.4.0, which `reed_solomon_core::protect` passes on with every change of its 0.4 line, so the crate becomes 0.4.0; it needs Rust 1.100, as that crate does.
+- The strict calls run as strict work of secret-protection-core 0.4.0, which holds every buffer it makes meanwhile on the thread to the guarantees a call asks, this crate's own and those it makes for itself, and refuses one that lacks them before a secret goes in. The crate's own flag of the strict mode and its own check of each new buffer are gone. A strict call inside a program's own strict work that asks as much runs on that work's stack, and its refusal is the program's too.
+- The strict calls work on Windows, on the protected stack secret-protection-core 0.4.0 gives there; they refused every secret before.
+- A buffer the protection crate refuses for a guarantee is refused as `Unprotected`, where it was taken for a shortage of memory.
 - The clearing of the stack after each call that works on data comes from secret-protection-core 0.4.0. It also zeroes the registers a call may change, on x86-64, 32-bit x86 and AArch64, before and after its passes, and it stops 20 KiB above the end of the thread's stack, where it stopped 16 KiB above it.
 - sha2 0.11.3 and zeroize 1.9.2 at least, the newest; the fuzz targets take libfuzzer-sys 0.4.13, CI dprint 0.66.1 with its newest plugins, and the release's fuzz runs nightly-2026-12-06.
 
