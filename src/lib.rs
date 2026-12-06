@@ -1,8 +1,8 @@
 //! Reed–Solomon coding for sets of shards: data cut into `k` shards becomes up to 2^m shards in a
 //! field GF(2^m) ([`Field`]), and any `k` of them rebuild it. It can also find and fix wrong
-//! symbols, keep shards in files that survive damage, and check data against its SHA-256. The
-//! crate holds no `unsafe` code; examples are in docs/API.md, tests/suite/examples.rs and
-//! tests/strict/example.rs.
+//! symbols, share a secret by Shamir's scheme, which is the same code, keep shards in files that
+//! survive damage, and check data against its SHA-256. The crate holds no `unsafe` code; examples
+//! are in docs/API.md, tests/suite/examples.rs and tests/strict/example.rs.
 
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
@@ -23,6 +23,8 @@ mod file;
 mod list;
 mod recurrence;
 mod self_test;
+#[cfg(feature = "alloc")]
+mod sharing;
 #[cfg(feature = "protect")]
 mod stack;
 #[cfg(feature = "protect")]
@@ -66,3 +68,5 @@ pub use file::{
 /// also isolates its process (`protect::Isolation`) or keeps buffers of its own in such pages.
 #[cfg(feature = "protect")]
 pub use secret_protection_core as protect;
+#[cfg(feature = "alloc")]
+pub use sharing::{Group, GroupReport, GroupShares, ShareCheck, ShareReport, Sharing};

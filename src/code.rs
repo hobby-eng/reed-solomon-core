@@ -54,6 +54,10 @@ pub enum CodeError {
     /// In the strict mode, memory a secret would pass through is not protected as that mode
     /// requires: given by the caller, or made by the system for the call. Nothing was written.
     Unprotected,
+    /// Shares of a secret that do not agree, or whose digest of the secret does not hold: some
+    /// share is wrong or belongs to another secret. `Sharing::report` names it where the
+    /// shares allow.
+    Check,
 }
 
 impl fmt::Display for CodeError {
@@ -73,6 +77,7 @@ impl fmt::Display for CodeError {
             Self::Memory => "the system gave no memory for the call",
             Self::Shape => "the lengths, field or roots make no cyclic code",
             Self::Unprotected => "the strict mode found memory the system does not protect",
+            Self::Check => "the shares do not agree, or their digest of the secret does not hold",
         })
     }
 }

@@ -1,5 +1,6 @@
-//! GF(2^m) for a degree from 2 to 16 chosen by the program, with a primitive polynomial of that
-//! degree. Products and inverses use masks and fixed chains, never tables or branches on an
+//! GF(2^m) for a degree from 2 to 16 chosen by the program, with an irreducible polynomial of that
+//! degree, such as the primitive ones the cyclic codes need or the polynomial of AES. Products and
+//! inverses use masks and fixed chains, never tables or branches on an
 //! element, except that zero has no inverse; `examples/timing.rs` checks that the compiled code
 //! keeps them so.
 
@@ -17,18 +18,32 @@ pub(super) const STANDARD: [u32; 15] = [
     0x1100B,
 ];
 
-/// A field GF(2^m) by a primitive polynomial: what [`crate::Field::binary`] makes when the
+/// A field GF(2^m) by an irreducible polynomial: what [`crate::Field::binary`] makes when the
 /// program chooses a field other than the three that have names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Binary {
     degree: u8,
     polynomial: u32,
+    /// Whether the powers of x are every nonzero element.
+    primitive: bool,
 }
 
 impl Binary {
     /// The field, after the checks of [`crate::Field::binary`].
-    pub(super) const fn checked(degree: u8, polynomial: u32) -> Self {
-        Self { degree, polynomial }
+    pub(super) fn checked(degree: u8, polynomial: u32) -> Self {
+        let primitive = primitive(degree, polynomial);
+        Self {
+            degree,
+            polynomial,
+            primitive,
+        }
+    }
+
+    /// Whether the polynomial is primitive: the powers of x are every nonzero element, as the
+    /// cyclic codes need. The polynomial of AES, 0x11B, is irreducible but not primitive.
+    #[must_use]
+    pub const fn primitive(self) -> bool {
+        self.primitive
     }
 
     /// `m`: the bits of an element.
@@ -87,6 +102,25 @@ const fn mask(bit: u32) -> u32 {
     core::hint::black_box(0_u32.wrapping_sub(bit & 1))
 }
 
+/// Whether `polynomial` is an irreducible polynomial of degree `degree`: x^degree is its highest
+/// term and no polynomial of degree 1 to degree / 2 divides it, so that the remainders modulo it
+/// form a field. That is at most 511 divisions, done when a field is chosen.
+pub(super) fn irreducible(degree: u8, polynomial: u32) -> bool {
+    if !DEGREES.contains(&degree) || polynomial >> degree != 1 {
+        return false;
+    }
+    (2_u32..1 << (degree / 2 + 1)).all(|divisor| remainder(polynomial, divisor) != 0)
+}
+
+/// The remainder of `dividend` divided by a nonzero `divisor`, as polynomials over GF(2).
+fn remainder(mut dividend: u32, divisor: u32) -> u32 {
+    let top = divisor.ilog2();
+    while dividend != 0 && dividend.ilog2() >= top {
+        dividend ^= divisor << (dividend.ilog2() - top);
+    }
+    dividend
+}
+
 /// Whether `polynomial` is a primitive polynomial of degree `degree`: x^degree is its highest
 /// term, its constant term is 1, and x has the order 2^degree − 1 modulo it, so that the powers
 /// of x are every nonzero element. That is at most 65,535 steps, done when a field is chosen.
@@ -113,8 +147,8 @@ pub(super) fn primitive(degree: u8, polynomial: u32) -> bool {
 pub enum FieldError {
     /// A degree outside 2 to 16.
     Degree,
-    /// A polynomial that is not a primitive polynomial of the degree: another highest term, no
-    /// constant term, or a polynomial whose powers of x do not reach every nonzero element.
+    /// A polynomial that is not an irreducible polynomial of the degree: another highest term, or
+    /// a factor of a lower degree, as x is when there is no constant term.
     Polynomial,
 }
 
@@ -122,7 +156,7 @@ impl fmt::Display for FieldError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Degree => "the degree of the field is not between 2 and 16",
-            Self::Polynomial => "the polynomial is not a primitive polynomial of that degree",
+            Self::Polynomial => "the polynomial is not an irreducible polynomial of that degree",
         })
     }
 }
@@ -147,5 +181,49 @@ mod tests {
         assert!(!primitive(4, 0x25));
         assert!(!primitive(1, 0x3));
         assert!(!primitive(17, 0x2_0009));
+    }
+
+    /// The numbers of irreducible and of primitive polynomials of each degree, which follow from
+    /// Gauss's count of irreducible polynomials and Euler's totient of 2^m − 1: 1 and 1 of degree
+    /// 2, 2 and 2 of 3, 3 and 2 of 4, … 30 and 16 of 8.
+    #[test]
+    fn as_many_polynomials_are_irreducible_and_primitive_as_counted() {
+        let counts = [
+            (1, 1),
+            (2, 2),
+            (3, 2),
+            (6, 6),
+            (9, 6),
+            (18, 18),
+            (30, 16),
+            (56, 48),
+            (99, 60),
+            (186, 176),
+        ];
+        for (degree, &(irreducibles, primitives)) in (2_u8..).zip(&counts) {
+            let all = (1_u32 << degree)..(1 << (degree + 1));
+            let found = all.clone().filter(|&p| irreducible(degree, p)).count();
+            let generating = all.filter(|&p| primitive(degree, p)).count();
+            assert_eq!((found, generating), (irreducibles, primitives), "{degree}");
+        }
+        for (degree, &polynomial) in DEGREES.zip(&STANDARD) {
+            assert!(irreducible(degree, polynomial), "{degree} {polynomial:#x}");
+        }
+        // AES: irreducible, x of the order 51.
+        assert!(irreducible(8, 0x11B) && !primitive(8, 0x11B));
+        // x^4 + x^2 + 1 = (x^2 + x + 1)^2, x^4 + x, another degree, a degree out of range.
+        assert!(!irreducible(4, 0x15) && !irreducible(4, 0x12) && !irreducible(4, 0x25));
+        assert!(!irreducible(1, 0x3) && !irreducible(17, 0x2_0009));
+    }
+
+    /// The products and the inverse FIPS-197 (section 4.2 and its S-box) gives in the field of
+    /// AES.
+    #[test]
+    fn the_field_of_aes_multiplies_as_fips_197_does() {
+        let aes = Binary::checked(8, 0x11B);
+        assert_eq!(aes.multiply(0x57, 0x83), 0xC1);
+        assert_eq!(aes.multiply(0x57, 0x13), 0xFE);
+        assert_eq!(aes.inverse(0x53), Some(0xCA));
+        assert!(!aes.primitive());
     }
 }
