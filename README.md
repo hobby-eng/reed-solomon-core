@@ -1,10 +1,10 @@
 # reed-solomon-core
 
 [![CI](https://github.com/hobby-eng/reed-solomon-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hobby-eng/reed-solomon-core/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/hobby-eng/reed-solomon-core)](https://github.com/hobby-eng/reed-solomon-core/releases)
 [![RustSec audit](https://github.com/hobby-eng/reed-solomon-core/actions/workflows/audit.yml/badge.svg)](https://github.com/hobby-eng/reed-solomon-core/actions/workflows/audit.yml)
 [![Build provenance: GitHub attestations](https://img.shields.io/badge/build%20provenance-GitHub%20attestations-2ea44f)](https://github.com/hobby-eng/reed-solomon-core/attestations)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
+[![Release](https://img.shields.io/github/v/release/hobby-eng/reed-solomon-core)](https://github.com/hobby-eng/reed-solomon-core/releases)
 
 reed-solomon-core is a Rust library for recovering data when pieces of a backup go missing or arrive damaged, and for sharing a secret by Shamir's scheme, which is the same code. It works with numbered shards spread across several drives and with short records that people copy by hand. The decoder can also locate a wrong symbol when the reader has no way to tell which one was copied incorrectly.
 
