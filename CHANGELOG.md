@@ -7,6 +7,7 @@
 - The strict calls work on Windows, on the protected stack secret-protection-core 0.4.0 gives there; they refused every secret before.
 - A buffer the protection crate refuses for a guarantee is refused as `Unprotected`, where it was taken for a shortage of memory.
 - The clearing of the stack after each call that works on data comes from secret-protection-core 0.4.0. It also zeroes the registers a call may change, on x86-64, 32-bit x86 and AArch64, before and after its passes, and it stops 20 KiB above the end of the thread's stack, where it stopped 16 KiB above it.
+- `CyclicWords::encode_word` encodes one word kept as numbers, as `CyclicWords::correct_word` puts one right: a program that keeps its words as `u16` symbols no longer turns them into shards of bytes and back to get their parity.
 - sha2 0.11.3 and zeroize 1.9.2 at least, the newest; the fuzz targets take libfuzzer-sys 0.4.13, CI dprint 0.66.1 with its newest plugins, and the release's fuzz runs nightly-2026-12-06.
 
 ## 0.3.0 — 2026-11-30
