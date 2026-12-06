@@ -1,5 +1,6 @@
 //! The cyclic code in memory the caller gives, without an allocator: its generator in the caller's
-//! slice, the check shards and the check of stripes of shards, and one word put right in place.
+//! slice, the check shards and the check of stripes of shards, and one word encoded or put right
+//! in place.
 
 use super::decode::{Word, Work};
 use crate::code::{CodeError, in_field, one_length};
@@ -96,6 +97,29 @@ impl<'g> CyclicWords<'g> {
             }
             self.canonical(data, &[])?;
             self.encode_checked(data, parity, remainder);
+            Ok(())
+        })
+    }
+
+    /// The parity of one word in numbers, as [`CyclicWords::encode`] gives it in bytes: `data`
+    /// holds the word's `data` symbols and `parity` receives its `parity` symbols, the remainder
+    /// of the data times x^parity by the generator. Lengths, then symbols are refused, before
+    /// anything is written; nothing but `parity` is written, and no room is taken.
+    pub fn encode_word(&self, data: &[u16], parity: &mut [u16]) -> Result<(), CodeError> {
+        crate::cleared(|| {
+            if data.len() != self.data() || parity.len() != self.parity() {
+                return Err(CodeError::Length);
+            }
+            let order = self.field().order();
+            if data.iter().fold(false, |outside, &symbol| {
+                outside | (usize::from(symbol) >= order)
+            }) {
+                return Err(CodeError::Symbol);
+            }
+            parity.fill(0);
+            for &symbol in data {
+                self.shift_in(parity, symbol);
+            }
             Ok(())
         })
     }
@@ -246,7 +270,14 @@ impl<'g> CyclicWords<'g> {
     /// `remainder` times x, modulo the generator: a shift up, and the generator's tail times what
     /// left the top.
     fn times_x(&self, remainder: &mut [u16]) {
-        let top = remainder.first().copied().unwrap_or(0);
+        self.shift_in(remainder, 0);
+    }
+
+    /// One step of the division by the generator: `remainder` times x, with `symbol` added at the
+    /// place that leaves it, reduced. A data symbol shifted in at each step from the first leaves
+    /// the parity of the word in `remainder`; zeros make the powers of x.
+    fn shift_in(&self, remainder: &mut [u16], symbol: u16) {
+        let top = remainder.first().copied().unwrap_or(0) ^ symbol;
         remainder.rotate_left(1);
         if let Some(last) = remainder.last_mut() {
             *last = 0;

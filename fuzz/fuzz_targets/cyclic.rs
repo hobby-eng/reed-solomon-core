@@ -2,7 +2,8 @@
 //! whole shards lost, whatever they hold. Within `2e + s ≤ parity` a plan and a correction give
 //! the word back; what they change is a word of the code, a refusal or a word beyond the bound
 //! changes nothing, and other bytes in lost shards give the same answers. The code in the caller's
-//! memory encodes and checks as the one that allocates, and puts each word right as its plan does.
+//! memory encodes and checks as the one that allocates, a word in numbers as its column in bytes,
+//! and puts each word right as its plan does.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
@@ -122,6 +123,14 @@ fuzz_target!(|bytes: &[u8]| {
         .encode(&views(&given), &mut outs, &mut vec![0; parity])
         .unwrap();
     assert_eq!(checks, word[data..]);
+    let mut parity_word = vec![0; parity];
+    for column in 0..symbols {
+        let numbers = word_at(&word, column, width);
+        words
+            .encode_word(&numbers[..data], &mut parity_word)
+            .unwrap();
+        assert_eq!(parity_word, numbers[data..]);
+    }
 
     let mut read = word.clone();
     let marks = damage(&mut next, &mut read, symbols, order, width);
