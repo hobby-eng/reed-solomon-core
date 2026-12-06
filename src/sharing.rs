@@ -1,0 +1,338 @@
+//! Shamir's sharing of a secret: the code with the secret at point 0, random data shards at points
+//! 1 to `k − 1`, and the shares at the points from 1 on. A digest of the secret can be shared with
+//! it, so that any `k` shares that give another secret are refused.
+
+mod groups;
+
+pub use groups::{Group, GroupReport, GroupShares};
+
+use crate::buffer::Buffer;
+use crate::code::{Code, CodeError, Redundancy};
+use crate::correct::{Plan, roomy};
+use crate::field::Field;
+use alloc::vec::Vec;
+use sha2::{Digest as _, Sha256};
+use zeroize::Zeroizing;
+
+/// What the digest of a secret hashes before the secret: the name of this use.
+const DOMAIN: &[u8] = b"reed-solomon-core shared secret 1\0";
+
+/// The fewest bits of the digest a share carries.
+const CHECK_BITS: usize = 32;
+
+/// Whether the shares carry a digest of the secret, shared with it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ShareCheck {
+    /// The secret alone, as `vsss-rs` shares it. With exactly `k` shares a changed share gives
+    /// another secret, and nothing says so.
+    None,
+    /// The secret and at least 32 bits of a SHA-256 of it, shared together: each share is
+    /// [`Sharing::check_len`] bytes longer, and any `k` shares that give another secret are
+    /// refused, but for one time in 2^32 at most.
+    Digest,
+}
+
+/// What a set of shares says of itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ShareReport {
+    /// Exactly `k` shares without a digest: there is nothing to compare them with.
+    Unchecked,
+    /// The shares agree, and so does the digest they carry.
+    Agree,
+    /// The shares at these places of the slice, in rising order, are wrong: without them the rest
+    /// agree. A digest lets one spare share name one wrong share; without it, two spares do.
+    Wrong(Vec<usize>),
+    /// Some share is wrong, and the shares given do not tell which.
+    Unknown,
+}
+
+/// Shamir's sharing of secrets with threshold `k` in a field: any `k` shares give the secret back,
+/// fewer tell nothing of it, provided the random bytes are uniformly random and known to no one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sharing {
+    code: Code,
+    check: ShareCheck,
+}
+
+impl Sharing {
+    /// Sharing with this threshold, from 1 to the field's number of elements less one, in `field`,
+    /// with or without a digest. [`Field::binary`] with 0x11B is the field of AES, in which SSKR,
+    /// SLIP-39 and `vsss-rs` share secrets; without a digest, the shares `vsss-rs` writes give
+    /// their secret here. Fails with [`CodeError::Threshold`] outside that range.
+    pub const fn new(field: Field, threshold: usize, check: ShareCheck) -> Result<Self, CodeError> {
+        if threshold >= field.order() {
+            return Err(CodeError::Threshold);
+        }
+        match Code::new(field, threshold) {
+            Ok(code) => Ok(Self { code, check }),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// The field of the shares.
+    #[must_use]
+    pub const fn field(&self) -> Field {
+        self.code.field()
+    }
+
+    /// How many shares give the secret.
+    #[must_use]
+    pub const fn threshold(&self) -> usize {
+        self.code.threshold()
+    }
+
+    /// Whether the shares carry a digest of the secret.
+    #[must_use]
+    pub const fn check(&self) -> ShareCheck {
+        self.check
+    }
+
+    /// The bytes of the digest in every share: none without one, otherwise whole symbols that hold
+    /// at least 32 bits, 4 bytes in [`Field::Gf256`] and the field of AES.
+    #[must_use]
+    pub const fn check_len(&self) -> usize {
+        match self.check {
+            ShareCheck::None => 0,
+            ShareCheck::Digest => {
+                let field = self.code.field();
+                let bits = field.order().trailing_zeros() as usize;
+                CHECK_BITS.div_ceil(bits) * field.symbol_bytes()
+            }
+        }
+    }
+
+    /// The length of every share of a secret of `secret_len` bytes.
+    #[must_use]
+    pub const fn share_len(&self, secret_len: usize) -> usize {
+        secret_len.saturating_add(self.check_len())
+    }
+
+    /// The shares numbered `targets`, from 1, of `secret`. `random` writes the other data shards,
+    /// `threshold − 1` shares long, into a buffer of the crate, wiped afterwards; its bytes must
+    /// be uniformly random and known to no one, as those of a cryptographic generator, and the
+    /// highest byte of each symbol keeps the bits of the field. Fails with [`CodeError::Index`]
+    /// for a share numbered 0, which would be the secret, or one the field does not have, with
+    /// [`CodeError::Length`] for a secret that is not whole symbols, with
+    /// [`CodeError::Symbol`] for a symbol outside the field and with [`CodeError::Memory`].
+    pub fn share(
+        &self,
+        secret: &[u8],
+        random: impl FnOnce(&mut [u8]),
+        targets: &[u16],
+    ) -> Result<Vec<Buffer>, CodeError> {
+        crate::cleared(|| {
+            self.numbers(targets)?;
+            let field = self.code.field();
+            if !secret.len().is_multiple_of(field.symbol_bytes()) {
+                return Err(CodeError::Length);
+            }
+            let length = self.share_len(secret.len());
+            let k = self.code.threshold();
+            let mut whole = Buffer::zeros(length.saturating_mul(k))?;
+            let (first, rest) = whole.split_at_mut_checked(length).unwrap_or_default();
+            let (start, digest) = first.split_at_mut_checked(secret.len()).unwrap_or_default();
+            start.copy_from_slice(secret);
+            self.digest(secret, digest);
+            random(rest);
+            keep_field_bits(field, rest);
+            let mut stripes = roomy(k).map_err(CodeError::from)?;
+            if length == 0 {
+                stripes.resize(k, &[][..]);
+            } else {
+                stripes.extend(whole.chunks_exact(length));
+            }
+            self.code.encode(&stripes, targets)
+        })
+    }
+
+    /// The secret from any `threshold` or more shares, given as `(number, bytes)`. Every share
+    /// given must agree with the first `threshold`, and the digest, when they carry one, with the
+    /// secret; [`CodeError::Check`] if not, as some share is then wrong or from another set, and
+    /// [`Sharing::report`] names it where the shares allow. Fails also as [`Code::rebuild`] does.
+    pub fn secret(&self, shares: &[(u16, &[u8])]) -> Result<Buffer, CodeError> {
+        crate::cleared(|| {
+            let whole = self.open(shares)?;
+            let length = whole.len().saturating_sub(self.check_len());
+            let mut secret = Buffer::zeros(length)?;
+            secret.copy_from_slice(whole.get(..length).unwrap_or_default());
+            Ok(secret)
+        })
+    }
+
+    /// More shares, numbered `targets`, from any `threshold` or more shares of the same secret:
+    /// for holders who join later. They fit the shares given, which are checked first as
+    /// [`Sharing::secret`] checks them. Fails as that call does, and with [`CodeError::Index`]
+    /// for a share numbered 0 or one the field does not have.
+    pub fn more_shares(
+        &self,
+        shares: &[(u16, &[u8])],
+        targets: &[u16],
+    ) -> Result<Vec<Buffer>, CodeError> {
+        crate::cleared(|| {
+            self.numbers(targets)?;
+            drop(self.open(shares)?);
+            self.code.rebuild(shares, targets)
+        })
+    }
+
+    /// New shares of the secret of `shares`, made by `to` as [`Sharing::share`] makes them, with
+    /// new random bytes and with its own threshold, field and digest: from 2 of 3 to 3 of 5, say,
+    /// or to cut old shares off after one may have leaked, since old and new shares do not
+    /// combine. The secret never leaves the crate's buffers. Fails as [`Sharing::secret`] does on
+    /// `shares`, then as [`Sharing::share`] does.
+    pub fn reshare(
+        &self,
+        shares: &[(u16, &[u8])],
+        to: &Self,
+        random: impl FnOnce(&mut [u8]),
+        targets: &[u16],
+    ) -> Result<Vec<Buffer>, CodeError> {
+        crate::cleared(|| {
+            let secret = self.secret(shares)?;
+            to.share(&secret, random, targets)
+        })
+    }
+
+    /// What `shares` say of themselves: whether they agree, and which are wrong where they tell.
+    /// The code names wrong shares with two spare shares for each; with a digest, one spare share
+    /// names one wrong share, as the others alone give the digest of their secret. Fails as
+    /// [`Code::rebuild`] does.
+    pub fn report(&self, shares: &[(u16, &[u8])]) -> Result<ShareReport, CodeError> {
+        crate::cleared(|| {
+            match self.open(shares) {
+                Ok(_) if shares.len() == self.code.threshold() => {
+                    return Ok(match self.check {
+                        ShareCheck::None => ShareReport::Unchecked,
+                        ShareCheck::Digest => ShareReport::Agree,
+                    });
+                }
+                Ok(_) => return Ok(ShareReport::Agree),
+                Err(CodeError::Check) => {}
+                Err(error) => return Err(error),
+            }
+            if let Plan::Changes(changes) = self.code.plan(shares, &[])? {
+                let mut wrong: Vec<usize> = changes.iter().map(|change| change.shard).collect();
+                wrong.sort_unstable();
+                wrong.dedup();
+                if self.agree_without(shares, &wrong)? {
+                    return Ok(ShareReport::Wrong(wrong));
+                }
+            }
+            // One share left out at a time: with a digest, one spare is enough to name it.
+            let mut named = None;
+            if shares.len() > self.code.threshold() {
+                for place in 0..shares.len() {
+                    if self.agree_without(shares, &[place])? {
+                        if named.is_some() {
+                            return Ok(ShareReport::Unknown);
+                        }
+                        named = Some(place);
+                    }
+                }
+            }
+            Ok(named.map_or(ShareReport::Unknown, |place| {
+                ShareReport::Wrong([place].into())
+            }))
+        })
+    }
+
+    /// Refuses a share numbered 0 or one the field does not have.
+    fn numbers(&self, targets: &[u16]) -> Result<(), CodeError> {
+        let field = self.code.field();
+        let fits = |&target: &u16| target != 0 && field.point(target).is_some();
+        if targets.iter().all(fits) {
+            Ok(())
+        } else {
+            Err(CodeError::Index)
+        }
+    }
+
+    /// Shard 0 of the set of `shares`, the secret and its digest, once every share agrees and so
+    /// does the digest; [`CodeError::Check`] if not.
+    fn open(&self, shares: &[(u16, &[u8])]) -> Result<Buffer, CodeError> {
+        if self.code.redundancy(shares)? == Redundancy::Differs {
+            return Err(CodeError::Check);
+        }
+        let whole = self
+            .code
+            .rebuild(shares, &[0])?
+            .pop()
+            .ok_or(CodeError::Count)?;
+        let check = self.check_len();
+        let Some(length) = whole.len().checked_sub(check) else {
+            return Err(CodeError::Length);
+        };
+        let (secret, digest) = whole.split_at_checked(length).unwrap_or_default();
+        let mut expected = Zeroizing::new([0; 32]);
+        let expected = expected.get_mut(..check).unwrap_or_default();
+        self.digest(secret, expected);
+        let differ = digest
+            .iter()
+            .zip(expected.iter())
+            .fold(0, |any, (a, b)| any | (a ^ b));
+        if differ != 0 {
+            return Err(CodeError::Check);
+        }
+        Ok(whole)
+    }
+
+    /// Whether the shares other than those at the places `left_out` are enough and agree.
+    fn agree_without(
+        &self,
+        shares: &[(u16, &[u8])],
+        left_out: &[usize],
+    ) -> Result<bool, CodeError> {
+        let rest = without(shares, left_out)?;
+        if rest.len() < self.code.threshold() {
+            return Ok(false);
+        }
+        match self.open(&rest) {
+            Ok(_) => Ok(true),
+            Err(CodeError::Check) => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Writes into `out`, [`Sharing::check_len`] bytes, the digest of `secret`: its SHA-256 after
+    /// the name of this use, each symbol keeping the bits of the field.
+    fn digest(&self, secret: &[u8], out: &mut [u8]) {
+        if out.is_empty() {
+            return;
+        }
+        let full = Zeroizing::new(<[u8; 32]>::from(
+            Sha256::new_with_prefix(DOMAIN)
+                .chain_update(secret)
+                .finalize(),
+        ));
+        for (slot, &byte) in out.iter_mut().zip(full.iter()) {
+            *slot = byte;
+        }
+        keep_field_bits(self.code.field(), out);
+    }
+}
+
+/// The shares other than those at the places `left_out`.
+fn without<'a>(
+    shares: &[(u16, &'a [u8])],
+    left_out: &[usize],
+) -> Result<Vec<(u16, &'a [u8])>, CodeError> {
+    let mut rest = roomy(shares.len()).map_err(CodeError::from)?;
+    let kept = shares
+        .iter()
+        .enumerate()
+        .filter(|(place, _)| !left_out.contains(place));
+    rest.extend(kept.map(|(_, &share)| share));
+    Ok(rest)
+}
+
+/// Keeps in the highest byte of each symbol of `bytes` the bits `field` has: uniform bits stay
+/// uniform.
+fn keep_field_bits(field: Field, bytes: &mut [u8]) {
+    let width = field.symbol_bytes();
+    let top = u8::try_from((field.order() - 1) >> (8 * (width - 1))).unwrap_or(u8::MAX);
+    for symbol in bytes.chunks_exact_mut(width) {
+        if let Some(high) = symbol.first_mut() {
+            *high &= top;
+        }
+    }
+}

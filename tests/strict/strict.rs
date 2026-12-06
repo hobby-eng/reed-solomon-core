@@ -5,8 +5,8 @@
 use reed_solomon_core::protect::{Secret, WorkArea};
 use reed_solomon_core::strict::{self, Held, HeldMut};
 use reed_solomon_core::{
-    Buffer, ChangeKind, Changes, Code, CodeError, Correction, DataDigest, Field, FileError, Mark,
-    Pile, Plan, SetError, SetFacts,
+    Buffer, ChangeKind, Changes, Code, CodeError, Correction, DataDigest, Field, FileError, Group,
+    Mark, Pile, Plan, SetError, SetFacts, ShareCheck, ShareReport, Sharing,
 };
 
 /// `count` bytes that follow from `seed` (SplitMix64), the same for every run.
@@ -112,6 +112,95 @@ fn the_strict_code_splits_and_joins_what_the_open_one_does() {
     let back = code.join(&pairs, 50).unwrap();
     assert_eq!(back.as_slice(), data.as_slice());
     assert!(back.is_locked() && back.is_out_of_children());
+}
+
+#[test]
+fn strict_sharing_gives_what_the_open_one_gives() {
+    let aes = Field::binary(8, Some(0x11B)).unwrap();
+    let open = Sharing::new(aes, 2, ShareCheck::Digest).unwrap();
+    let sharing = strict::Sharing::new(aes, 2, ShareCheck::Digest).unwrap();
+    let key = bytes(12, 32);
+    let random = bytes(13, 36);
+    let shares = sharing
+        .share(
+            &secret(&key),
+            |out| out.copy_from_slice(&random),
+            &[1, 2, 3],
+        )
+        .unwrap();
+    let expected = open
+        .share(&key, |out| out.copy_from_slice(&random), &[1, 2, 3])
+        .unwrap();
+    assert_eq!(plain(&shares), plain(&expected));
+    assert!(
+        shares
+            .iter()
+            .all(|share| share.is_locked() && share.is_out_of_children())
+    );
+    let pairs: Vec<(u16, &dyn Held)> = vec![(3, &shares[2]), (1, &shares[0])];
+    let back = sharing.secret(&pairs).unwrap();
+    assert_eq!(back.as_slice(), key.as_slice());
+    assert!(back.is_locked() && back.is_out_of_children());
+    assert_eq!(sharing.report(&pairs), Ok(ShareReport::Agree));
+    let more = sharing.more_shares(&pairs, &[4]).unwrap();
+    let three = strict::Sharing::new(aes, 3, ShareCheck::Digest).unwrap();
+    let fresh = sharing
+        .reshare(&pairs, &three, |out| out.fill(7), &[1, 2, 3])
+        .unwrap();
+    let all: Vec<(u16, &dyn Held)> = (1..=3).zip(fresh.iter().map(|s| s as &dyn Held)).collect();
+    assert_eq!(three.secret(&all).unwrap().as_slice(), key.as_slice());
+    assert!(more[0].is_locked() && fresh.iter().all(Buffer::is_locked));
+}
+
+#[test]
+fn strict_sharing_in_groups_gives_what_the_open_one_gives() {
+    let aes = Field::binary(8, Some(0x11B)).unwrap();
+    let among = strict::Sharing::new(aes, 2, ShareCheck::Digest).unwrap();
+    let members = Sharing::new(aes, 2, ShareCheck::Digest).unwrap();
+    let key = bytes(14, 32);
+    let groups = [
+        Group {
+            number: 1,
+            sharing: members,
+            members: &[1, 2, 3],
+        },
+        Group {
+            number: 2,
+            sharing: members,
+            members: &[1, 2],
+        },
+    ];
+    let made = among
+        .share_groups(&secret(&key), &groups, |out| out.fill(9))
+        .unwrap();
+    let open = Sharing::new(aes, 2, ShareCheck::Digest)
+        .unwrap()
+        .share_groups(&key, &groups, |out| out.fill(9))
+        .unwrap();
+    assert_eq!(
+        made.iter().map(|g| plain(g)).collect::<Vec<_>>(),
+        open.iter().map(|g| plain(g)).collect::<Vec<_>>()
+    );
+    assert!(made.iter().flatten().all(Buffer::is_locked));
+    let first: Vec<(u16, &dyn Held)> = vec![(3, &made[0][2]), (1, &made[0][0])];
+    let second: Vec<(u16, &dyn Held)> = vec![(1, &made[1][0]), (2, &made[1][1])];
+    let brought = [
+        strict::GroupShares {
+            number: 1,
+            sharing: members,
+            shares: &first,
+        },
+        strict::GroupShares {
+            number: 2,
+            sharing: members,
+            shares: &second,
+        },
+    ];
+    let back = among.secret_groups(&brought).unwrap();
+    assert_eq!(back.as_slice(), key.as_slice());
+    assert!(back.is_locked());
+    let report = among.report_groups(&brought).unwrap();
+    assert_eq!(report.among, Ok(ShareReport::Agree));
 }
 
 /// The card of MHFE-REPAIR-1's second container, k = 4: every word in a secret of its own, the

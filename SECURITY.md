@@ -1,6 +1,6 @@
 # Security
 
-reed-solomon-core repairs lost or damaged data. The first data shards contain pieces of the original input, and parity shards reveal relationships between those pieces. Anyone with enough intact shards can recover the input. For confidential backups, encrypt and authenticate the data before encoding it. A recovery threshold alone provides no secrecy.
+reed-solomon-core repairs lost or damaged data. The first data shards contain pieces of the original input, and parity shards reveal relationships between those pieces. Anyone with enough intact shards can recover the input. For confidential backups, encrypt and authenticate the data before encoding it. A recovery threshold alone provides no secrecy; Shamir's sharing, below, does.
 
 ## Protecting secrets in memory
 
@@ -18,6 +18,12 @@ Strict operations check the protection of caller-supplied inputs and outputs. Th
 | `alloc` alone or caller-supplied storage | Crate-owned data buffers are wiped on normal drop. The caller controls the lifetime and cleanup of its own inputs, scratch space and outputs.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 The caller must keep every thread from forking while a strict call is running. A continuing child must reopen the files it needs. Memory protection cannot erase a phrase that an application previously copied into a text field, log or clipboard. A disk export, hibernation image, privileged debugger or compromised host lies outside this guarantee. A process abort can skip normal cleanup. [Strict API and buffer requirements](docs/API.md#handle-protected-data).
+
+## Sharing a secret
+
+`Sharing::share` gives shares of which fewer than the threshold tell nothing of the secret, provided the random bytes the caller's closure writes are uniformly random and known to no one: the crate draws no randomness of its own. Use a cryptographic generator and wipe its state afterwards. The bytes are written into a buffer of the crate, protected and wiped as its other buffers are; the strict calls check that buffer and the secret. Products and inverses take no branch or table on an element.
+
+Without a digest, shares carry no integrity: with exactly the threshold of shares, a changed share gives a different secret and nothing says so. With `ShareCheck::Digest` the shares carry at least 32 bits of a SHA-256 of the secret, shared with it, and k shares that give another secret are refused but for one time in 2^32; that tells a damaged or foreign share, and a share changed by someone who does not know the secret. Every call refuses shares that disagree, and `Sharing::report` names a wrong share where the shares tell. A share numbered 0 would be the secret itself, so the calls refuse that number. Sharing anew gives shares that do not combine with the old ones, but an old share still holds what it held: k old shares still give the secret.
 
 ## Damaged and untrusted shards
 

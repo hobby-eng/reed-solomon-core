@@ -2,18 +2,19 @@
 
 Import the types below from `reed_solomon_core`. Names starting with `strict::` belong to the protected API. Shard indexes identify points in the field. Positions identify entries in the caller’s slice. Lengths are in bytes unless the entry specifies symbols, elements or work steps.
 
-| API group                                                 | Types and operations                                                                                                                                                                                                                 |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Add the dependency](#add-the-dependency)                 | Cargo features and Rust version                                                                                                                                                                                                      |
-| [Encode and recover shards](#encode-and-recover-shards)   | `Code`, `Sources`, `COMPARED`, `Redundancy`, `Correction`                                                                                                                                                                            |
-| [Choose a field](#choose-a-field)                         | `Field`, `Binary`                                                                                                                                                                                                                    |
-| [Plan and apply corrections](#plan-and-apply-corrections) | `Mark`, `Plan`, `Changes`, `ChangesIter`, `Change`, `ChangeKind`                                                                                                                                                                     |
-| [Use a cyclic code](#use-a-cyclic-code)                   | `CyclicCode`, `CyclicWords`                                                                                                                                                                                                          |
-| [Write and read shard files](#write-and-read-shard-files) | `SetFacts`, `DataDigest`, `Header`, `ShardFile`, `Block`, `Frame`, `Length`, `Condition`, `Survey`                                                                                                                                   |
-| [Rebuild a set of files](#rebuild-a-set-of-files)         | `Pile`, `FileSet`, `Member`, `Coverage`, `Stretch`, `Stretches`, `Dispute`, `Vote`, `Outvoted`, `Rebuilt`, `Written`, `DigestCheck`                                                                                                  |
-| [Handle protected data](#handle-protected-data)           | `Buffer`, `strict::Held`, `strict::HeldMut`, `strict::Code`, `strict::Sources`, `strict::CyclicCode`, `strict::values`, `strict::SetFacts`, `strict::Header`, `strict::read`, `strict::ShardFile`, `strict::Pile`, `strict::FileSet` |
-| [Inspect errors](#inspect-errors)                         | `FieldError`, `CodeError`, `FileError`, `SetError`                                                                                                                                                                                   |
-| [Run the self-test](#run-the-self-test)                   | `self_test`, `SelfTest`, `Check`                                                                                                                                                                                                     |
+| API group                                                 | Types and operations                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Add the dependency](#add-the-dependency)                 | Cargo features and Rust version                                                                                                                                                                                                                                                |
+| [Encode and recover shards](#encode-and-recover-shards)   | `Code`, `Sources`, `COMPARED`, `Redundancy`, `Correction`                                                                                                                                                                                                                      |
+| [Share a secret](#share-a-secret)                         | `Sharing`, `ShareCheck`, `ShareReport`, `Group`, `GroupShares`, `GroupReport`                                                                                                                                                                                                  |
+| [Choose a field](#choose-a-field)                         | `Field`, `Binary`                                                                                                                                                                                                                                                              |
+| [Plan and apply corrections](#plan-and-apply-corrections) | `Mark`, `Plan`, `Changes`, `ChangesIter`, `Change`, `ChangeKind`                                                                                                                                                                                                               |
+| [Use a cyclic code](#use-a-cyclic-code)                   | `CyclicCode`, `CyclicWords`                                                                                                                                                                                                                                                    |
+| [Write and read shard files](#write-and-read-shard-files) | `SetFacts`, `DataDigest`, `Header`, `ShardFile`, `Block`, `Frame`, `Length`, `Condition`, `Survey`                                                                                                                                                                             |
+| [Rebuild a set of files](#rebuild-a-set-of-files)         | `Pile`, `FileSet`, `Member`, `Coverage`, `Stretch`, `Stretches`, `Dispute`, `Vote`, `Outvoted`, `Rebuilt`, `Written`, `DigestCheck`                                                                                                                                            |
+| [Handle protected data](#handle-protected-data)           | `Buffer`, `strict::Held`, `strict::HeldMut`, `strict::Code`, `strict::Sharing`, `strict::GroupShares`, `strict::Sources`, `strict::CyclicCode`, `strict::values`, `strict::SetFacts`, `strict::Header`, `strict::read`, `strict::ShardFile`, `strict::Pile`, `strict::FileSet` |
+| [Inspect errors](#inspect-errors)                         | `FieldError`, `CodeError`, `FileError`, `SetError`                                                                                                                                                                                                                             |
+| [Run the self-test](#run-the-self-test)                   | `self_test`, `SelfTest`, `Check`                                                                                                                                                                                                                                               |
 
 The Rust examples use the default features. Each snippet can be run in a function that returns `Result<(), Box<dyn std::error::Error>>`. The protected-memory example also needs a supported operating system and sufficient locked memory.
 
@@ -132,6 +133,100 @@ Requires `alloc`. What `Code::correct` found, and `CyclicCode::correct` too, who
 | `Corrected(Vec<usize>)`          | One count per supplied shard. Cyclic correction counts each restored lost position even when it already contained the right value.   |
 | `Unresolved { columns: usize, }` | Counts columns for which the decoder could not establish a result, including columns with too many erasures. No shards were changed. |
 
+## Share a secret
+
+Shamir's sharing of a secret is the code with the secret as shard 0: the other data shards are random, and a share is any other shard. Any k shares give the secret back; fewer tell nothing of it, provided the random bytes are uniformly random and known to no one. The crate draws no randomness: the caller's closure writes the random bytes into a buffer of the crate.
+
+A share can carry a digest of the secret, shared with it (`ShareCheck::Digest`), so that any k shares that give another secret are refused. Without it (`ShareCheck::None`), exactly k shares give whatever secret they make, and only spare shares are checked. Every call that takes shares checks all of them: shares that disagree, or a digest that does not hold, are refused with `CodeError::Check`, and `Sharing::report` names the wrong ones where the shares tell.
+
+The field of AES, `Field::binary(8, Some(0x11B))`, is the one SSKR, SLIP-39 and `vsss-rs` share in: without a digest, the shares `vsss-rs` writes, a number and then the value, give its secret and further shares here. SSKR puts the secret at point 255 and a digest made by HMAC at 254: `Code::rebuild` opens SSKR's shares at those points, but `Sharing`'s shares and SSKR's do not combine. Any field works, with at most `order() − 1` shares.
+
+```rust
+use reed_solomon_core::{CodeError, Field, ShareCheck, ShareReport, Sharing};
+
+// Two of three shares give the key; each carries a digest of it, so two wrong ones are refused.
+let sharing = Sharing::new(Field::binary(8, Some(0x11B))?, 2, ShareCheck::Digest)?;
+let key = [7u8; 32];
+// The random bytes come from a cryptographic generator; fixed here to keep the example short.
+let mut shares = sharing.share(&key, |random| random.fill(0x5A), &[1, 2, 3])?;
+
+let some = [(3, shares[2].as_slice()), (1, shares[0].as_slice())];
+assert_eq!(sharing.secret(&some)?.as_slice(), key);
+// A share for a fourth holder, from any two.
+let fourth = sharing.more_shares(&some, &[4])?;
+
+// Share 2 is altered: two shares refuse, and three name it.
+shares[1][0] ^= 1;
+let two = [(2, shares[1].as_slice()), (4, fourth[0].as_slice())];
+assert_eq!(sharing.secret(&two).err(), Some(CodeError::Check));
+let three = [two[0], two[1], (1, shares[0].as_slice())];
+assert_eq!(sharing.report(&three)?, ShareReport::Wrong(vec![0]));
+```
+
+### Sharing
+
+Requires `alloc`. Shamir's sharing of secrets with threshold k in a field, with or without a digest.
+
+| Signature                                                                                                                                  | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `check(&self) -> ShareCheck`                                                                                                               | Whether the shares carry a digest of the secret.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `check_len(&self) -> usize`                                                                                                                | The bytes of the digest in every share: none without one, otherwise whole symbols that hold at least 32 bits, 4 bytes in `Gf256` and the field of AES.                                                                                                                                                                                                                                                                                                 |
+| `field(&self) -> Field`                                                                                                                    | The field of the shares.                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `more_shares(&self, shares: &[(u16, &[u8])], targets: &[u16]) -> Result<Vec<Buffer>, CodeError>`                                           | More shares, numbered `targets`, from at least k shares of the same secret, which are checked first as `secret` checks them: for holders who join later. Refuses a share numbered 0 with CodeError::Index.                                                                                                                                                                                                                                             |
+| `new(field: Field, threshold: usize, check: ShareCheck) -> Result<Self, CodeError>`                                                        | Sharing with a threshold from 1 to `order() − 1` of the field. CodeError::Threshold outside that range.                                                                                                                                                                                                                                                                                                                                                |
+| `report(&self, shares: &[(u16, &[u8])]) -> Result<ShareReport, CodeError>`                                                                 | What the shares say of themselves. The code names wrong shares with two spare shares for each; with a digest, one spare names one wrong share, as the others alone give the digest of their secret. Fails as `Code::rebuild` does.                                                                                                                                                                                                                     |
+| `report_groups(&self, groups: &[GroupShares<'_>]) -> Result<GroupReport, CodeError>`                                                       | `report` on the members of each group, then on the shares of the groups that came back, a group whose wrong members are named giving its share from the others. A wrong group is named by its place among the groups given.                                                                                                                                                                                                                            |
+| `reshare(&self, shares: &[(u16, &[u8])], to: &Sharing, random: impl FnOnce(&mut [u8]), targets: &[u16]) -> Result<Vec<Buffer>, CodeError>` | New shares of the secret of `shares`, made by `to` with new random bytes and its own threshold, field and digest: 2 of 3 to 3 of 5, or new shares after an old one may have leaked, since old and new shares do not combine. The secret stays in the crate's buffers. Fails as `secret` does, then as `share` does.                                                                                                                                    |
+| `secret(&self, shares: &[(u16, &[u8])]) -> Result<Buffer, CodeError>`                                                                      | The secret from at least k shares. Every share given must agree with the first k, and the digest with the secret; CodeError::Check if not. Fails also as `Code::rebuild` does.                                                                                                                                                                                                                                                                         |
+| `secret_groups(&self, groups: &[GroupShares<'_>]) -> Result<Buffer, CodeError>`                                                            | The secret from the shares of at least k groups, each with enough members. Fails on the first group that fails, as `secret` does, then as `secret` does on the groups' shares.                                                                                                                                                                                                                                                                         |
+| `share(&self, secret: &[u8], random: impl FnOnce(&mut [u8]), targets: &[u16]) -> Result<Vec<Buffer>, CodeError>`                           | The shares numbered `targets` of `secret`. `random` writes k − 1 shares' worth of bytes into a buffer of the crate, wiped afterwards; they must be uniformly random and secret, and the highest byte of each symbol keeps the bits of the field. CodeError::Index for a share numbered 0, which would be the secret, or outside the field; CodeError::Length for a secret that is not whole symbols; CodeError::Symbol for a symbol outside the field. |
+| `share_groups(&self, secret: &[u8], groups: &[Group<'_>], random: impl FnMut(&mut [u8])) -> Result<Vec<Vec<Buffer>>, CodeError>`           | Shares the secret among the groups, by their numbers, and each group's share among its members with the group's own sharing. The members' shares come in the order of `groups`, then of `members`. `random` is called once for the groups and once for each group.                                                                                                                                                                                     |
+| `share_len(&self, secret_len: usize) -> usize`                                                                                             | The length of every share of a secret of `secret_len` bytes: the secret's length and `check_len`.                                                                                                                                                                                                                                                                                                                                                      |
+| `threshold(&self) -> usize`                                                                                                                | How many shares give the secret.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+### ShareCheck
+
+Requires `alloc`. Whether the shares carry a digest of the secret, shared with it.
+
+| Variant  | Contract                                                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `None`   | The secret alone, as `vsss-rs` shares it. With exactly k shares a changed share gives another secret, and nothing says so.                                                                                                |
+| `Digest` | The secret and at least 32 bits of its SHA-256, after the name `reed-solomon-core shared secret 1` and a zero byte, shared together: any k shares that give another secret are refused, but for one time in 2^32 at most. |
+
+### ShareReport
+
+Requires `alloc`. What a set of shares says of itself.
+
+| Variant             | Contract                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `Unchecked`         | Exactly k shares without a digest: there is nothing to compare them with.                         |
+| `Agree`             | The shares agree, and so does the digest they carry.                                              |
+| `Wrong(Vec<usize>)` | The shares at these places of the slice, in rising order, are wrong: without them the rest agree. |
+| `Unknown`           | Some share is wrong, and the shares given do not tell which.                                      |
+
+### Group
+
+Requires `alloc`. One group of a sharing in groups, as SSKR and SLIP-39 make them: "2 of 3 groups, 2 of 3 members in each".
+
+| Field              | Contract                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `number: u16`      | The number of the group's share among the groups, from 1.                             |
+| `sharing: Sharing` | How the group's share is shared among its members: their threshold, field and digest. |
+| `members: &[u16]`  | The numbers of the members' shares, from 1.                                           |
+
+### GroupShares
+
+Requires `alloc`. The shares one group brings: `number` and `sharing` as in `Group`, and `shares: &[(u16, &[u8])]`, its members' shares at hand. `strict::GroupShares` holds them as `&[(u16, &dyn Held)]`.
+
+### GroupReport
+
+Requires `alloc`. What `Sharing::report_groups` found.
+
+| Field                                         | Contract                                                                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `groups: Vec<Result<ShareReport, CodeError>>` | The report of each group on its members, in the order given.                                                                                  |
+| `among: Result<ShareReport, CodeError>`       | The report of the groups' shares that came back, their places those among all the groups given; CodeError::Count when fewer than k came back. |
+
 ## Choose a field
 
 ### Field
@@ -143,22 +238,23 @@ The field a code works in. Its elements are the symbols of every shard and the p
 | `Gf256`          | GF(2^8) with the polynomial x^8 + x^4 + x^3 + x^2 + 1 (0x11D): one byte per symbol and up to 256 shards in a set. The bytes are those of the Backblaze, klauspost and `reed-solomon-erasure` codes.                                                                                                                                         |
 | `Gf65536`        | GF(2^16) as the extension GF(2^8)[x] / (x^2 + 2x + 128) of the field above: two bytes `[high, low]` per symbol, standing for `high·x + low`, and up to 65,536 shards in a set. The bytes are those of `reed-solomon-erasure`'s `galois_16`.                                                                                                 |
 | `Gf2048`         | GF(2^11) with the polynomial x^11 + x^2 + 1 (0x805): a symbol is a number below 2,048 in two bytes, the high byte first, and a set has up to 2,048 shards. One symbol is one word of a list of 2,048 words, so that the shards a code adds are words of the list too. Bytes that hold a larger number are refused with `CodeError::Symbol`. |
-| `Binary(Binary)` | A primitive binary field of degree 2–16. Symbols use one byte through degree 8 and two big-endian bytes above it. This variant has no file-format identifier.                                                                                                                                                                               |
+| `Binary(Binary)` | A binary field of degree 2–16 by an irreducible polynomial. Symbols use one byte through degree 8 and two big-endian bytes above it. This variant has no file-format identifier.                                                                                                                                                            |
 
-| Signature                                                                 | Contract                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `binary(degree: u8, polynomial: Option<u32>) -> Result<Self, FieldError>` | GF(2^`degree`) for a degree from 2 to 16, by `polynomial` (with its x^m term, so x^4 + x + 1 is 0x13) or by the standard primitive polynomial of that degree. Degree 8 with 0x11D is `Field::Gf256` and degree 11 with 0x805 is `Field::Gf2048`. Take the smallest field whose symbols hold your data and that has as many elements as you need shards. Fails for a degree outside 2..=16 or a polynomial that isn't primitive. |
-| `order(self) -> usize`                                                    | The number of elements: the most shards a set can have, with the indexes 0 to `order() - 1`.                                                                                                                                                                                                                                                                                                                                    |
-| `symbol_bytes(self) -> usize`                                             | Bytes of one symbol. Every shard is a whole number of symbols long.                                                                                                                                                                                                                                                                                                                                                             |
+| Signature                                                                 | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `binary(degree: u8, polynomial: Option<u32>) -> Result<Self, FieldError>` | GF(2^`degree`) for a degree from 2 to 16, by `polynomial` (with its x^m term, so x^4 + x + 1 is 0x13) or by the standard primitive polynomial of that degree. Degree 8 with 0x11D is `Field::Gf256` and degree 11 with 0x805 is `Field::Gf2048`; degree 8 with 0x11B is the field of AES, in which SSKR, SLIP-39 and `vsss-rs` share secrets. Take the smallest field whose symbols hold your data and that has as many elements as you need shards. The cyclic codes take only a primitive polynomial. Fails for a degree outside 2..=16 or a polynomial that isn't irreducible. |
+| `order(self) -> usize`                                                    | The number of elements: the most shards a set can have, with the indexes 0 to `order() - 1`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `symbol_bytes(self) -> usize`                                             | Bytes of one symbol. Every shard is a whole number of symbols long.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### Binary
 
-A field GF(2^m) by a primitive polynomial: what `Field::binary` makes when the program chooses a field other than the three that have names.
+A field GF(2^m) by an irreducible polynomial: what `Field::binary` makes when the program chooses a field other than the three that have names.
 
-| Signature                 | Contract                                                    |
-| ------------------------- | ----------------------------------------------------------- |
-| `degree(self) -> u8`      | `m`: the bits of an element.                                |
-| `polynomial(self) -> u32` | The polynomial, its x^m term included: x^4 + x + 1 is 0x13. |
+| Signature                 | Contract                                                                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `degree(self) -> u8`      | `m`: the bits of an element.                                                                                                                 |
+| `polynomial(self) -> u32` | The polynomial, its x^m term included: x^4 + x + 1 is 0x13.                                                                                  |
+| `primitive(self) -> bool` | Whether the powers of x are every nonzero element, as the cyclic codes need. The polynomial of AES, 0x11B, is irreducible but not primitive. |
 
 ## Plan and apply corrections
 
@@ -687,6 +783,21 @@ Requires `protect`. `Code` in the strict mode: shards only in `Held` memory, res
 | `split(&self, data: &dyn Held, targets: &[u16]) -> Result<Vec<Buffer>, CodeError>`                 | As `Code::split`, with the data in protected memory; the padded copy of the data and the shards are protected as the mode requires.                                                                                                 |
 | `threshold(&self) -> usize`                                                                        | How many shards rebuild a set.                                                                                                                                                                                                      |
 
+### strict::Sharing
+
+Requires `protect`. `Sharing` in the strict mode: the secret and the shares only in `Held` memory, the random bytes and every buffer of the work protected as the mode requires. `new`, `field`, `threshold`, `check`, `check_len` and `share_len` are those of `Sharing`.
+
+| Signature                                                                                                                                          | Contract                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `more_shares(&self, shares: &[(u16, &dyn Held)], targets: &[u16]) -> Result<Vec<Buffer>, CodeError>`                                               | As `Sharing::more_shares`.   |
+| `report(&self, shares: &[(u16, &dyn Held)]) -> Result<ShareReport, CodeError>`                                                                     | As `Sharing::report`.        |
+| `report_groups(&self, groups: &[strict::GroupShares<'_>]) -> Result<GroupReport, CodeError>`                                                       | As `Sharing::report_groups`. |
+| `reshare(&self, shares: &[(u16, &dyn Held)], to: &Self, random: impl FnOnce(&mut [u8]) + Send, targets: &[u16]) -> Result<Vec<Buffer>, CodeError>` | As `Sharing::reshare`.       |
+| `secret(&self, shares: &[(u16, &dyn Held)]) -> Result<Buffer, CodeError>`                                                                          | As `Sharing::secret`.        |
+| `secret_groups(&self, groups: &[strict::GroupShares<'_>]) -> Result<Buffer, CodeError>`                                                            | As `Sharing::secret_groups`. |
+| `share(&self, secret: &dyn Held, random: impl FnOnce(&mut [u8]) + Send, targets: &[u16]) -> Result<Vec<Buffer>, CodeError>`                        | As `Sharing::share`.         |
+| `share_groups(&self, secret: &dyn Held, groups: &[Group<'_>], random: impl FnMut(&mut [u8]) + Send) -> Result<Vec<Vec<Buffer>>, CodeError>`        | As `Sharing::share_groups`.  |
+
 ### strict::Sources
 
 Requires `protect`. `Sources` in the strict mode: stripes and outputs only in `Held` memory.
@@ -860,10 +971,10 @@ The four error enums implement Debug, Display and core::error::Error. Match vari
 
 Why a field was not chosen.
 
-| Variant      | Contract                                                                                                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Degree`     | A degree outside 2 to 16.                                                                                                                                                    |
-| `Polynomial` | A polynomial that is not a primitive polynomial of the degree: another highest term, no constant term, or a polynomial whose powers of x do not reach every nonzero element. |
+| Variant      | Contract                                                                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Degree`     | A degree outside 2 to 16.                                                                                                                                      |
+| `Polynomial` | A polynomial that is not an irreducible polynomial of the degree: another highest term, or a factor of a lower degree, as x is when there is no constant term. |
 
 ### CodeError
 
@@ -883,6 +994,7 @@ Why a request was refused. Nothing was written then; lent working memory may hol
 | `Memory`      | The system gave no memory for a shard to return, for a search, for a list of changes or, with the `protect` feature, for the bytes `Sources::agrees` compares.                                                          |
 | `Shape`       | Unsupported field or cyclic parameters, including zero data or parity and a word longer than the order of β = α^root_step.                                                                                              |
 | `Unprotected` | In the strict mode, memory a secret would pass through is not protected as that mode requires: given by the caller, or made by the system for the call. Nothing was written.                                            |
+| `Check`       | Shares of a secret that do not agree, or whose digest of the secret does not hold: some share is wrong or belongs to another secret. `Sharing::report` names it where the shares allow.                                 |
 
 ### FileError
 

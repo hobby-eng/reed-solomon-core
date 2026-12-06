@@ -6,7 +6,7 @@
 [![Build provenance: GitHub attestations](https://img.shields.io/badge/build%20provenance-GitHub%20attestations-2ea44f)](https://github.com/hobby-eng/reed-solomon-core/attestations)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-reed-solomon-core is a Rust library for recovering data when pieces of a backup go missing or arrive damaged. It works with numbered shards spread across several drives and with short records that people copy by hand. The decoder can also locate a wrong symbol when the reader has no way to tell which one was copied incorrectly.
+reed-solomon-core is a Rust library for recovering data when pieces of a backup go missing or arrive damaged, and for sharing a secret by Shamir's scheme, which is the same code. It works with numbered shards spread across several drives and with short records that people copy by hand. The decoder can also locate a wrong symbol when the reader has no way to tell which one was copied incorrectly.
 
 [Documentation index](docs/README.md) · [API description](docs/API.md)
 
@@ -14,6 +14,7 @@ reed-solomon-core is a Rust library for recovering data when pieces of a backup 
 | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [Recover a missing shard](#recover-a-missing-shard)                   | Rebuild a lost drive's shard from the others, in a few lines.                     |
 | [Recovery](#recovery)                                                 | Choose a threshold for missing shards and incorrect symbols.                      |
+| [Share a secret](#share-a-secret)                                     | Split a key into shares, any `k` of which give it back.                           |
 | [Shard files](#shard-files)                                           | Recover a backup when different parts of its files are damaged.                   |
 | [Printed records and repair words](#printed-records-and-repair-words) | Add check words to a record that someone will copy by hand.                       |
 | [Secrets in memory](#secrets-in-memory)                               | Choose the memory protections for plaintext and see which platforms support them. |
@@ -52,6 +53,10 @@ A backup starts with `k` equal-sized data shards: `Code::split` cuts data of any
 | 3 data shards, 2 extras (3 of 5)  | Any three intact shards suffice. With all five present, the decoder can locate and repair one incorrect symbol at each position.                       |
 
 A known gap uses one spare symbol. An error at an unknown location uses two. The decoder applies that budget independently at each position across the shards, so damage at different offsets can be repaired even when several files are affected. Beyond the correction bound, the decoder can return a different valid result. If you need to verify which original was intended, keep a trusted digest or authentication tag. [Correction bounds](docs/TECHNICAL.md#correcting-wrong-symbols).
+
+## Share a secret
+
+Shamir's sharing of a secret is the same code with the secret as shard 0 and random bytes as the other data shards. `Sharing::share` gives shares numbered from 1, any `k` of which give the secret back through `Sharing::secret`, while fewer tell nothing of it. A share can carry a digest of the secret, so that `k` shares that give another secret are refused, and `Sharing::report` names a wrong share. More shares come later from any `k`, a secret is shared anew without leaving the crate's buffers, and groups share it as SSKR and SLIP-39 do: enough members of enough groups. The field of AES, `Field::binary(8, Some(0x11B))`, gives the shares of SSKR, SLIP-39 and `vsss-rs`. [Share a secret](docs/API.md#share-a-secret) · [What the shares protect](SECURITY.md#sharing-a-secret).
 
 ## Shard files
 
