@@ -545,7 +545,8 @@ struct Ready {
     whole: Secret,
 }
 
-/// The inputs, or `None` if the plan of one gap with one spare shard lists no change.
+/// The inputs, or `None` where the lock limit holds less than they need; a plan of one gap with
+/// one spare shard always lists a change.
 fn ready() -> Option<Ready> {
     let refs: [&[u8]; 2] = [b"ab", b"cd"];
     let made = Code::new(Field::Gf256, 2)
@@ -559,16 +560,18 @@ fn ready() -> Option<Ready> {
         shard: 0,
         symbol: 0,
     };
-    let Ok(Plan::Changes(plan)) = code.plan(&shown, &[mark]) else {
-        return None;
+    let plan = match code.plan(&shown, &[mark]) {
+        Ok(Plan::Changes(plan)) => plan,
+        Ok(_) => panic!("one gap with one spare shard is a change"),
+        Err(_) => return None,
     };
     let cyclic = strict::CyclicCode::new(Field::Gf2048, 2, 2, 1, 1).unwrap();
     let [first, second] = [0x123_u16, 0x456].map(|word| secret(&word.to_be_bytes()));
-    let check = cyclic.encode(&[&first, &second]).unwrap();
+    let check = cyclic.encode(&[&first, &second]).ok()?;
     let word = [first, second, secret(&check[0]), secret(&check[1])];
     let data = secret(b"twenty-six bytes of a text");
     let digest = DataDigest::Sha256;
-    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest).unwrap();
+    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest).ok()?;
     let pieces: Vec<&[u8]> = b"twenty-six bytes of a text\0".chunks(9).collect();
     let shard = Code::new(Field::Gf256, 3).unwrap().encode(&pieces, &[3]);
     let length = usize::try_from(facts.file_len()).unwrap();
@@ -707,24 +710,36 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
         return;
     }
     let code = strict::Code::new(Field::Gf256, 2).unwrap();
-    // Two data shards and every input, locked while the limit has room.
+    // Two data shards and every input, locked while the limit has room. A hard limit too small for
+    // them leaves no limit to spend: the test says so, before a strict call could refuse them.
     let data = [secret(&[7; 256 * 1024]), secret(&[9; 256 * 1024])];
     let small = [secret(&[1; 16]), secret(&[2; 16])];
-    let mut ready = ready().unwrap();
-    let files = ready.facts.files(&ready.data, &[0, 1, 2, 3]).unwrap();
-    let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
-    let pile = strict::Pile::new(&held).unwrap();
-    // A set of one shard of 192 KiB in one block: a rebuild holds a block of 192 KiB.
-    let big = secret(&vec![5; 192 * 1024]);
-    let facts = strict::SetFacts::new(Field::Gf256, b"big", 1, 192 * 1024, 192 * 1024, None);
-    let big_files = facts.unwrap().files(&big, &[0]).unwrap();
-    drop(big);
-    let big_held: [&dyn Held; 1] = [&big_files[0]];
-    let big_pile = strict::Pile::new(&big_held).unwrap();
-    let mut big_out = filled(192 * 1024);
     if !data.iter().chain(&small).all(Held::guarded) {
         return skip("the lock limit holds less than the data shards");
     }
+    let short = "the lock limit holds less than the inputs of every call";
+    let Some(mut ready) = ready() else {
+        return skip(short);
+    };
+    let Ok(files) = ready.facts.files(&ready.data, &[0, 1, 2, 3]) else {
+        return skip(short);
+    };
+    let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
+    let Ok(pile) = strict::Pile::new(&held) else {
+        return skip(short);
+    };
+    // A set of one shard of 192 KiB in one block: a rebuild holds a block of 192 KiB.
+    let big = secret(&vec![5; 192 * 1024]);
+    let facts = strict::SetFacts::new(Field::Gf256, b"big", 1, 192 * 1024, 192 * 1024, None);
+    let Ok(big_files) = facts.unwrap().files(&big, &[0]) else {
+        return skip(short);
+    };
+    drop(big);
+    let big_held: [&dyn Held; 1] = [&big_files[0]];
+    let Ok(big_pile) = strict::Pile::new(&big_held) else {
+        return skip(short);
+    };
+    let mut big_out = filled(192 * 1024);
     // Pages of 64 KiB, then of 4 KiB, until one is not locked: then the limit is spent.
     let (mut fillers, mut pages) = (Vec::new(), Vec::new());
     for (size, kept) in [(64 * 1024, &mut fillers), (4096, &mut pages)] {
