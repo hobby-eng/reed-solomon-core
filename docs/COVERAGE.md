@@ -1,10 +1,10 @@
 # Test coverage
 
-On 2026-11-30 UTC the tests covered **98.29%** of the source lines that LLVM reports for the Linux x86-64 build with the default features (6,282 of 6,391). The run passed every test the build has: 53 unit tests, 157 tests of the public interface (`tests/suite`), 9 tests of the strict mode (`tests/strict`), which runs in a test process of its own, and the 2 checks of `tests/secret_pages.rs`, a program of one thread whose buffers lie in the kernel's secret memory.
+On 2026-11-30 UTC the tests of version 0.3.0 covered **98.29%** of the source lines that LLVM reports for the Linux x86-64 build with the default features (6,282 of 6,391). The run passed every test the build has: 53 unit tests, 157 tests of the public interface (`tests/suite`), 9 tests of the strict mode (`tests/strict`), which runs in a test process of its own, and the 2 checks of `tests/secret_pages.rs`, a program of one thread whose buffers lie in the kernel's secret memory.
 
 ## Measurement
 
-Rust 1.99.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-44-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source is version 0.3.0 as committed in `56aa41872a6c2309d4d2b65ad08c3f033e515eb2`, with two test threads; the SHA-256 fingerprint of its inputs is `e2434ecc5a0e26dab2418f73b521eea9b1a9cc17b0cc28d9fa4c5f7faee7bf65`. The commits after it change comments and documents only.
+Rust 1.99.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-44-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source is version 0.3.0 as committed in `56aa41872a6c2309d4d2b65ad08c3f033e515eb2`, with two test threads; the SHA-256 fingerprint of its inputs is `e2434ecc5a0e26dab2418f73b521eea9b1a9cc17b0cc28d9fa4c5f7faee7bf65`. The commits after it, up to the release of 0.3.0, change comments and documents only. Version 0.4.0 changes the code, the tests, the dependencies and the compiler; its coverage is measured before its release.
 
 What the figure leaves out:
 
@@ -12,7 +12,7 @@ What the figure leaves out:
 - The systems other than Linux for x86-64. The tests run on Linux for AArch64, macOS and Windows at every push, without a measurement of their lines.
 - The large fields of the field proof, which run before a release with `--ignored`; doctests; files under `tests/`; and the fuzz targets.
 
-Each audit under [audits](https://github.com/hobby-eng/reed-solomon-core/blob/main/docs/audits/README.md) records the coverage of the tree it reviewed.
+An audit under [audits](https://github.com/hobby-eng/reed-solomon-core/blob/main/docs/audits/README.md) that measured coverage records it for the tree it reviewed.
 
 ## Reproduce on Linux
 

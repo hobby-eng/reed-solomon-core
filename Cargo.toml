@@ -1,8 +1,8 @@
 [package]
 name = "reed-solomon-core"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 description = "Reed-Solomon coding for sets of shards: any k of n rebuild the data; repair, extend, check and correct a set"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/hobby-eng/reed-solomon-core"
@@ -34,18 +34,19 @@ protect = ["alloc", "dep:secret-protection-core"]
 # it patches crates-io to that source).
 # SHA-256 of the data: computed when a set is written and compared when it is rebuilt. RustCrypto,
 # without its default features: no allocation, no OID tables; its state is wiped when dropped.
-sha2 = { version = "0.11.1", default-features = false, features = ["zeroize"] }
+sha2 = { version = "0.11.3", default-features = false, features = ["zeroize"] }
 # Wiping every buffer that held data or values that follow from it, and the wrapper the owned
 # results come in, which wipes itself when dropped.
-zeroize = { version = "1.9.1", default-features = false }
+zeroize = { version = "1.9.2", default-features = false }
 # Pages for data that may be a secret, and the isolation of the process that holds it, which the
 # program enters once, with the same copy of the crate (`reed_solomon_core::protect`). At least
-# 0.3.1, whose `Secret` and `SecretVec`, which hold every buffer and the decoders' numbers, fit
-# buffers of any size; `protect` passes it on, so this crate's own version moves with its lines.
+# 0.4.0, whose strict work holds every buffer it makes to the guarantees a strict call asks, and
+# gives Windows a protected stack; `protect` passes it on, so this crate's own version moves
+# with its lines.
 # The strict mode rests on it, yet it is not pinned exactly: its patch releases come from the same
 # workspace with audits of their own, and an exact pin would keep their fixes from every program
 # that uses this crate.
-secret-protection-core = { version = "0.3.1", optional = true }
+secret-protection-core = { version = "0.4.0", optional = true }
 
 # The suite and the measuring program take the owned calls: without an allocator `cargo test`
 # runs the unit tests and the self-test alone.

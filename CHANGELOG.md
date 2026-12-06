@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- secret-protection-core 0.4.0, which `reed_solomon_core::protect` passes on with every change of its 0.4 line, so the crate becomes 0.4.0; it needs Rust 1.100, as that crate does.
+- The clearing of the stack after each call that works on data comes from secret-protection-core 0.4.0. It also zeroes the registers a call may change, on x86-64, 32-bit x86 and AArch64, before and after its passes, and it stops 20 KiB above the end of the thread's stack, where it stopped 16 KiB above it.
+- sha2 0.11.3 and zeroize 1.9.2 at least, the newest; the fuzz targets take libfuzzer-sys 0.4.13, CI dprint 0.66.1 with its newest plugins, and the release's fuzz runs nightly-2026-12-06.
+
 ## 0.3.0 — 2026-11-30
 
 - secret-protection-core 0.3.1, which `reed_solomon_core::protect` passes on with every change of its 0.3 line. Three of them break code built for its 0.2 line: `Protection::ALL` is two entries longer, `SecretError` has the variant `NotGuaranteed` and is `#[non_exhaustive]`, and `Worker` is neither `Send` nor `Sync`. So this crate's version moves to 0.3.0 too. 0.3.1 is the first whose `Secret` and `SecretVec` fit buffers of any size: a buffer never written to is not wiped on drop, each buffer on Windows grows the working set by its own pages, and up to 4,096 of the process's secrets, buffers and the program's own alike, lie in secret memory at a time, beyond them ordinary pages. `Cargo.lock`, `fuzz/Cargo.lock` and `wasm/Cargo.lock` hold it.

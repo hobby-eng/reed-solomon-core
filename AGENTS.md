@@ -3,7 +3,7 @@
 Reed–Solomon coding for sets of shards. Workspace rules: `AGENTS.md` in the workspace root, and the
 coding guide it names (CORE, RUST, TOOL, DOC).
 
-Toolchain: Rust 1.99.1 (`rust-toolchain.toml`). On the development machine set `CARGO_HOME` and
+Toolchain: Rust 1.100.1 (`rust-toolchain.toml`). On the development machine set `CARGO_HOME` and
 `RUSTUP_HOME` as the workspace rules say, and start every cargo command through `run-capped`.
 
 Fast gates (CORE-43):
