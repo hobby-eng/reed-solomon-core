@@ -213,6 +213,22 @@ fn a_card_is_put_right_in_protected_memory() {
     );
 }
 
+/// One word of a card in a secret, its repair words in a protected buffer, as the open call makes
+/// them.
+#[test]
+fn a_word_in_a_secret_is_encoded_in_protected_memory() {
+    let words: [u16; 12] = [
+        0x371, 0x6CE, 0x220, 0x11D, 0x2DB, 0x73E, 0x12B, 0x7C6, 0x7D5, 0x7AF, 0x6A9, 0x453,
+    ];
+    let bytes: Vec<u8> = words.iter().flat_map(|word| word.to_be_bytes()).collect();
+    let code = strict::CyclicCode::new(Field::Gf2048, 12, 4, 1, 1).unwrap();
+    let repair = code.encode_word(&secret(&bytes)).unwrap();
+    assert_eq!(repair[..2], 0x52C_u16.to_be_bytes());
+    assert!(repair.is_locked() && repair.is_out_of_children());
+    let open = reed_solomon_core::CyclicCode::new(Field::Gf2048, 12, 4, 1, 1).unwrap();
+    assert_eq!(*repair, *open.encode_word(&bytes).unwrap());
+}
+
 /// A set written from data in a secret, read back from its files in protected buffers, and its
 /// data put together in a protected buffer and in a secret of the program's.
 #[test]

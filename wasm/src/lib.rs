@@ -1,8 +1,11 @@
 //! The library on wasm32-unknown-unknown, the browser build, which `run.mjs` runs in Node: the
 //! known answers of the self-test, a set written and rebuilt with its buffers in the allocator's
-//! memory, and the strict mode's refusal, as a browser gives no protected stack.
+//! memory, one word of a card encoded, and the strict mode's refusal, as a browser gives no
+//! protected stack.
 
-use reed_solomon_core::{Buffer, Code, CodeError, Correction, Field, protect, self_test, strict};
+use reed_solomon_core::{
+    Buffer, Code, CodeError, Correction, CyclicCode, Field, protect, self_test, strict,
+};
 
 /// How many known answers the self-test ran, when every one held and none was left out; else 0.
 /// `run.mjs` asks for exactly 17: the fields, the codes and the shard file give what independent
@@ -88,8 +91,44 @@ fn corrected(code: &Code, data: &[&[u8]; 2]) -> u32 {
     u32::from(fixed && data.first().is_some_and(|original| first == *original))
 }
 
-/// Three checks of the strict mode, which a browser cannot give its protected stack: a work area
-/// and an empty buffer are refused as unprotected, and the empty buffer counts as guarded.
+/// Three checks of one word of MHFE-REPAIR-1's card in numbers and in bytes: its first repair word,
+/// the same repair words both ways, and a symbol outside the field refused.
+#[expect(
+    unsafe_code,
+    reason = "Node finds the export by its name, which `no_mangle` keeps"
+)]
+#[unsafe(no_mangle)]
+pub extern "C" fn words() -> u32 {
+    let card: [u16; 12] = [
+        0x371, 0x6CE, 0x220, 0x11D, 0x2DB, 0x73E, 0x12B, 0x7C6, 0x7D5, 0x7AF, 0x6A9, 0x453,
+    ];
+    let Ok(code) = CyclicCode::new(Field::Gf2048, 12, 4, 1, 1) else {
+        return 0;
+    };
+    let mut parity = [0; 4];
+    if code.words().encode_word(&card, &mut parity).is_err() {
+        return 0;
+    }
+    let mut passed = u32::from(parity.first() == Some(&0x52C));
+    let bytes: [u8; 24] = card
+        .map(u16::to_be_bytes)
+        .concat()
+        .try_into()
+        .unwrap_or([0; 24]);
+    let made = code.encode_word(&bytes);
+    let numbers = parity.map(u16::to_be_bytes).concat();
+    passed += u32::from(made.is_ok_and(|made| *made == *numbers));
+    let mut outside = card;
+    if let Some(word) = outside.first_mut() {
+        *word = 0x800;
+    }
+    let refused = code.words().encode_word(&outside, &mut parity);
+    passed + u32::from(refused == Err(CodeError::Symbol))
+}
+
+/// Four checks of the strict mode, which a browser cannot give its protected stack: a work area
+/// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, and a word
+/// in a work area is refused.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -110,6 +149,16 @@ pub extern "C" fn strict() -> u32 {
     passed += u32::from(strict::Held::guarded(&empty));
     passed += u32::from(matches!(
         code.encode(&[&empty], &[0]),
+        Err(CodeError::Unprotected)
+    ));
+    let Ok(cyclic) = strict::CyclicCode::new(Field::Gf2048, 1, 1, 1, 1) else {
+        return 0;
+    };
+    let Some(word) = protect::WorkArea::new(2) else {
+        return 0;
+    };
+    passed += u32::from(matches!(
+        cyclic.encode_word(&word),
         Err(CodeError::Unprotected)
     ));
     passed

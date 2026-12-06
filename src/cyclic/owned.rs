@@ -81,6 +81,41 @@ impl CyclicCode {
         &self.generator
     }
 
+    /// The parity symbols of one word, its `data` symbols given in `data` as bytes, each of
+    /// [`Field::symbol_bytes`](crate::Field::symbol_bytes), the high byte first: the bytes of
+    /// [`crate::CyclicWords::encode_word`] in a [`Buffer`], the word in numbers in the crate's own
+    /// memory meanwhile. A length that is not `data` symbols, then a symbol outside the field, is
+    /// refused before anything is made.
+    pub fn encode_word(&self, data: &[u8]) -> Result<Buffer, CodeError> {
+        crate::cleared(|| {
+            let width = self.field().symbol_bytes();
+            if data.len() != self.data().saturating_mul(width) {
+                return Err(CodeError::Length);
+            }
+            if !self.field().canonical(data) {
+                return Err(CodeError::Symbol);
+            }
+            let mut numbers = Numbers::zeros(self.data())?;
+            for (number, symbol) in numbers.iter_mut().zip(data.chunks_exact(width)) {
+                *number = symbol
+                    .iter()
+                    .fold(0, |value, &byte| value << 8 | u16::from(byte));
+            }
+            let mut parity = Numbers::zeros(self.parity())?;
+            self.words().encode_word(&numbers, &mut parity)?;
+            let mut out = Buffer::zeros(self.parity() * width)?;
+            for (bytes, &value) in out.chunks_exact_mut(width).zip(parity.iter()) {
+                let [high, low] = value.to_be_bytes();
+                match bytes {
+                    [one] => *one = low,
+                    [first, second] => (*first, *second) = (high, low),
+                    _ => {}
+                }
+            }
+            Ok(out)
+        })
+    }
+
     /// The `parity` shards of `data`, in their order: exactly `data` shards of one length, a whole
     /// number of symbols, each an element of the field. Counts and lengths are refused before
     /// symbols, as in [`crate::Code`].
