@@ -19,7 +19,8 @@ pub use owned::Redundancy;
 pub enum CodeError {
     /// The threshold is zero or above the number of shards the field allows.
     Threshold,
-    /// A shard index the field does not have.
+    /// A shard index the field does not have, or, for shares of a secret, the number 0, the
+    /// secret's own point.
     Index,
     /// The same shard index twice.
     Repeated,
@@ -30,7 +31,9 @@ pub enum CodeError {
     Count,
     /// Shards of different lengths, or a length that is not a whole number of symbols; for the
     /// cyclic codes also a word, a room, a remainder, a parity output or a generator of the wrong
-    /// size.
+    /// size; for `Code::join` shards that are not [`Code::shard_len`] of the data long, or
+    /// padding that is not zeros, and for `Code::split` and a share's length, a size beyond
+    /// `usize`; for shares with a digest, shares shorter than it.
     Length,
     /// A working buffer shorter than the threshold, or a room shorter than [`COMPARED`].
     Buffer,
@@ -54,16 +57,20 @@ pub enum CodeError {
     /// In the strict mode, memory a secret would pass through is not protected as that mode
     /// requires: given by the caller, or made by the system for the call. Nothing was written.
     Unprotected,
+    /// Shares of a secret that do not agree, or whose digest of the secret does not hold: some
+    /// share is wrong or belongs to another secret. `Sharing::report` names it where the
+    /// shares allow.
+    Check,
 }
 
 impl fmt::Display for CodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Threshold => "the threshold is zero or above the field's number of shards",
-            Self::Index => "the field has no shard with this index",
+            Self::Index => "the field has no shard with this index, or a share is numbered 0",
             Self::Repeated => "the same shard index was given twice",
             Self::Count => "the number of shards does not fit the threshold",
-            Self::Length => "the shards differ in length or are not a whole number of symbols long",
+            Self::Length => "the lengths of the shards do not fit the request",
             Self::Buffer => {
                 "a working buffer is too short: a weight per source, or 256 bytes to compare in"
             }
@@ -73,6 +80,7 @@ impl fmt::Display for CodeError {
             Self::Memory => "the system gave no memory for the call",
             Self::Shape => "the lengths, field or roots make no cyclic code",
             Self::Unprotected => "the strict mode found memory the system does not protect",
+            Self::Check => "the shares do not agree, or their digest of the secret does not hold",
         })
     }
 }

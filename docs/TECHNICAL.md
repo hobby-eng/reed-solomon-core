@@ -24,6 +24,10 @@ shard(t) = Σᵢ Lᵢ(t) · shard(xᵢ).
 
 Subtraction is XOR. Weights depend only on the indexes. Preparing k source weights takes k(k − 1) multiplications and k field inversions. The same weights serve every column. A target that matches a source can be copied. This construction gives the same systematic coefficients as a Vandermonde matrix normalized on its first k rows.
 
+Shamir's sharing of a secret is this code with the secret as shard 0 and random data shards 1 to k − 1. Values at k points fix the polynomial, and with the k − 1 random values uniform, any k − 1 other points are uniform too, whatever the secret: fewer than k shares tell nothing of it. The shares are the shards at points 1 and above; the secret comes back by interpolation at point 0. In the field of AES this is the scheme of `vsss-rs`, which picks the coefficients of the polynomial rather than its values, so both give the same secret from the same shares. SSKR, through bc-shamir, puts the secret at point 255, a digest made by HMAC-SHA256 at 254 and its random shares from point 0; the code gives the secrets and digests of bc-shamir's published shares and makes the same shares from the same points, and it opens SSKR's shares in groups (tests/suite/sskr.rs). `Sharing` lays its points out as `vsss-rs` does, so its shares and SSKR's do not combine.
+
+With a digest, shard 0 is the secret followed by the first bytes of SHA-256(`reed-solomon-core shared secret 1` ‖ 0x00 ‖ secret), whole symbols of at least 32 bits, each keeping the bits of the field. The digest is shared with the secret, so k − 1 shares tell nothing of it either. Opening shares checks the spares against the first k, then the digest against the secret. A report names wrong shares from the code's plan, two spares for each, and otherwise leaves out one share at a time: with a digest, the one share whose absence lets the rest agree is the wrong one. In groups, the secret is shared among the groups and each group's share among its members; a group's share comes back from its members, and the secret from the groups' shares.
+
 Data of any length is cut into k shards of ⌈length / k⌉ bytes, rounded up to whole symbols, padded with zeros from its end to the end of the last shard, so that a shard past the data is all zeros. Joining rebuilds the data shards and refuses padding that is not zeros, which shows data of another length; zeros past the data pass for padding, so the program keeps the exact length.
 
 ## Fields
@@ -33,9 +37,9 @@ Data of any length is cut into k shards of ⌈length / k⌉ bytes, rounded up to
 | GF(256)                  | One byte                                                | Binary polynomial modulo 0x11D.                                         |
 | GF(65,536)               | Two bytes, high first                                   | A pair of GF(256) elements, high·x + low, reduced modulo x² + 2x + 128. |
 | GF(2,048)                | Two bytes, high first, value below 2,048                | Binary polynomial modulo 0x805.                                         |
-| Binary field of degree m | One byte for m = 2…8, two big-endian bytes for m = 9…16 | Binary polynomial modulo the selected primitive polynomial.             |
+| Binary field of degree m | One byte for m = 2…8, two big-endian bytes for m = 9…16 | Binary polynomial modulo the selected irreducible polynomial.           |
 
-The point code supports at most 2ᵐ distinct shard indexes. A custom polynomial is given with its leading term and must have degree m and make x primitive. The standard degree-8 and degree-11 polynomials select the named GF(256) and GF(2,048) variants. A degree-16 binary field and the named composite field use different representations. The wire format below accepts only the two designated byte-oriented fields.
+The point code supports at most 2ᵐ distinct shard indexes. A custom polynomial is given with its leading term and must have degree m and be irreducible, which no polynomial of degree 1 to m / 2 divides. The cyclic code also needs it primitive, so that x generates every nonzero element; the polynomial of AES, 0x11B, is irreducible, and x has the order 51 in its field. The standard degree-8 and degree-11 polynomials select the named GF(256) and GF(2,048) variants. A degree-16 binary field and the named composite field use different representations. The wire format below accepts only the two designated byte-oriented fields.
 
 ## Correcting wrong symbols
 

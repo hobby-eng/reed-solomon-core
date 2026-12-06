@@ -5,9 +5,11 @@
 
 mod codes;
 mod files;
+mod sharing;
 
 pub use codes::{Code, CyclicCode, Sources, values};
 pub use files::{FileSet, Header, Pile, SetFacts, ShardFile, read};
+pub use sharing::{GroupShares, Sharing};
 
 use crate::Changes;
 use crate::buffer::{Buffer, Shortfall, guarded};

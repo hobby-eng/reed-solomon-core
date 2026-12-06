@@ -28,8 +28,9 @@ pub struct CyclicCode {
 impl CyclicCode {
     /// The code of `data` shards and `parity` more over `field`, with the roots β^(first_root + i)
     /// for i below `parity` and β = α^root_step. Fails with [`CodeError::Shape`] for no data or no
-    /// parity, for [`Field::Gf65536`], where x does not generate the field, and for words longer
-    /// than the order of β, where roots or places would repeat; with [`CodeError::Memory`] when
+    /// parity, for [`Field::Gf65536`] and for a binary field whose polynomial is not primitive,
+    /// where x does not generate the field, and for words longer than the order of β, where roots
+    /// or places would repeat; with [`CodeError::Memory`] when
     /// the generator gets no memory.
     pub fn new(
         field: Field,

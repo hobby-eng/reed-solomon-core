@@ -3,6 +3,28 @@
 use reed_solomon_core::*;
 
 #[test]
+fn a_key_is_shared_given_back_and_checked() -> Result<(), Box<dyn std::error::Error>> {
+    // Two of three shares give the key; each carries a digest of it, so two damaged ones are refused.
+    let sharing = Sharing::new(Field::binary(8, Some(0x11B))?, 2, ShareCheck::Digest)?;
+    let key = [7u8; 32];
+    // The random bytes come from a cryptographic generator; fixed here to keep the example short.
+    let mut shares = sharing.share(&key, |random| random.fill(0x5A), &[1, 2, 3])?;
+
+    let some = [(3, shares[2].as_slice()), (1, shares[0].as_slice())];
+    assert_eq!(sharing.secret(&some)?.as_slice(), key);
+    // A share for a fourth holder, from any two.
+    let fourth = sharing.more_shares(&some, &[4])?;
+
+    // Share 2 is altered: two shares refuse, and three name it.
+    shares[1][0] ^= 1;
+    let two = [(2, shares[1].as_slice()), (4, fourth[0].as_slice())];
+    assert_eq!(sharing.secret(&two).err(), Some(CodeError::Check));
+    let three = [two[0], two[1], (1, shares[0].as_slice())];
+    assert_eq!(sharing.report(&three)?, ShareReport::Wrong(vec![0]));
+    Ok(())
+}
+
+#[test]
 fn a_set_is_written_rebuilt_grown_and_corrected() -> Result<(), Box<dyn std::error::Error>> {
     // Three data shards become a set of five; any three rebuild the data.
     let code = Code::new(Field::Gf256, 3)?;

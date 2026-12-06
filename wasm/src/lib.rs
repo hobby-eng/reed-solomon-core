@@ -1,10 +1,11 @@
 //! The library on wasm32-unknown-unknown, the browser build, which `run.mjs` runs in Node: the
 //! known answers of the self-test, a set written and rebuilt with its buffers in the allocator's
-//! memory, one word of a card encoded, data cut into shards and joined back, and the strict
-//! mode's refusal, as a browser gives no protected stack.
+//! memory, one word of a card encoded, data cut into shards and joined back, a secret shared and
+//! given back, and the strict mode's refusal, as a browser gives no protected stack.
 
 use reed_solomon_core::{
-    Buffer, Code, CodeError, Correction, CyclicCode, Field, protect, self_test, strict,
+    Buffer, Code, CodeError, Correction, CyclicCode, Field, ShareCheck, Sharing, protect,
+    self_test, strict,
 };
 
 /// How many known answers the self-test ran, when every one held and none was left out; else 0.
@@ -148,9 +149,60 @@ pub extern "C" fn pieces() -> u32 {
     passed + u32::from(code.join(&given, 6).err() == Some(CodeError::Length))
 }
 
-/// Five checks of the strict mode, which a browser cannot give its protected stack: a work area
-/// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, and a word
-/// and data in a work area are refused.
+/// Four checks of Shamir's sharing in the field of AES: the secret of shares that `vsss-rs`
+/// wrote, a key shared with a digest and given back by two shares, a damaged share refused, and a
+/// share numbered 0 refused.
+#[expect(
+    unsafe_code,
+    reason = "Node finds the export by its name, which `no_mangle` keeps"
+)]
+#[unsafe(no_mangle)]
+pub extern "C" fn sharing() -> u32 {
+    let Ok(aes) = Field::binary(8, Some(0x11B)) else {
+        return 0;
+    };
+    let (Ok(three), Ok(two)) = (
+        Sharing::new(aes, 3, ShareCheck::None),
+        Sharing::new(aes, 2, ShareCheck::Digest),
+    ) else {
+        return 0;
+    };
+    let hand: [(u16, &[u8]); 3] = [
+        (1, &[0x42, 0xE8, 0x33, 0xBB]),
+        (2, &[0x11, 0x4E, 0xC6, 0xEC]),
+        (3, &[0x00, 0x6C, 0xF5, 0xA8]),
+    ];
+    let mut passed = u32::from(
+        three
+            .secret(&hand)
+            .is_ok_and(|s| *s == [0x53, 0xCA, 0x00, 0xFF]),
+    );
+    let Ok(shares) = two.share(
+        b"a key of the browser",
+        |random| random.fill(0x5A),
+        &[1, 2, 3],
+    ) else {
+        return 0;
+    };
+    let share = |at: usize| shares.get(at).map_or(&[][..], Buffer::as_slice);
+    let pair = [(3, share(2)), (1, share(0))];
+    passed += u32::from(
+        two.secret(&pair)
+            .is_ok_and(|s| *s == *b"a key of the browser"),
+    );
+    let mut damaged = share(1).to_vec();
+    if let Some(byte) = damaged.first_mut() {
+        *byte ^= 1;
+    }
+    let bad = [(2, damaged.as_slice()), (1, share(0))];
+    passed += u32::from(two.secret(&bad).err() == Some(CodeError::Check));
+    let posing = [(0, share(0)), (1, share(0))];
+    passed + u32::from(two.secret(&posing).err() == Some(CodeError::Index))
+}
+
+/// Six checks of the strict mode, which a browser cannot give its protected stack: a work area
+/// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, and a word,
+/// data and a secret to share in a work area are refused.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -185,6 +237,13 @@ pub extern "C" fn strict() -> u32 {
     ));
     passed += u32::from(matches!(
         code.split(&secret, &[0]),
+        Err(CodeError::Unprotected)
+    ));
+    let Ok(sharing) = strict::Sharing::new(Field::Gf256, 1, ShareCheck::Digest) else {
+        return 0;
+    };
+    passed += u32::from(matches!(
+        sharing.share(&secret, |_| (), &[1]),
         Err(CodeError::Unprotected)
     ));
     passed
