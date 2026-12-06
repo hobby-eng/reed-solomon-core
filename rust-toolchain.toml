@@ -1,5 +1,5 @@
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.1"
 profile = "minimal"
 # The browser build, and the mobile systems the strict mode covers, which CI checks and lints with
 # Clippy, with no runner to test them yet. The target without an operating system, thumbv7em-none-eabihf, is
