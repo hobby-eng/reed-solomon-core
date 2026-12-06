@@ -43,7 +43,7 @@ fn main() -> Result<(), CodeError> {
 
 ## Recovery
 
-A backup starts with `k` equal-sized data shards. You choose how many extra shards to write. Any `k` intact shards with distinct indexes recover the original. You can issue another shard later from any surviving set of `k`, even if the machine that wrote the backup is gone.
+A backup starts with `k` equal-sized data shards: `Code::split` cuts data of any length into them, padded with zeros to the end of the last shard, and `Code::join` gives the data back, given the length the program kept. You choose how many extra shards to write. Any `k` intact shards with distinct indexes recover the original. You can issue another shard later from any surviving set of `k`, even if the machine that wrote the backup is gone.
 
 | Backup layout                     | What you can recover                                                                                                                                   |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |

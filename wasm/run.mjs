@@ -14,7 +14,8 @@ const groups = [
   ["known_answers", 17],
   ["codes", 6],
   ["words", 3],
-  ["strict", 4],
+  ["pieces", 3],
+  ["strict", 5],
 ];
 
 console.log(`Node ${process.version}, V8 ${process.versions.v8}, module SHA-256 ${digest}`);

@@ -1,7 +1,7 @@
 //! The library on wasm32-unknown-unknown, the browser build, which `run.mjs` runs in Node: the
 //! known answers of the self-test, a set written and rebuilt with its buffers in the allocator's
-//! memory, one word of a card encoded, and the strict mode's refusal, as a browser gives no
-//! protected stack.
+//! memory, one word of a card encoded, data cut into shards and joined back, and the strict
+//! mode's refusal, as a browser gives no protected stack.
 
 use reed_solomon_core::{
     Buffer, Code, CodeError, Correction, CyclicCode, Field, protect, self_test, strict,
@@ -126,9 +126,31 @@ pub extern "C" fn words() -> u32 {
     passed + u32::from(refused == Err(CodeError::Symbol))
 }
 
-/// Four checks of the strict mode, which a browser cannot give its protected stack: a work area
+/// Three checks of seven bytes cut into three shards of three bytes and two more: the length of a
+/// shard, the data joined back from shards 1, 3 and 4, and a length the shards do not hold
+/// refused.
+#[expect(
+    unsafe_code,
+    reason = "Node finds the export by its name, which `no_mangle` keeps"
+)]
+#[unsafe(no_mangle)]
+pub extern "C" fn pieces() -> u32 {
+    let Ok(code) = Code::new(Field::Gf256, 3) else {
+        return 0;
+    };
+    let Ok(set) = code.split(b"abcdefg", &[0, 1, 2, 3, 4]) else {
+        return 0;
+    };
+    let mut passed = u32::from(code.shard_len(7) == Some(3) && set.iter().all(|s| s.len() == 3));
+    let shard = |at: usize| set.get(at).map_or(&[][..], Buffer::as_slice);
+    let given = [(1, shard(1)), (3, shard(3)), (4, shard(4))];
+    passed += u32::from(code.join(&given, 7).is_ok_and(|data| *data == *b"abcdefg"));
+    passed + u32::from(code.join(&given, 6).err() == Some(CodeError::Length))
+}
+
+/// Five checks of the strict mode, which a browser cannot give its protected stack: a work area
 /// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, and a word
-/// in a work area is refused.
+/// and data in a work area are refused.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -159,6 +181,10 @@ pub extern "C" fn strict() -> u32 {
     };
     passed += u32::from(matches!(
         cyclic.encode_word(&word),
+        Err(CodeError::Unprotected)
+    ));
+    passed += u32::from(matches!(
+        code.split(&secret, &[0]),
         Err(CodeError::Unprotected)
     ));
     passed

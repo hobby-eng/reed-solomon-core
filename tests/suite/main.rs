@@ -25,6 +25,7 @@ mod repairs;
 mod secrets;
 mod self_test;
 mod sets;
+mod split;
 mod stripes;
 mod subsets;
 mod support;
