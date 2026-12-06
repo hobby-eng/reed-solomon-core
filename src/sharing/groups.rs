@@ -83,12 +83,16 @@ impl Sharing {
 
     /// The secret from the shares of at least `threshold` groups, each of them with enough
     /// members: every group's share comes back as [`Sharing::secret`] gives it, then the secret
-    /// from them. Fails on the first group that fails, as that call does, and then as it does on
+    /// from them. A group numbered 0, or with a number the field does not have, is refused with
+    /// [`CodeError::Index`] before its members are read. Fails on the first group that fails, as that call does, and then as it does on
     /// the groups' shares.
     pub fn secret_groups(&self, groups: &[GroupShares<'_>]) -> Result<Buffer, CodeError> {
         crate::cleared(|| {
             let mut opened = roomy(groups.len()).map_err(CodeError::from)?;
             for group in groups {
+                if !self.share_number(group.number) {
+                    return Err(CodeError::Index);
+                }
                 opened.push((group.number, group.sharing.secret(group.shares)?));
             }
             let mut shares = roomy(opened.len()).map_err(CodeError::from)?;
@@ -104,15 +108,24 @@ impl Sharing {
     /// What the shares of `groups` say of themselves: [`Sharing::report`] on the members of each
     /// group, and on the shares of the groups that came back, a group whose wrong members are
     /// named giving its share from the others. A wrong group among them is named by its place
-    /// among the groups given. Fails when the system gives no memory, or in the strict mode none
-    /// protected as it requires; a group whose share does not come back for another reason is
-    /// left out of `opened`.
+    /// among the groups given. A group numbered 0, or with a number the field does not have, is
+    /// reported as [`CodeError::Index`] and opens nothing. Fails when the system gives no memory,
+    /// or in the strict mode none protected as it requires, at any stage; a group whose share
+    /// does not come back for another reason is left out of `opened`.
     pub fn report_groups(&self, groups: &[GroupShares<'_>]) -> Result<GroupReport, CodeError> {
         crate::cleared(|| {
             let mut reports = roomy(groups.len()).map_err(CodeError::from)?;
             let mut opened = roomy(groups.len()).map_err(CodeError::from)?;
             for (place, group) in groups.iter().enumerate() {
+                // A group whose number is no share's is reported as such and opens nothing.
+                if !self.share_number(group.number) {
+                    reports.push(Err(CodeError::Index));
+                    continue;
+                }
                 let report = group.sharing.report(group.shares);
+                if let Err(error @ (CodeError::Memory | CodeError::Unprotected)) = report {
+                    return Err(error);
+                }
                 // A group whose wrong members are named gives its share from the others.
                 let share = match &report {
                     Ok(ShareReport::Wrong(wrong)) => {
@@ -136,7 +149,11 @@ impl Sharing {
             let among = if shares.len() < self.threshold() {
                 Err(CodeError::Count)
             } else {
-                self.report(&shares).map(|mut report| {
+                let report = self.report(&shares);
+                if let Err(error @ (CodeError::Memory | CodeError::Unprotected)) = report {
+                    return Err(error);
+                }
+                report.map(|mut report| {
                     if let ShareReport::Wrong(places) = &mut report {
                         for at in places.iter_mut() {
                             *at = opened.get(*at).map_or(*at, |&(place, ..)| place);

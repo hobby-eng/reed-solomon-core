@@ -27,10 +27,11 @@ pub enum ShareCheck {
     /// another secret, and nothing says so.
     None,
     /// The secret and at least 32 bits of a SHA-256 of it, shared together: each share is
-    /// [`Sharing::check_len`] bytes longer, and `k` shares damaged at random, or of different
-    /// sharings, are refused but for one time in 2^32 at most. It is a check of damage and of
-    /// consistency, not of authorship: the digest has no key, so whoever makes a whole set of
-    /// shares, as anyone who holds the secret can, makes one whose digest holds.
+    /// [`Sharing::check_len`] bytes longer, and the secret `k` shares open is given only if it
+    /// matches the digest they open with it. Where damage makes what they open random, they are
+    /// refused but for one time in 2^32 at most. The digest names no sharing and has no key: it
+    /// tells neither which sharing a share belongs to nor who made it, so whoever makes a whole
+    /// set of shares, as anyone who holds the secret can, makes one whose digest holds.
     Digest,
 }
 
@@ -103,10 +104,14 @@ impl Sharing {
         }
     }
 
-    /// The length of every share of a secret of `secret_len` bytes.
+    /// The length of every share of a secret of `secret_len` bytes: the secret's length and
+    /// [`Sharing::check_len`]; `None` for a length that is not whole symbols, or beyond `usize`.
     #[must_use]
-    pub const fn share_len(&self, secret_len: usize) -> usize {
-        secret_len.saturating_add(self.check_len())
+    pub const fn share_len(&self, secret_len: usize) -> Option<usize> {
+        if !secret_len.is_multiple_of(self.code.field().symbol_bytes()) {
+            return None;
+        }
+        secret_len.checked_add(self.check_len())
     }
 
     /// The shares numbered `targets`, from 1, of `secret`. `random` writes the other data shards,
@@ -128,9 +133,10 @@ impl Sharing {
             if !secret.len().is_multiple_of(field.symbol_bytes()) {
                 return Err(CodeError::Length);
             }
-            let length = self.share_len(secret.len());
+            let length = self.share_len(secret.len()).ok_or(CodeError::Length)?;
             let k = self.code.threshold();
-            let mut whole = Buffer::zeros(length.saturating_mul(k))?;
+            let total = length.checked_mul(k).ok_or(CodeError::Length)?;
+            let mut whole = Buffer::zeros(total)?;
             let (first, rest) = whole.split_at_mut_checked(length).unwrap_or_default();
             let (start, digest) = first.split_at_mut_checked(secret.len()).unwrap_or_default();
             start.copy_from_slice(secret);
@@ -180,10 +186,10 @@ impl Sharing {
     /// New shares of the secret of `shares`, made by `to` as [`Sharing::share`] makes them, with
     /// new random bytes and with its own threshold, field and digest: from 2 of 3 to 3 of 5, say.
     /// It is a fresh sharing: shares carry no mark of their sharing, so the program keeps which
-    /// sharing a share belongs to. Shares of the two are no set together; with a digest, `k` of
-    /// them mixed are refused but for one time in 2^32, without one they give a wrong secret,
-    /// and with a threshold of 1 every share of either is the secret. The old shares still give
-    /// the secret: `k` of them that are kept still open it. The secret never leaves the crate's
+    /// sharing a share belongs to and opens shares of one sharing. Mixed shares of the two make
+    /// no set: what they open is no secret of either, which a digest tells where it does not
+    /// match and nothing else tells; with a threshold of 1 every share of either is the secret.
+    /// The old shares still give the secret: `k` of them that are kept still open it. The secret never leaves the crate's
     /// buffers. Fails as [`Sharing::secret`] does on `shares`, then as [`Sharing::share`] does.
     pub fn reshare(
         &self,
@@ -216,23 +222,24 @@ impl Sharing {
                 Err(error) => return Err(error),
             }
             if let Plan::Changes(changes) = self.code.plan(shares, &[])? {
-                // One mark per share given, then their places in rising order: no list grows.
-                let mut marked = roomy(shares.len()).map_err(CodeError::from)?;
-                marked.resize(shares.len(), false);
+                // One mark per share given, then their places in rising order: no list grows. Both
+                // lists are wiped when let go; only places that hold become the report.
+                let mut marked = Zeroizing::new(roomy(shares.len()).map_err(CodeError::from)?);
+                marked.resize(shares.len(), 0_u8);
                 for change in &changes {
                     if let Some(mark) = marked.get_mut(change.shard) {
-                        *mark = true;
+                        *mark = 1;
                     }
                 }
-                let mut wrong = roomy(shares.len()).map_err(CodeError::from)?;
+                let mut wrong = Zeroizing::new(roomy(shares.len()).map_err(CodeError::from)?);
                 wrong.extend(
                     (0..)
-                        .zip(&marked)
-                        .filter(|&(_, &mark)| mark)
+                        .zip(marked.iter())
+                        .filter(|&(_, &mark)| mark == 1)
                         .map(|(at, _)| at),
                 );
                 if self.agree_without(shares, &wrong)? {
-                    return Ok(ShareReport::Wrong(wrong));
+                    return Ok(ShareReport::Wrong(core::mem::take(&mut *wrong)));
                 }
             }
             // One share left out at a time: with a digest, one spare is enough to name it.
@@ -258,13 +265,16 @@ impl Sharing {
 
     /// Refuses a share numbered 0 or one the field does not have.
     fn numbers(&self, targets: &[u16]) -> Result<(), CodeError> {
-        let field = self.code.field();
-        let fits = |&target: &u16| target != 0 && field.point(target).is_some();
-        if targets.iter().all(fits) {
+        if targets.iter().all(|&target| self.share_number(target)) {
             Ok(())
         } else {
             Err(CodeError::Index)
         }
+    }
+
+    /// Whether `number` can number a share: a point of the field other than 0, the secret's.
+    pub(super) fn share_number(&self, number: u16) -> bool {
+        number != 0 && self.code.field().point(number).is_some()
     }
 
     /// Shard 0 of the set of `shares`, the secret and its digest, once every share agrees and so

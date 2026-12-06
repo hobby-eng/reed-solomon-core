@@ -541,6 +541,16 @@ fn skip(why: &str) {
     eprintln!("skipped: {why}");
 }
 
+/// Says in the test log that a check the system could show was made, so that a log tells a run
+/// that reached it from one that was skipped.
+#[expect(
+    clippy::print_stderr,
+    reason = "a check made under a condition says so in the test log"
+)]
+fn reached(what: &str) {
+    eprintln!("reached: {what}");
+}
+
 /// `length` bytes of 0xEE in a secret: an output that a refusal must leave as it was.
 fn filled(length: usize) -> Secret {
     let mut secret = Secret::zeroed(length);
@@ -730,10 +740,13 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
         return skip("the lock limit is lowered on Linux only");
     }
     if std::env::var_os("STRICT_CHILD").is_none() {
-        // The child's soft lock limit is lowered to 4 MiB where the hard one allows it.
+        // The child's soft lock limit is lowered to 4 MiB where it is higher; a lower one, which
+        // the test inherited, is kept as it is.
         let name = "strict::strict_calls_refuse_memory_the_system_does_not_protect";
+        let lower = "l=$(ulimit -S -l); if [ \"$l\" = unlimited ] || [ \"$l\" -gt 4096 ]; then \
+                     ulimit -S -l 4096 2>/dev/null; fi; exec \"$0\" \"$@\"";
         let status = std::process::Command::new("sh")
-            .args(["-c", "ulimit -S -l 4096 2>/dev/null; exec \"$0\" \"$@\""])
+            .args(["-c", lower])
             .arg(std::env::current_exe().unwrap())
             .args([name, "--exact", "--test-threads=1", "--nocapture"])
             .env("STRICT_CHILD", "1")
@@ -843,6 +856,7 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
     // With the room back, the same call is made.
     fillers.clear();
     assert_eq!(code.encode(&given, &[2]).unwrap().len(), 1);
+    reached("every strict call refused under a spent lock limit");
 }
 
 /// What a program shows before the work: the code, the facts of a set, the header of a file, its

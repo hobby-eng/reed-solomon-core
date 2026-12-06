@@ -95,7 +95,7 @@ fn any_k_shares_give_the_secret_and_more_shares_fit_them() {
                 assert!(
                     shares
                         .iter()
-                        .all(|share| share.len() == sharing.share_len(secret.len()))
+                        .all(|share| Some(share.len()) == sharing.share_len(secret.len()))
                 );
                 let first: Vec<usize> = (0..k).collect();
                 let last: Vec<usize> = (n - k..n).collect();
@@ -139,7 +139,7 @@ fn the_secret_its_digest_and_the_random_bytes_are_the_data_shards() {
     );
     // With a digest, shard 0 is the secret and four bytes of its SHA-256 after the name of the use.
     let checked = Sharing::new(Field::Gf256, 3, ShareCheck::Digest).unwrap();
-    assert_eq!((checked.check_len(), checked.share_len(3)), (4, 7));
+    assert_eq!((checked.check_len(), checked.share_len(3)), (4, Some(7)));
     let noise: Vec<u8> = (1..=14).collect();
     let shares = checked
         .share(b"key", |out| out.copy_from_slice(&noise), &[1, 2])
@@ -346,7 +346,12 @@ fn a_secret_shared_in_groups_needs_enough_members_of_enough_groups() {
         .unwrap();
     let made: Vec<Vec<Vec<u8>>> = made.into_iter().map(plain).collect();
     assert_eq!(made.iter().map(Vec::len).collect::<Vec<_>>(), [3, 1, 5]);
-    assert_eq!(made[2][0].len(), sharings[2].share_len(among.share_len(32)));
+    assert_eq!(
+        Some(made[2][0].len()),
+        among
+            .share_len(32)
+            .and_then(|len| sharings[2].share_len(len))
+    );
     let brought = |group: usize, picked: &[usize]| -> Vec<(u16, &[u8])> {
         given(numbers[group], &made[group], picked)
     };
@@ -488,9 +493,12 @@ fn a_share_numbered_0_is_refused_wherever_shares_are_read() {
             },
         ];
         assert_eq!(sharing.secret_groups(&groups).err(), Some(CodeError::Index));
+        // The group numbered 0 is named and opens nothing; one group is left, too few.
+        let report = sharing.report_groups(&groups).unwrap();
+        assert_eq!(report.groups[0], Err(CodeError::Index));
         assert_eq!(
-            sharing.report_groups(&groups).unwrap().among,
-            Err(CodeError::Index)
+            (report.opened, report.among),
+            (vec![1], Err(CodeError::Count))
         );
     }
 }
@@ -521,4 +529,98 @@ fn the_debug_text_of_group_shares_shows_no_byte_of_a_share() {
             "{text}"
         );
     }
+}
+
+#[test]
+fn the_length_of_a_share_is_whole_symbols_or_none() {
+    for check in [ShareCheck::None, ShareCheck::Digest] {
+        let one = Sharing::new(aes(), 2, check).unwrap();
+        let two = Sharing::new(Field::Gf2048, 2, check).unwrap();
+        assert_eq!(one.share_len(0), Some(one.check_len()));
+        assert_eq!(two.share_len(0), Some(two.check_len()));
+        assert_eq!(two.share_len(3), None);
+        // At the end of `usize`: a whole length that does not fit with its digest is `None`.
+        let last = usize::MAX - 1;
+        assert_eq!(two.share_len(last), last.checked_add(two.check_len()));
+        assert_eq!(
+            one.share_len(usize::MAX),
+            usize::MAX.checked_add(one.check_len())
+        );
+        if let Some(len) = two.share_len(last) {
+            assert_eq!(len % 2, 0);
+        }
+    }
+    // An empty secret is shared and given back, with and without a digest.
+    for check in [ShareCheck::None, ShareCheck::Digest] {
+        let sharing = Sharing::new(aes(), 2, check).unwrap();
+        let shares = plain(sharing.share(b"", random(50), &[1, 2]).unwrap());
+        let two = given(&[1, 2], &shares, &[1, 0]);
+        assert!(sharing.secret(&two).unwrap().is_empty());
+    }
+}
+
+#[test]
+fn a_group_numbered_0_is_named_and_opens_nothing() {
+    let among = Sharing::new(aes(), 2, ShareCheck::Digest).unwrap();
+    let one = Sharing::new(aes(), 1, ShareCheck::None).unwrap();
+    let secret = bytes(60, 16);
+    let groups = [
+        Group {
+            number: 1,
+            sharing: one,
+            members: &[1],
+        },
+        Group {
+            number: 2,
+            sharing: one,
+            members: &[1],
+        },
+    ];
+    let made: Vec<Vec<Vec<u8>>> = among
+        .share_groups(&secret, &groups, |out| out.fill(0x11))
+        .unwrap()
+        .into_iter()
+        .map(plain)
+        .collect();
+    let first = [(1, made[0][0].as_slice())];
+    let second = [(1, made[1][0].as_slice())];
+    // The first group brought under number 0: too few groups are left, and the report says why.
+    let brought = [
+        GroupShares {
+            number: 0,
+            sharing: one,
+            shares: &first,
+        },
+        GroupShares {
+            number: 2,
+            sharing: one,
+            shares: &second,
+        },
+    ];
+    let report = among.report_groups(&brought).unwrap();
+    assert_eq!(
+        report.groups,
+        [Err(CodeError::Index), Ok(ShareReport::Unchecked)]
+    );
+    assert_eq!(report.opened, [1]);
+    assert_eq!(report.among, Err(CodeError::Count));
+    assert_eq!(among.secret_groups(&brought).err(), Some(CodeError::Index));
+    // Under their own numbers both open, and the secret comes back.
+    let right = [
+        GroupShares {
+            number: 1,
+            sharing: one,
+            shares: &first,
+        },
+        GroupShares {
+            number: 2,
+            sharing: one,
+            shares: &second,
+        },
+    ];
+    assert_eq!(among.report_groups(&right).unwrap().opened, [0, 1]);
+    assert_eq!(
+        among.secret_groups(&right).unwrap().as_slice(),
+        secret.as_slice()
+    );
 }

@@ -20,6 +20,8 @@ Reports keep the paths of the day they were written: an `AUD-NNN-<date>.md` repo
 | [AUD-012](0.3.0.md#aud-012) | [0.3.0](0.3.0.md) | 2026-11-30 | `17b044d` | INCOMPLETE | No findings |
 | [AUD-013](0.3.0.md#aud-013) | [0.3.0](0.3.0.md) | 2026-11-30 | `3b41d4e` | NOT RECORDED | Fixed |
 | [AUD-014](0.4.0.md#aud-014) | [0.4.0](0.4.0.md) | 2026-12-06 | `2e86902` | INCOMPLETE | All 12 fixed; 10 verified |
-| [AUD-015](0.4.0.md#aud-015) | [0.4.0](0.4.0.md) | 2026-12-06 | `d3d5011` | FAIL | All 12 fixed |
+| [AUD-015](0.4.0.md#aud-015) | [0.4.0](0.4.0.md) | 2026-12-06 | `d3d5011` | FAIL | All 12 fixed; 9 verified |
+| [AUD-016](0.4.0.md#aud-016) | [0.4.0](0.4.0.md) | 2026-12-06 | `1ff6f1c` | INCOMPLETE | All 5 fixed |
+| [AUD-017](0.4.0.md#aud-017) | [0.4.0](0.4.0.md) | 2026-12-06 | `1ff6f1c` | INCOMPLETE | All 2 fixed |
 
 [Test coverage](../COVERAGE.md) holds the measurement of the latest release, made before it; an audit that measured coverage records it for the tree it reviewed. A report's own verdict describes the snapshot it reviewed; each record's register says where each finding stands now.

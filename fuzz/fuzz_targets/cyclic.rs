@@ -2,8 +2,8 @@
 //! whole shards lost, whatever they hold. Within `2e + s ≤ parity` a plan and a correction give
 //! the word back; what they change is a word of the code, a refusal or a word beyond the bound
 //! changes nothing, and other bytes in lost shards give the same answers. The code in the caller's
-//! memory encodes and checks as the one that allocates, a word in numbers as its column in bytes,
-//! and puts each word right as its plan does.
+//! memory encodes and checks as the one that allocates, a word in numbers as its column in bytes
+//! and as one word of bytes of any length, and puts each word right as its plan does.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
@@ -124,12 +124,45 @@ fuzz_target!(|bytes: &[u8]| {
         .unwrap();
     assert_eq!(checks, word[data..]);
     let mut parity_word = vec![0; parity];
+    let bytes_of = |numbers: &[u16]| -> Vec<u8> {
+        numbers
+            .iter()
+            .flat_map(|n| n.to_be_bytes()[2 - width..].to_vec())
+            .collect()
+    };
     for column in 0..symbols {
         let numbers = word_at(&word, column, width);
         words
             .encode_word(&numbers[..data], &mut parity_word)
             .unwrap();
         assert_eq!(parity_word, numbers[data..]);
+        // The same word as bytes, through the owned code: the same parity as bytes.
+        let made = code.encode_word(&bytes_of(&numbers[..data])).unwrap();
+        assert_eq!(*made, *bytes_of(&numbers[data..]));
+    }
+    // Bytes of any length and value as one word: a length that is not `data` symbols, then a
+    // symbol outside the field, is refused; anything else is encoded as its numbers are.
+    let raw: Vec<u8> = (0..next() % (data * width + 3))
+        .map(|_| next() as u8)
+        .collect();
+    match code.encode_word(&raw) {
+        Ok(made) => {
+            let numbers: Vec<u16> = raw
+                .chunks(width)
+                .map(|s| s.iter().fold(0, |v, &b| v << 8 | u16::from(b)))
+                .collect();
+            words.encode_word(&numbers, &mut parity_word).unwrap();
+            assert_eq!(*made, *bytes_of(&parity_word));
+        }
+        Err(CodeError::Length) => assert_ne!(raw.len(), data * width),
+        Err(CodeError::Symbol) => {
+            assert_eq!(raw.len(), data * width);
+            assert!(
+                raw.chunks(width)
+                    .any(|s| s.iter().fold(0, |v, &b| v << 8 | usize::from(b)) >= order)
+            );
+        }
+        Err(error) => panic!("refused for another reason: {error:?}"),
     }
 
     let mut read = word.clone();

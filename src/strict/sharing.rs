@@ -43,7 +43,7 @@ impl Sharing {
 
     /// As [`crate::Sharing::share_len`].
     #[must_use]
-    pub const fn share_len(&self, secret_len: usize) -> usize {
+    pub const fn share_len(&self, secret_len: usize) -> Option<usize> {
         self.0.share_len(secret_len)
     }
 

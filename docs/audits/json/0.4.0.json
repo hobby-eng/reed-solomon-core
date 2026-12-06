@@ -2620,53 +2620,2391 @@
       ],
       "auditKind": "release",
       "releasePhase": "candidate"
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-016",
+      "auditNumber": 16,
+      "date": "2026-12-06",
+      "title": "Full repeat release-candidate audit of reed-solomon-core 0.4.0",
+      "reviewer": {
+        "name": "Codex",
+        "model": null,
+        "reasoningEffort": null
+      },
+      "snapshot": {
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+        "commitComplete": true,
+        "tree": "40a82b708c9136fa6ae428a291a4d85ae0000bf8",
+        "workingTree": "Clean during completed checks; audit records edited afterward.",
+        "sourceFingerprint": "sha256:7f4b0889542fb81c0988c375bd7cd55dc239f3fbe385bee005f18cc874aa13e9"
+      },
+      "scope": {
+        "version": "0.4.0",
+        "files": 196,
+        "sourceFiles": 43,
+        "priorIdenticalFiles": 169,
+        "identicalSourceFiles": 37,
+        "publicDeclarationSites": 315,
+        "previousAudit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
+        "exactCI": 47705209625,
+        "exactRustSec": 47705209630,
+        "wasmSha256": "8191cb6721bef48daad615dc53391309f387f5cfee144e3da61f9e0f6b5201a4",
+        "spcSha256": "ab1f9ac77795d41788053a52fa45f863360dceeb5495f27781d9b11a81861a88",
+        "spcSource": "b9c90cffd1b5ec627c210b57e2e31df9277582f2"
+      },
+      "checks": [
+        {
+          "checkId": "CHECK-SEC-001",
+          "category": "SEC",
+          "logicalGroup": "Threat model and secret ownership",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Traced secret, random mask, share and group ownership across ordinary and SPC entry points.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-002",
+          "category": "SEC",
+          "logicalGroup": "Secret Vault, CSP, sandbox, and transport",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No browser Vault, worker sandbox or transport in RSC.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-003",
+          "category": "SEC",
+          "logicalGroup": "Network egress and secret guards",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No network clients, provider access or telemetry.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-004",
+          "category": "SEC",
+          "logicalGroup": "Randomness, encryption, and authentication",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Reviewed AES/Shamir, zero-inclusive masking, included digest and external generation/authenticity; residual mixed-generation bound.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-005",
+          "category": "SEC",
+          "logicalGroup": "Secret lifecycle and exceptional paths",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Traced sealed supplied views, SPC data and numeric buffers, formatters, rollback, cleanup and tentative diagnostic scratch.",
+          "findings": [
+            "AUD-016-SEC001"
+          ]
+        },
+        {
+          "checkId": "CHECK-SEC-006",
+          "category": "SEC",
+          "logicalGroup": "Browser injection, persistence, and sensitive APIs",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No browser UI or persistence APIs.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-007",
+          "category": "SEC",
+          "logicalGroup": "Read-only guarantees and availability bounds",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Traced geometry, work accounting, output refusal and group resource-reporting variants.",
+          "findings": [
+            "AUD-016-API001",
+            "AUD-015-API003"
+          ]
+        },
+        {
+          "checkId": "CHECK-SEC-008",
+          "category": "SEC",
+          "logicalGroup": "Grants and mechanisms",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Applied the grants register for protected allocation, caller entropy, share metadata and CI provenance.",
+          "findings": [
+            "AUD-016-SEC001"
+          ]
+        },
+        {
+          "checkId": "CHECK-FUN-001",
+          "category": "FUN",
+          "logicalGroup": "BIP39, entropy, and seed interpretation",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No wallet mnemonic or entropy generation/interpretation.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-002",
+          "category": "FUN",
+          "logicalGroup": "HD derivation and every coin/profile",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No wallet key or account derivation.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-003",
+          "category": "FUN",
+          "logicalGroup": "BIP85, BIP38, messages, and Silent Payments",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No wallet protocol encryption or signing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-004",
+          "category": "FUN",
+          "logicalGroup": "Scripts, descriptors, Miniscript, and multisig",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No scripts, descriptors or multisig.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-005",
+          "category": "FUN",
+          "logicalGroup": "Transactions, PSBT version context, and commitments",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No transactions or PSBT handling.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-006",
+          "category": "FUN",
+          "logicalGroup": "Recovery and backup formats",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Independent field, correction, RSC1 and share fixtures by exact native test profiles; 183 Linux suite cases.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-007",
+          "category": "FUN",
+          "logicalGroup": "Discovery, providers, proofs, and accounting",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No discovery/provider or chain accounting.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-001",
+          "category": "API",
+          "logicalGroup": "Actual dependency call contracts",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Traced root and strict APIs including the owned word adapter, group opening/report semantics, erased and checked size handling.",
+          "findings": [
+            "AUD-016-API001",
+            "AUD-016-API002",
+            "AUD-016-API003",
+            "AUD-015-API003"
+          ]
+        },
+        {
+          "checkId": "CHECK-API-002",
+          "category": "API",
+          "logicalGroup": "Async state, cancellation, and revisions",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No app async state or revision controller.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-003",
+          "category": "API",
+          "logicalGroup": "Public export schema and monetary fidelity",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No CSV/XLSX/JSON money exports; RSC1 covered under API-004.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-004",
+          "category": "API",
+          "logicalGroup": "Encoding and import/export interoperability",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Checked byte geometry, symbol widths, RSC1 checksums and recovery, AES and SSKR published fixtures.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-001",
+          "category": "BLD",
+          "logicalGroup": "Manifest, flags, and feature composition",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "All host feature variants ran in exact CI. Checked target gates and manifests; declared MSRV check missing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-002",
+          "category": "BLD",
+          "logicalGroup": "Matrix depth and runtime sampling",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Exact native, WASM and cross lint coverage; remaining release rows listed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-003",
+          "category": "BLD",
+          "logicalGroup": "Lockfiles, source provenance, and licenses",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Read/audited three exact locks, matched all source checksums and rebound prior attestation for the unchanged SPC archive.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-004",
+          "category": "BLD",
+          "logicalGroup": "Canonical WASM and Docker bytes",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Exact WASM artifact SHA and 39 runtime checks in pinned Node; no shipped Docker/web application artifact.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-005",
+          "category": "BLD",
+          "logicalGroup": "Artifacts, CI, and release workflows",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Package list and audit exclusions verified. Read-only CI, fuzz/timing/audit prerequisites and post-tag provenance workflow traced.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-UI-001",
+          "category": "UI",
+          "logicalGroup": "Real files and representative viewports",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No user interface.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-UI-002",
+          "category": "UI",
+          "logicalGroup": "Navigation, inputs, and state preservation",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No navigation or state UI.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-UI-003",
+          "category": "UI",
+          "logicalGroup": "Secret visibility, help, QR, and accessibility",
+          "scope": "reed-solomon-core",
+          "method": "Scope assessment",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No UI accessibility surface.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-001",
+          "category": "ARC",
+          "logicalGroup": "Ownership, imports, and composition seams",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Traced module ownership, forwarding wrappers, behavior on ordinary/strict targets and API boundaries.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-002",
+          "category": "ARC",
+          "logicalGroup": "Dead code, duplication, and false positives",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Cross-checked no duplicate SPC allocation, stack wiping or strict dispatcher; code reuse between Code and Sharing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-003",
+          "category": "ARC",
+          "logicalGroup": "Comments, tests, and production-path fidelity",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Rechecked actual execution paths, fixed assertions and memlock skips, expanded WASM and fuzz domains, and the missing byte-word fuzz caller.",
+          "findings": [
+            "AUD-016-ARC001"
+          ]
+        },
+        {
+          "checkId": "CHECK-ARC-004",
+          "category": "ARC",
+          "logicalGroup": "Workspace coding rules on the whole snapshot",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Checked all exact tracked files, workspace coding and editorial rules and CI lint results. Open exact lint rows remain in the matrix.",
+          "findings": [
+            "AUD-016-ARC001"
+          ]
+        },
+        {
+          "checkId": "CHECK-DOC-001",
+          "category": "DOC",
+          "logicalGroup": "User-facing capability and safety descriptions",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Cross-checked README, SECURITY, API and TECHNICAL for protection, new share features and actual field/format behavior.",
+          "findings": [
+            "AUD-015-DOC002",
+            "AUD-014-DOC005"
+          ]
+        },
+        {
+          "checkId": "CHECK-DOC-002",
+          "category": "DOC",
+          "logicalGroup": "Commands, metadata, links, and legal materials",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Checked manifest versions, links, package license notices, code samples, old-version attribution and release instructions.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-DOC-003",
+          "category": "DOC",
+          "logicalGroup": "Audit records and evidence consistency",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Exact candidate bindings, original AUD-014/015 verdicts and fix provenance preserved; current register reconciled.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-DOC-004",
+          "category": "DOC",
+          "logicalGroup": "Claims per target",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Reconciled advertised native, WASM, no-OS and mobile target coverage with checked cases and the target matrix.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-009",
+          "category": "SEC",
+          "logicalGroup": "Rust soundness on every target",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Library forbids unsafe. Reviewed new checks, size narrowing, independent src blob binding and scratch lifetimes. Exact dynamic analysis missing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-010",
+          "category": "SEC",
+          "logicalGroup": "Processes, IPC and the same-user attacker",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "No RSC production IPC. Traced SPC fork/child, platform dump distinctions, strict scope and caller process obligations.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-005",
+          "category": "API",
+          "logicalGroup": "Platform fallbacks and boundary inputs",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Exact native strict and 39 Node cases, architecture-specific limits and tracked missing release/runtime cases.",
+          "findings": [
+            "AUD-016-API002"
+          ]
+        },
+        {
+          "checkId": "CHECK-BLD-006",
+          "category": "BLD",
+          "logicalGroup": "Every target linked and run",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Exact CI module runtime and separate lint/link/run matrix. Native release runs and native Clippy remain missing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-007",
+          "category": "BLD",
+          "logicalGroup": "Dynamic analysis minimum",
+          "scope": "reed-solomon-core",
+          "method": "Source and exact evidence review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Local supply checks and hosted fuzz lint. Unstable heat prevented deployment of local Miri/ASan/fuzz and compiled timing.",
+          "findings": [
+            "AUD-016-ARC001"
+          ]
+        }
+      ],
+      "commands": [
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo audit --no-fetch --json -f fuzz/Cargo.lock",
+          "startedAt": "2026-12-06T21:43:24.673554288Z",
+          "completedAt": "2026-12-06T21:43:24.834329199Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "60381fb2a4be21540338bff2f76e83317d2b8b964f95e11f1cf24fd5374d82ba"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo audit --no-fetch --json -f Cargo.lock",
+          "startedAt": "2026-12-06T21:43:23.558109405Z",
+          "completedAt": "2026-12-06T21:43:24.185859048Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "49d30833537d840e46675f573b0bd7b9189f3c61a9b3d3cc9f27081a7d949367"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo audit --no-fetch --json -f wasm/Cargo.lock",
+          "startedAt": "2026-12-06T21:43:25.159636165Z",
+          "completedAt": "2026-12-06T21:43:25.299347295Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "65ce948f282d37b3205af09fc737977d7a24e366e4770aabd25bcf0370f21678"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo deny --manifest-path fuzz/Cargo.toml --offline check advisories bans sources",
+          "startedAt": "2026-12-06T21:43:24.854699639Z",
+          "completedAt": "2026-12-06T21:43:25.138829968Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "8cc8eec4ade87687730aa61c85bd4986bed3d4e36310a5cace2c5994fb441b3d"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo deny --manifest-path Cargo.toml --offline check advisories bans sources",
+          "startedAt": "2026-12-06T21:43:24.213452878Z",
+          "completedAt": "2026-12-06T21:43:24.653185437Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "8e4e16c0e0d94b455f4064e6bc53ca6748116ca1998ff35231cbbb63ae656bd2"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo deny --manifest-path wasm/Cargo.toml --offline check advisories bans sources",
+          "startedAt": "2026-12-06T21:43:25.320222102Z",
+          "completedAt": "2026-12-06T21:43:25.521523450Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "bc7469d7c71edb68260334b21303bd25b1d3b5e746d00cc635eebc84f2aedaea"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo tree --locked --offline -i lru -e normal\\,dev",
+          "startedAt": "2026-12-06T21:43:25.673779277Z",
+          "completedAt": "2026-12-06T21:43:25.766677741Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "878104b3adc04b77613055b7c2b99d7a013555f6230826d2b0dd106a88631ffd"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "/home/user/Documents/bip_tools/workingspace/dprint/0.63.0/dprint check",
+          "startedAt": "2026-12-06T21:43:22.741540941Z",
+          "completedAt": "2026-12-06T21:43:22.767635281Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo fmt --check --manifest-path fuzz/Cargo.toml",
+          "startedAt": "2026-12-06T21:43:23.251333784Z",
+          "completedAt": "2026-12-06T21:43:23.380124689Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo fmt --check",
+          "startedAt": "2026-12-06T21:43:22.789047274Z",
+          "completedAt": "2026-12-06T21:43:23.100139194Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo fmt --check --manifest-path wasm/Cargo.toml",
+          "startedAt": "2026-12-06T21:43:23.119155621Z",
+          "completedAt": "2026-12-06T21:43:23.229176551Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo package --locked --offline --list",
+          "startedAt": "2026-12-06T21:43:23.400680977Z",
+          "completedAt": "2026-12-06T21:43:23.528436150Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "744c724011b70681b02194ac4568224c60b96ee5afeebca614eb9520514d7b14"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "node ../.github/scripts/verify-action-pins.mjs .",
+          "startedAt": "2026-12-06T21:43:22.687578606Z",
+          "completedAt": "2026-12-06T21:43:22.719972139Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "2b0934385af938816fd6e907b861d4efe3fa82c46b79bf93796eb9e7c1271953"
+        },
+        {
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "command": "run-capped --light --time 2m -- cargo tree --locked --offline --target all -e no-dev",
+          "startedAt": "2026-12-06T21:43:25.547074979Z",
+          "completedAt": "2026-12-06T21:43:25.656875406Z",
+          "exitCode": 0,
+          "exact": true,
+          "logSha256": "1ac5961864ed676f1f05e6121410a2cde60350276057e4119bd75b940f027394"
+        }
+      ],
+      "findings": [
+        {
+          "id": "AUD-016-API001",
+          "category": "API",
+          "kind": "finding",
+          "title": "`share_len` can return a non-symbol-aligned length",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "src/sharing.rs:106–110,131–134",
+            "src/strict/sharing.rs:44–48"
+          ],
+          "reproduction": "Compare the pinned API or repository contract with the source and tests at the stated paths.",
+          "expected": "Use checked length and total-size arithmetic, following `Code::shard_len`. Align the ordinary/strict contracts and caller handling. Test representable and overflowing sizes at both widths without large allocations.",
+          "observed": "`src/sharing.rs:106–110,131–134` and `src/strict/sharing.rs:44–48` keep saturating `share_len`. A size query for an aligned near-maximum length with a digest can return odd `usize::MAX` in a two-byte field. The strict forward has the same issue. This is sizing advice on an unrepresentable slice, with no observed memory corruption.",
+          "impact": "`src/sharing.rs:106–110,131–134` and `src/strict/sharing.rs:44–48` keep saturating `share_len`. A size query for an aligned near-maximum length with a digest can return odd `usize::MAX` in a two-byte field. The strict forward has the same issue. This is sizing advice on an unrepresentable slice, with no observed memory corruption.",
+          "recommendedFix": "Use checked length and total-size arithmetic, following `Code::shard_len`. Align the ordinary/strict contracts and caller handling. Test representable and overflowing sizes at both widths without large allocations.",
+          "requiredVerification": "Use checked length and total-size arithmetic, following `Code::shard_len`. Align the ordinary/strict contracts and caller handling. Test representable and overflowing sizes at both widths without large allocations."
+        },
+        {
+          "id": "AUD-016-API002",
+          "category": "API",
+          "kind": "finding",
+          "title": "Owned word encoding allocates before checking symbols",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "src/cyclic/owned.rs:84–103"
+          ],
+          "reproduction": "Compare the pinned API or repository contract with the source and tests at the stated paths.",
+          "expected": "Validate canonical bytes through the existing field check after length and before allocations, or document that the promise applies to parity and specify the earlier scratch errors. Verify ordinary and strict valid parity and the stated failure order.",
+          "observed": "`src/cyclic/owned.rs:84–103` says an invalid symbol is refused before anything is made. The operation allocates and fills `Numbers`, then reaches the symbol validation in `CyclicWords::encode_word`. `Memory` or `Unprotected` from the scratch can precede `Symbol`. The method still withholds any parity output.",
+          "impact": "`src/cyclic/owned.rs:84–103` says an invalid symbol is refused before anything is made. The operation allocates and fills `Numbers`, then reaches the symbol validation in `CyclicWords::encode_word`. `Memory` or `Unprotected` from the scratch can precede `Symbol`. The method still withholds any parity output.",
+          "recommendedFix": "Validate canonical bytes through the existing field check after length and before allocations, or document that the promise applies to parity and specify the earlier scratch errors. Verify ordinary and strict valid parity and the stated failure order.",
+          "requiredVerification": "Validate canonical bytes through the existing field check after length and before allocations, or document that the promise applies to parity and specify the earlier scratch errors. Verify ordinary and strict valid parity and the stated failure order."
+        },
+        {
+          "id": "AUD-016-API003",
+          "category": "API",
+          "kind": "finding",
+          "title": "Underfilled group reports can list the reserved outer point as opened",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "src/sharing/groups.rs:114–139"
+          ],
+          "reproduction": "Compare the pinned API or repository contract with the source and tests at the stated paths.",
+          "expected": "Validate the outer ID before accepting a successful group into `opened`, or define and report the invalid group explicitly before the count branch. Check ordinals, count precedence and the reading contracts of both group APIs.",
+          "observed": "`src/sharing/groups.rs:114–139` can list a group numbered zero in `opened`. With too few recovered groups the function takes its `among = Count` branch before checking that outer number. This is a diagnostic variant of AUD-015-API001. Direct secret recovery still refuses the invalid point.",
+          "impact": "`src/sharing/groups.rs:114–139` can list a group numbered zero in `opened`. With too few recovered groups the function takes its `among = Count` branch before checking that outer number. This is a diagnostic variant of AUD-015-API001. Direct secret recovery still refuses the invalid point.",
+          "recommendedFix": "Validate the outer ID before accepting a successful group into `opened`, or define and report the invalid group explicitly before the count branch. Check ordinals, count precedence and the reading contracts of both group APIs.",
+          "requiredVerification": "Validate the outer ID before accepting a successful group into `opened`, or define and report the invalid group explicitly before the count branch. Check ordinals, count precedence and the reading contracts of both group APIs."
+        },
+        {
+          "id": "AUD-016-SEC001",
+          "category": "SEC",
+          "kind": "finding",
+          "title": "Tentative share diagnostics leave derived metadata on the heap",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "src/sharing.rs:218–236",
+            "docs/TECHNICAL.md:162"
+          ],
+          "reproduction": "Compare the pinned API or repository contract with the source and tests at the stated paths.",
+          "expected": "Wrap tentative state in wiping storage and transfer only final public metadata to `ShareReport::Wrong`. Check every return path and preserve bounded allocation and ordered positions.",
+          "observed": "`src/sharing.rs:218–236` uses ordinary heap `marked` and `wrong` scratch containing tentative mismatch locations. If the candidate fails the agreement check, neither array is public result metadata and neither is wiped. `docs/TECHNICAL.md:162` promises clearing of derived scratch. No share payload is stored there.",
+          "impact": "`src/sharing.rs:218–236` uses ordinary heap `marked` and `wrong` scratch containing tentative mismatch locations. If the candidate fails the agreement check, neither array is public result metadata and neither is wiped. `docs/TECHNICAL.md:162` promises clearing of derived scratch. No share payload is stored there.",
+          "recommendedFix": "Wrap tentative state in wiping storage and transfer only final public metadata to `ShareReport::Wrong`. Check every return path and preserve bounded allocation and ordered positions.",
+          "requiredVerification": "Wrap tentative state in wiping storage and transfer only final public metadata to `ShareReport::Wrong`. Check every return path and preserve bounded allocation and ordered positions."
+        },
+        {
+          "id": "AUD-016-ARC001",
+          "category": "ARC",
+          "kind": "finding",
+          "title": "The owned byte-word entry point has no direct fuzz inputs",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "src/cyclic/owned.rs:89–111",
+            "fuzz/fuzz_targets/cyclic.rs:126–133"
+          ],
+          "reproduction": "Compare the pinned API or repository contract with the source and tests at the stated paths.",
+          "expected": "Add the owned byte entry point to an existing target for defensive length/symbol checks and parity agreement with the numeric API. Run the target in the recorded budget and preserve all existing cases.",
+          "observed": "The new owned byte `CyclicCode::encode_word` parses symbol widths and writes protected scratch at `src/cyclic/owned.rs:89–111`. Existing fuzz sources exercise the borrowed numeric method at `fuzz/fuzz_targets/cyclic.rs:126–133` and older byte APIs. The new parser has native and WASM regression cases and no direct fuzz inputs.",
+          "impact": "The new owned byte `CyclicCode::encode_word` parses symbol widths and writes protected scratch at `src/cyclic/owned.rs:89–111`. Existing fuzz sources exercise the borrowed numeric method at `fuzz/fuzz_targets/cyclic.rs:126–133` and older byte APIs. The new parser has native and WASM regression cases and no direct fuzz inputs.",
+          "recommendedFix": "Add the owned byte entry point to an existing target for defensive length/symbol checks and parity agreement with the numeric API. Run the target in the recorded budget and preserve all existing cases.",
+          "requiredVerification": "Add the owned byte entry point to an existing target for defensive length/symbol checks and parity agreement with the numeric API. Run the target in the recorded budget and preserve all existing cases."
+        }
+      ],
+      "observations": [],
+      "remediation": [
+        {
+          "id": "AUD-016-API001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "src/sharing.rs:106–110,131–134",
+            "src/strict/sharing.rs:44–48"
+          ]
+        },
+        {
+          "id": "AUD-016-API002",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "src/cyclic/owned.rs:84–103"
+          ]
+        },
+        {
+          "id": "AUD-016-API003",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "src/sharing/groups.rs:114–139"
+          ]
+        },
+        {
+          "id": "AUD-016-SEC001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "src/sharing.rs:218–236",
+            "docs/TECHNICAL.md:162"
+          ]
+        },
+        {
+          "id": "AUD-016-ARC001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "src/cyclic/owned.rs:89–111",
+            "fuzz/fuzz_targets/cyclic.rs:126–133"
+          ]
+        },
+        {
+          "id": "AUD-015-SEC001",
+          "status": "verified",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified. `GroupShares::Debug` is limited to metadata. Compact and pretty redaction tests passed in exact CI."
+        },
+        {
+          "id": "AUD-015-API001",
+          "status": "verified",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified for public secret recovery. The reserved zero is refused by flat and grouped reconstruction and the native refusal test ran. Group underfill diagnostics have the distinct Low AUD-016-API003."
+        },
+        {
+          "id": "AUD-015-API002",
+          "status": "verified",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified by bounded fallible allocation and in-place remapping, with exact native diagnostic tests. The wipe policy for tentative state is AUD-016-SEC001."
+        },
+        {
+          "id": "AUD-015-API003",
+          "status": "open",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": null,
+          "evidence": "Open, partially fixed. The retry/reconstruction error is now propagated. Two diagnostic resource-error sites remain."
+        },
+        {
+          "id": "AUD-015-API004",
+          "status": "verified",
+          "fixCommit": "89a542fdb4c35da9fa65693765f00d54ecbb87d6",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified. Point-code sizing now uses checked arithmetic and hosted boundary tests. Sharing's separate helper remains AUD-016-API001."
+        },
+        {
+          "id": "AUD-015-ARC001",
+          "status": "verified",
+          "fixCommit": "5592a63a3fec488a1a7e77eeb54e502ce51000c0",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified. The protected `Held` byte adapter reuses the existing numerical encoding, and native protected-word tests passed."
+        },
+        {
+          "id": "AUD-015-ARC002",
+          "status": "fixed",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": null,
+          "evidence": "Fixed in source. Arbitrary flat/group inputs now reach the sharing readers in the existing target. Fuzz lint passed; no fresh campaign is credited on this snapshot."
+        },
+        {
+          "id": "AUD-015-ARC003",
+          "status": "verified",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified. Pinned Node executed all 39 checks, including the new code, split, sharing and strict-refusal cases."
+        },
+        {
+          "id": "AUD-015-ARC004",
+          "status": "fixed",
+          "fixCommit": "0b48434001a0201483b9ee8b6a785e0e81e0746e",
+          "verificationCommit": null,
+          "evidence": "Fixed for broad setup errors and unguarded outputs. The normal Linux child ran. Low-hard-limit development results are described in the earlier record; separate execution on `1ff6f1c` is missing. The fixture still classifies `Unprotected` as an environment skip."
+        },
+        {
+          "id": "AUD-015-DOC001",
+          "status": "verified",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified for authenticity wording. Security and API now describe the included digest as unkeyed and call for external authentication when required. The generation probability claim remains under AUD-015-DOC002."
+        },
+        {
+          "id": "AUD-015-DOC002",
+          "status": "open",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": null,
+          "evidence": "Open, partially fixed. Caller tracking and continued validity of old shares are explicit. The mixed-generation rejection bound remains unsupported."
+        },
+        {
+          "id": "AUD-015-DOC003",
+          "status": "verified",
+          "fixCommit": "948278752c4a5edb6af79dcac77d41f29ff415e5",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": "Verified. The security guide now qualifies zero inversion, consistent with the technical guide."
+        }
+      ],
+      "grants": [
+        {
+          "location": "src/strict.rs; src/buffer/pages.rs; src/strict/codes.rs",
+          "grant": "Sealed SPC admission",
+          "purpose": "Admit only checked native secret storage for strict work.",
+          "admits": "The caller controls wider process and dump policy. Ordinary calls may have weaker OS guarantees.",
+          "narrowestForm": "Check supplied storage and allocate inside SPC strict work.",
+          "whyNoNarrower": "Only the platform can grant locking and exclusion.",
+          "order": "Check inputs, activate protected context, admit new secret allocations, then process.",
+          "findingId": null
+        },
+        {
+          "location": "src/sharing.rs:117–147; src/strict/sharing.rs",
+          "grant": "Entropy callback",
+          "purpose": "Fill crate-owned random evaluations.",
+          "admits": "A trusted callback controls entropy quality and can create its own copies.",
+          "narrowestForm": "Provide only the random slice.",
+          "whyNoNarrower": "The application must supply entropy and manage its extra state.",
+          "order": "Admit buffers, fill the random region, mask and encode.",
+          "findingId": null
+        },
+        {
+          "location": "src/sharing.rs:218–236; src/sharing/groups.rs:34–41",
+          "grant": "Group metadata and diagnostic scratch",
+          "purpose": "Return only useful group observations and public positions.",
+          "admits": "Tentative mismatch positions exist in ordinary heap scratch, while group formatting shows metadata only.",
+          "narrowestForm": "Wipe working marks and publish only confirmed report values.",
+          "whyNoNarrower": "Confirmed public diagnostics are a defined result.",
+          "order": "Compute tentative results, confirm or discard, then drop the working scratch.",
+          "findingId": "AUD-016-SEC001"
+        },
+        {
+          "location": "src/sharing.rs:268–292; src/sharing/groups.rs:114–146",
+          "grant": "Identifier and digest domain",
+          "purpose": "Check share geometry and included digest before recovery.",
+          "admits": "An included digest supplies consistency but no external identity or epoch.",
+          "narrowestForm": "Check identifiers and require caller-authenticated set/epoch context when needed.",
+          "whyNoNarrower": "RSC receives buffers and has no external trust roots.",
+          "order": "Validate accepted points, reconstruct, then verify the included digest.",
+          "findingId": "AUD-016-API003"
+        },
+        {
+          "location": ".github/workflows/ci.yml; .github/workflows/release.yml",
+          "grant": "CI and release grants",
+          "purpose": "Run exact targets and attest package provenance.",
+          "admits": "OIDC/write permissions exist in the attestation job only.",
+          "narrowestForm": "Leave checking and packaging jobs read-only.",
+          "whyNoNarrower": "The attestation provider requires the scoped token.",
+          "order": "Pass CI, RustSec, timing and fuzz, package, then attest.",
+          "findingId": null
+        }
+      ],
+      "limitations": [
+        "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+        "Host/native release profiles, missing native Clippy targets, low-hard-limit fixture, MSRV, SemVer, field proof, compiled timing, Miri, ASan and actual fuzz runs remain unverified.",
+        "WASM 39 exact checks; optional mobile targets have cross lint only.",
+        "Local fuzz remains limited to 30 seconds per target. No coverage was measured and no tagged RSC artifact is claimed."
+      ],
+      "historicalEvidence": {
+        "AUD-015": {
+          "verified": 8,
+          "fixed": 2,
+          "open": 2
+        },
+        "AUD-014-DOC005": "Original accounting correction stands; residual wording recorded."
+      },
+      "procedureHashes": {
+        "FULL_AUDIT_GUIDE_V2.md": "5b91daaecf1ff57904fa4660b7a92a0284ee582e638f6e54f815ebd3f8bf876c",
+        "AUDIT_STANDARD.md": "398ea1d96a2cf87bba54c5c5baf47f5ef38a4e4bbd7f6367417acb654f71d4ba",
+        "AUDIT_TEMPLATE.md": "138f95882e06a90355186a5e96b737d66f6639030232ce0df16cf9e3620d3fe0",
+        "audit-report.schema.json": "49360df3a7e8e39657e10270f76f47bee5a1801f8e76941536415f35c0376fe5",
+        "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+        "audit-version.schema.json": "da21b88a7fba5e9fb51343eda61b2c33c42a123166d4a72f857f07cfe5212290",
+        "docs/audits/TARGETS.md": "cbd44eba97a19db98aeac270bad75d8a7c9f4de0e604654ae0d06455a1ab97b7"
+      },
+      "verdict": "INCOMPLETE",
+      "targetMatrix": [
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "55 unit, 14 strict, 183 suite, 3 compile-fail doctests and separate secret-pages program",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub ubuntu-latest"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Exact host release results missing.",
+          "evidence": "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "52 unit and 183 suite",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub ubuntu-latest"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Exact host release results missing.",
+          "evidence": "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "none",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "33 unit with self-test",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub ubuntu-latest"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "none",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Exact host release results missing.",
+          "evidence": "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "Linux ARM64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "checks": "55 unit, 14 strict, 183 suite, 3 doctests, separate pages program",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub ubuntu-24.04-arm"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "Linux ARM64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Release-profile protection/runtime evidence missing.",
+          "evidence": "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-darwin",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "macOS ARM64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "checks": "54 unit, 14 strict entries, 182 suite and 3 doctests; Linux-only lock exhaustion role skipped",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub macos-latest"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-darwin",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "macOS ARM64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Release-profile protection/runtime evidence missing.",
+          "evidence": "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-pc-windows-msvc",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "Windows x86-64 MSVC",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "checks": "54 unit, 14 strict entries, 182 suite and 3 doctests; Linux-only lock exhaustion role skipped",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub windows-latest"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-pc-windows-msvc",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "Windows x86-64 MSVC",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Release-profile protection/runtime evidence missing.",
+          "evidence": "Exact hosted CI omits this check. Unstable local thermal admission; no exact local result.",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core-wasm-checks",
+          "target": "wasm32-unknown-unknown",
+          "profile": "release",
+          "features": "wasm harness",
+          "environment": "Node 26.13.0 / V8 14.6.202.34-node.40",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "39 executed checks: known_answers 17, codes 6, words 3, pieces 3, sharing 4, strict 6.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": "GitHub Linux x86-64"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "wasm32-unknown-unknown",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux CI",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "checks": "Root library built by the harness.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "profile": "cross-lint",
+          "features": "none",
+          "environment": "Linux CI",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "checks": "Required lint-only target; no firmware runner.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "profile": "cross-lint",
+          "features": "alloc",
+          "environment": "Linux CI",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "checks": "Required lint-only target; no firmware runner.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-linux-android",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux CI",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Device runtime unavailable in retained evidence.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux CI",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Device runtime unavailable in retained evidence.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios-sim",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux CI",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Device runtime unavailable in retained evidence.",
+          "evidence": "Local evidence hosted.log; https://github.com/hobby-eng/reed-solomon-core/actions/runs/47705209625",
+          "runner": null
+        }
+      ],
+      "auditKind": "release",
+      "releasePhase": "candidate"
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-017",
+      "auditNumber": 17,
+      "title": "Independent full release-candidate audit of reed-solomon-core 0.4.0",
+      "date": "2026-12-06",
+      "reviewer": {
+        "name": "Kimi Code",
+        "model": null,
+        "reasoningEffort": null
+      },
+      "snapshot": {
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+        "commitComplete": true,
+        "tree": "40a82b708c9136fa6ae428a291a4d85ae0000bf8",
+        "workingTree": "Pre-existing AUD-016 record edits; implementation, tests, manifests, lockfiles and workflows matched the reviewed commit.",
+        "sourceFingerprint": "sha256:023adb0e6882456bd562d52ae1a2a30a6a0b04084561872167adc006942cb257"
+      },
+      "scope": {
+        "version": "0.4.0",
+        "trackedBlobs": 196,
+        "librarySourceFiles": 43,
+        "fuzzTargets": [
+          "files",
+          "sets",
+          "plans",
+          "calls",
+          "cyclic"
+        ],
+        "review": "All production modules and public operations, current tests, fuzz and WASM harnesses, manifests, workflows and shipped non-audit documents. Previous findings used as a regression checklist.",
+        "upstreamInternals": "SPC integration reviewed; upstream SPC internals and archived harnesses were not re-audited.",
+        "exactCI": 47705209625,
+        "exactRustSec": 47705209630,
+        "localWasmSha256": "161b62479c5e648ce69e5735b473e23131db71670f5c66bac6317c51e21f6e65",
+        "ciWasmSha256": "8191cb6721bef48daad615dc53391309f387f5cfee144e3da61f9e0f6b5201a4",
+        "evidence": "docs/audits/AUD-017-evidence/ (machine-local and ignored by Git)"
+      },
+      "verdict": "INCOMPLETE",
+      "auditKind": "release",
+      "releasePhase": "candidate",
+      "procedureHashes": {
+        "FULL_AUDIT_GUIDE_V2.md": "5b91daaecf1ff57904fa4660b7a92a0284ee582e638f6e54f815ebd3f8bf876c",
+        "AUDIT_STANDARD.md": "398ea1d96a2cf87bba54c5c5baf47f5ef38a4e4bbd7f6367417acb654f71d4ba",
+        "AUDIT_TEMPLATE.md": "138f95882e06a90355186a5e96b737d66f6639030232ce0df16cf9e3620d3fe0",
+        "audit-report.schema.json": "49360df3a7e8e39657e10270f76f47bee5a1801f8e76941536415f35c0376fe5",
+        "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+        "audit-version.schema.json": "da21b88a7fba5e9fb51343eda61b2c33c42a123166d4a72f857f07cfe5212290",
+        "docs/audits/TARGETS.md": "cbd44eba97a19db98aeac270bad75d8a7c9f4de0e604654ae0d06455a1ab97b7"
+      },
+      "execution": {
+        "mainCommands": {
+          "passed": 43,
+          "failed": 0
+        },
+        "hostFeatureProfiles": [
+          "test protect",
+          "release protect",
+          "test alloc",
+          "release alloc",
+          "test bare",
+          "release bare"
+        ],
+        "fieldProof": {
+          "passed": 1,
+          "failed": 0
+        },
+        "package": {
+          "files": 96,
+          "verificationBuild": "passed"
+        },
+        "semverChecks": {
+          "passed": 0,
+          "skipped": 260,
+          "baseline": "v0.3.0"
+        },
+        "asan": {
+          "unitPassed": 55,
+          "suitePassed": 182,
+          "namedInstrumentationSkip": "with_protect_a_result_lies_in_pages_kept_out_of_core_dumps"
+        },
+        "fuzzSecondsPerTarget": 27,
+        "fuzzExecutions": {
+          "files": 49365,
+          "sets": 11277,
+          "plans": 65157,
+          "calls": 50327,
+          "cyclic": 20275
+        },
+        "fuzzCrashes": 0,
+        "lockfilesChanged": false,
+        "coverageMeasured": false,
+        "timingRun": false
+      },
+      "checks": [
+        {
+          "checkId": "CHECK-SEC-001",
+          "category": "SEC",
+          "logicalGroup": "Threat model and secret ownership",
+          "scope": "ordinary, strict, Shamir and groups",
+          "method": "Source trace",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Secret and scratch ownership traced through ordinary and SPC entry points.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-002",
+          "category": "SEC",
+          "logicalGroup": "Vault, CSP, sandbox and transport",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No browser vault, iframe, CSP or sandbox surface.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-003",
+          "category": "SEC",
+          "logicalGroup": "Network egress and secret guards",
+          "scope": "crate",
+          "method": "Source and dependency review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No network API or egress path.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-004",
+          "category": "SEC",
+          "logicalGroup": "Randomness, encryption and authentication",
+          "scope": "Shamir and digest",
+          "method": "Source and vector review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Caller entropy and unkeyed consistency semantics confirmed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-005",
+          "category": "SEC",
+          "logicalGroup": "Secret lifecycle and exceptional paths",
+          "scope": "buffers and diagnostics",
+          "method": "Source, native and ASan review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "AUD-016-SEC001 remains the sole tentative-scratch finding; no new lifecycle defect confirmed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-006",
+          "category": "SEC",
+          "logicalGroup": "Browser injection and persistence",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No DOM, browser persistence or sensitive browser API.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-007",
+          "category": "SEC",
+          "logicalGroup": "Read-only guarantees and availability bounds",
+          "scope": "files and votes",
+          "method": "Source and boundary tests",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Work estimates and uncounted file/allocation costs checked.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-008",
+          "category": "SEC",
+          "logicalGroup": "Grants and mechanisms",
+          "scope": "library, WASM, CI and release",
+          "method": "Grant-by-grant review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Six grants recorded with order, admitted attacks and narrowest form.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-001",
+          "category": "FUN",
+          "logicalGroup": "BIP39, entropy and seed interpretation",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No mnemonic or seed derivation.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-002",
+          "category": "FUN",
+          "logicalGroup": "HD derivation and profiles",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No HD wallet functionality.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-003",
+          "category": "FUN",
+          "logicalGroup": "BIP85, BIP38, messages and Silent Payments",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No such protocols.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-004",
+          "category": "FUN",
+          "logicalGroup": "Scripts, descriptors and multisig",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No script or descriptor functionality.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-005",
+          "category": "FUN",
+          "logicalGroup": "Transactions and PSBT",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No transaction functionality.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-006",
+          "category": "FUN",
+          "logicalGroup": "Recovery and backup formats",
+          "scope": "codes, Shamir, RSC1 and sets",
+          "method": "Independent vectors, exhaustive tests and fuzz",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Native/WASM suites and five fuzz targets completed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-FUN-007",
+          "category": "FUN",
+          "logicalGroup": "Discovery, providers and accounting",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No providers or accounting.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-001",
+          "category": "API",
+          "logicalGroup": "Dependency call contracts",
+          "scope": "ordinary, strict and SPC",
+          "method": "Source and runtime review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "SPC integration has no duplicate local dispatcher or allocator.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-002",
+          "category": "API",
+          "logicalGroup": "Async state and cancellation",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "Synchronous library.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-003",
+          "category": "API",
+          "logicalGroup": "Export schema and monetary fidelity",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No monetary export.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-004",
+          "category": "API",
+          "logicalGroup": "Encoding and interoperability",
+          "scope": "RSC1, fields and digests",
+          "method": "Literal vectors and independent oracle",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Big-endian and independent reference outputs matched.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-001",
+          "category": "BLD",
+          "logicalGroup": "Manifest, flags and feature composition",
+          "scope": "protect, alloc and bare",
+          "method": "Clippy, tests, MSRV and package",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "All feature profiles and the 96-file package passed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-002",
+          "category": "BLD",
+          "logicalGroup": "Matrix depth and runtime sampling",
+          "scope": "native and WASM",
+          "method": "Local and exact CI matrix",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Non-host release profiles and ARM64 Clippy are missing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-003",
+          "category": "BLD",
+          "logicalGroup": "Lockfiles, provenance and licenses",
+          "scope": "root, fuzz and WASM",
+          "method": "RustSec, cargo-deny and notice comparison",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Only allowed dev-only lru warning and duplicate syn warning.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-004",
+          "category": "BLD",
+          "logicalGroup": "Canonical WASM and Docker bytes",
+          "scope": "WASM harness",
+          "method": "Fresh build and Node execution",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "39 checks passed; no canonical committed-artifact comparison exists.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-005",
+          "category": "BLD",
+          "logicalGroup": "Artifacts, CI and release workflows",
+          "scope": "CI and release",
+          "method": "Static review and exact hosted runs",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Candidate workflow gates and scoped attestation verified; no tag evaluated.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-UI-001",
+          "category": "UI",
+          "logicalGroup": "Real files and viewports",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No UI.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-UI-002",
+          "category": "UI",
+          "logicalGroup": "Navigation, inputs and state",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No UI.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-UI-003",
+          "category": "UI",
+          "logicalGroup": "Visibility, help and accessibility",
+          "scope": "crate",
+          "method": "Applicability review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "not-applicable",
+          "evidence": "No UI.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-001",
+          "category": "ARC",
+          "logicalGroup": "Ownership, imports and composition",
+          "scope": "all modules",
+          "method": "Source review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "No duplicate SPC protection implementation.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-002",
+          "category": "ARC",
+          "logicalGroup": "Dead code and duplication",
+          "scope": "all modules",
+          "method": "Public path and variant review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "No unreachable target branch or divergent duplicate found.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-003",
+          "category": "ARC",
+          "logicalGroup": "Comments, tests and production fidelity",
+          "scope": "all test suites",
+          "method": "Test and oracle review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Independent oracles and non-zero case counters confirmed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-ARC-004",
+          "category": "ARC",
+          "logicalGroup": "Workspace coding rules",
+          "scope": "whole snapshot",
+          "method": "Manual rules and automated gates",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "AUD-016-ARC001 retains the RUST-18 direct-input gap; no new rule violation beyond DOC findings.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-DOC-001",
+          "category": "DOC",
+          "logicalGroup": "Capability and safety descriptions",
+          "scope": "all shipped documents",
+          "method": "Full document-to-code comparison",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Two new Low documentation mismatches recorded.",
+          "findings": [
+            "AUD-017-DOC001",
+            "AUD-017-DOC002"
+          ]
+        },
+        {
+          "checkId": "CHECK-DOC-002",
+          "category": "DOC",
+          "logicalGroup": "Commands, metadata, links and legal materials",
+          "scope": "package and workflows",
+          "method": "Command and link checks",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Local links and action pins passed; notices match lockfiles.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-DOC-003",
+          "category": "DOC",
+          "logicalGroup": "Audit records and evidence consistency",
+          "scope": "current and prior audits",
+          "method": "Snapshot, count and disposition reconciliation",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Prior findings retain IDs; AUD-015-ARC002 verified by fresh fuzz.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-DOC-004",
+          "category": "DOC",
+          "logicalGroup": "Claims per target",
+          "scope": "all supported targets",
+          "method": "Claim-to-code/CI mapping",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "The roadmap contradicts implemented Windows support.",
+          "findings": [
+            "AUD-017-DOC001"
+          ]
+        },
+        {
+          "checkId": "CHECK-SEC-009",
+          "category": "SEC",
+          "logicalGroup": "Rust soundness on every target",
+          "scope": "all production modules",
+          "method": "Unsafe ledger, arithmetic and target review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "Production unsafe is forbidden; no new soundness defect confirmed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-SEC-010",
+          "category": "SEC",
+          "logicalGroup": "Processes, IPC and same-user attacker",
+          "scope": "crate and SPC integration",
+          "method": "Boundary review",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "No RSC-created process or IPC endpoint.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-API-005",
+          "category": "API",
+          "logicalGroup": "Platform fallbacks and boundary inputs",
+          "scope": "native, bare and WASM",
+          "method": "Boundary tests and cross lint",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "passed",
+          "evidence": "WASM strict refusal and native boundary behavior confirmed.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-006",
+          "category": "BLD",
+          "logicalGroup": "Every target linked and run",
+          "scope": "TARGETS.md matrix",
+          "method": "Local, cross and exact CI matrix",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Non-host release link/run and ARM64 Clippy are missing.",
+          "findings": []
+        },
+        {
+          "checkId": "CHECK-BLD-007",
+          "category": "BLD",
+          "logicalGroup": "Dynamic analysis minimum",
+          "scope": "Miri, ASan and five fuzz targets",
+          "method": "Pinned nightly dynamic runs",
+          "snapshot": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "outcome": "blocked",
+          "evidence": "Miri was stopped before a complete matrix; no Miri pass is claimed. Short fuzz passed; the release budget and timing check were not run.",
+          "findings": []
+        }
+      ],
+      "targetMatrix": [
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "55 unit, 14 strict, lock-limit child, 183 suite, 3 compile-fail doctests and secret-pages program",
+          "evidence": "test-default.log and exact CI 47705209625",
+          "runner": "local and GitHub Linux x86-64"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "Same counts as test profile, all passed",
+          "evidence": "test-release-default.log",
+          "runner": "local"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "52 unit and 183 suite",
+          "evidence": "test-alloc.log",
+          "runner": "local and GitHub Linux x86-64"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "alloc",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "52 unit and 183 suite",
+          "evidence": "test-release-alloc.log",
+          "runner": "local"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "none",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "33 unit; one large-field proof ignored here and run separately",
+          "evidence": "test-bare.log and field-proof.log",
+          "runner": "local and GitHub Linux x86-64"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "none",
+          "environment": "Linux x86-64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "33 unit",
+          "evidence": "test-release-bare.log",
+          "runner": "local"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-unknown-linux-gnu",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "GitHub ubuntu-24.04-arm",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "checks": "55 unit, 14 strict, lock-limit child, 183 suite, 3 doctests and pages program",
+          "evidence": "Exact CI job 146258082655; Clippy components unavailable locally",
+          "runner": "GitHub ARM64 Linux"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "ARM64 Linux",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "not-run",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Release profile missing",
+          "evidence": "No release runner or local Clippy component",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-darwin",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "GitHub macos-latest ARM64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "54 unit, 14 strict entries, 182 suite and 3 doctests; Linux lock-limit role skipped",
+          "evidence": "clippy-macos.log and exact CI job 146258082717",
+          "runner": "GitHub macOS ARM64"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-darwin",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "macOS ARM64",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Release profile missing",
+          "evidence": "No release runner",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-pc-windows-msvc",
+          "profile": "test opt-level=2",
+          "features": "protect,alloc",
+          "environment": "GitHub windows-latest MSVC",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "54 unit, 14 strict entries, 182 suite and 3 doctests; Linux lock-limit role skipped",
+          "evidence": "clippy-windows.log and exact CI job 146258082696",
+          "runner": "GitHub Windows MSVC"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-pc-windows-msvc",
+          "profile": "release",
+          "features": "protect,alloc",
+          "environment": "Windows MSVC",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "Release profile missing",
+          "evidence": "No release runner",
+          "runner": null
+        },
+        {
+          "package": "reed-solomon-core-wasm-checks",
+          "target": "wasm32-unknown-unknown",
+          "profile": "release",
+          "features": "wasm harness",
+          "environment": "Node 26.13.0, V8 14.6.202.34-node.40",
+          "required": true,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "checks": "39 checks: 17 known answers, 6 codes, 3 words, 3 pieces, 4 sharing, 6 strict",
+          "evidence": "wasm-node.log; local SHA-256 161b62479c5e648ce69e5735b473e23131db71670f5c66bac6317c51e21f6e65",
+          "runner": "local Node and exact CI"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "wasm32-unknown-unknown",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "checks": "Root library built by harness",
+          "evidence": "clippy-wasm.log",
+          "runner": "cross lint"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "profile": "cross-lint",
+          "features": "none",
+          "environment": "Linux x86-64",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "checks": "Required lint-only row",
+          "evidence": "clippy-thumb-bare.log",
+          "runner": "cross lint"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "profile": "cross-lint",
+          "features": "alloc",
+          "environment": "Linux x86-64",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "checks": "Required lint-only row",
+          "evidence": "clippy-thumb-alloc.log",
+          "runner": "cross lint"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-linux-android",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "No device runtime",
+          "evidence": "clippy-android.log",
+          "runner": "cross lint"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "No device runtime",
+          "evidence": "clippy-ios.log",
+          "runner": "cross lint"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios-sim",
+          "profile": "cross-lint",
+          "features": "protect,alloc",
+          "environment": "Linux x86-64",
+          "required": false,
+          "revision": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "checks": "No simulator runtime",
+          "evidence": "clippy-ios-sim.log",
+          "runner": "cross lint"
+        }
+      ],
+      "grants": [
+        {
+          "location": "src/strict.rs; src/buffer",
+          "grant": "Sealed SPC Held and strict work",
+          "purpose": "Admit checked native storage and a protected stack for secret operations.",
+          "admits": "Ordinary calls accept weaker caller storage; the caller controls process-wide policy.",
+          "narrowestForm": "Sealed storage checks and SPC strict admission only.",
+          "whyNoNarrower": "Only the OS/SPC can grant locking, dump exclusion and fork exclusion.",
+          "order": "Inputs checked before payload use; allocations admitted inside strict work; no RSC dispatcher duplicate.",
+          "findingId": null
+        },
+        {
+          "location": "src/sharing.rs",
+          "grant": "Caller random callback",
+          "purpose": "Fill the assigned Shamir random region.",
+          "admits": "Weak or malicious entropy destroys sharing secrecy.",
+          "narrowestForm": "One callback with access only to its assigned protected/wiped buffer.",
+          "whyNoNarrower": "The crate intentionally draws no randomness itself.",
+          "order": "Buffer allocated and checked before callback; cleared on exit.",
+          "findingId": null
+        },
+        {
+          "location": "src/sharing.rs; src/file",
+          "grant": "Unkeyed SHA-256 and CRC-32C",
+          "purpose": "Check consistency and accidental damage.",
+          "admits": "An attacker replacing the set can replace all checks; no author or generation is authenticated.",
+          "narrowestForm": "No authenticity grant; external authentication is caller-owned.",
+          "whyNoNarrower": "The formats contain no key or signature.",
+          "order": "Checks compared before returning data; no authority granted.",
+          "findingId": null
+        },
+        {
+          "location": "src/file; src/file/set",
+          "grant": "Borrowed file and shard slices",
+          "purpose": "Parse and recover caller-provided bytes.",
+          "admits": "Mutation of mapped input invalidates cached conclusions; no file/network/process right is created.",
+          "narrowestForm": "Borrowed immutable slices and explicit work limits.",
+          "whyNoNarrower": "The library does not open OS files itself.",
+          "order": "Read, cache and use only while caller keeps inputs unchanged.",
+          "findingId": null
+        },
+        {
+          "location": "wasm/src/lib.rs; wasm/run.mjs",
+          "grant": "Six fixed WASM exports with no imports",
+          "purpose": "Run known-answer and refusal checks.",
+          "admits": "The host owns linear memory and cleanup; strict native stacks are unavailable.",
+          "narrowestForm": "Fixed exports and expected non-zero counts; no WASI or network.",
+          "whyNoNarrower": "The harness needs only arithmetic entry points.",
+          "order": "Instantiate without imports, call each export and verify exact counts.",
+          "findingId": null
+        },
+        {
+          "location": ".github/workflows/ci.yml; .github/workflows/release.yml",
+          "grant": "Read-only CI and scoped release attestation",
+          "purpose": "Verify source and attest the packaged crate after gates.",
+          "admits": "Release OIDC can create provenance only in the attestation job; CI contents read exposes no write authority.",
+          "narrowestForm": "Persist no checkout credentials; id-token/attestations only after CI, RustSec, timing and fuzz.",
+          "whyNoNarrower": "Attestation requires those two scoped permissions.",
+          "order": "Checks, package, then attestation; no run dispatched by this audit.",
+          "findingId": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "AUD-017-DOC001",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The roadmap still lists Windows strict support as future work",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "docs/ROADMAP.md:5",
+            "src/strict.rs:45-56",
+            "CHANGELOG.md:7",
+            "Exact Windows CI job 146258082696"
+          ],
+          "reproduction": "Compare the sole roadmap item with the current strict dispatcher and exact Windows CI result.",
+          "expected": "Completed features leave the roadmap and current platform behavior is described.",
+          "observed": "The roadmap says every strict secret-byte call refuses on Windows, while SPC 0.4.0 supplies the stack, the dispatcher uses it and all 14 Windows strict entries passed.",
+          "impact": "Users can wrongly avoid Windows strict operations; implementation protection is unaffected.",
+          "recommendedFix": "Remove the completed roadmap item; retain the existing 0.4.0 changelog entry.",
+          "requiredVerification": "Recheck roadmap and platform guidance against the next Windows strict CI run."
+        },
+        {
+          "id": "AUD-017-DOC002",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The comparison omits non-primitive irreducible polynomials",
+          "severity": "low",
+          "status": "open",
+          "releaseBlocking": false,
+          "evidence": [
+            "docs/COMPARISON.md:11",
+            "src/field.rs:37-59",
+            "docs/API.md:245-249",
+            "CHANGELOG.md:11"
+          ],
+          "reproduction": "Compare the primitive-only table entry with Field::binary(8, Some(0x11B)) and the documented acceptance of any irreducible polynomial.",
+          "expected": "The comparison includes non-primitive irreducible fields and reserves the primitive requirement for cyclic codes.",
+          "observed": "The comparison describes only primitive polynomials and omits AES-compatible field support added in 0.4.0.",
+          "impact": "Readers comparing libraries can miss supported AES/SSKR/SLIP-39-style field arithmetic.",
+          "recommendedFix": "Describe built-in or caller-supplied irreducible polynomials and the additional primitive requirement of cyclic codes.",
+          "requiredVerification": "Check wording against Field::binary and the cyclic Binary::primitive gate."
+        }
+      ],
+      "remediation": [
+        {
+          "id": "AUD-017-DOC001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "docs/ROADMAP.md:5"
+          ]
+        },
+        {
+          "id": "AUD-017-DOC002",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "docs/COMPARISON.md:11"
+          ]
+        },
+        {
+          "id": "AUD-016-API001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "Saturating share_len remains in src/sharing.rs and its strict forward."
+          ]
+        },
+        {
+          "id": "AUD-016-API002",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "Owned encode_word allocates before symbol validation."
+          ]
+        },
+        {
+          "id": "AUD-016-API003",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "Underfilled group report can still open group zero."
+          ]
+        },
+        {
+          "id": "AUD-016-SEC001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "Tentative marked/wrong vectors are not wiping storage."
+          ]
+        },
+        {
+          "id": "AUD-016-ARC001",
+          "status": "open",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": [
+            "The fresh cyclic target still exercises the borrowed numeric method, not owned byte input."
+          ]
+        },
+        {
+          "id": "AUD-015-SEC001",
+          "status": "verified",
+          "fixCommit": "9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "GroupShares Debug is metadata-only; native tests passed."
+          ]
+        },
+        {
+          "id": "AUD-015-API001",
+          "status": "verified",
+          "fixCommit": "9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Reserved zero refused on direct recovery paths."
+          ]
+        },
+        {
+          "id": "AUD-015-API002",
+          "status": "verified",
+          "fixCommit": "9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Bounded fallible diagnostic lists remain present."
+          ]
+        },
+        {
+          "id": "AUD-015-API003",
+          "status": "open",
+          "fixCommit": "9482787",
+          "verificationCommit": null,
+          "evidence": [
+            "Resource errors can still be embedded at both report sites."
+          ]
+        },
+        {
+          "id": "AUD-015-API004",
+          "status": "verified",
+          "fixCommit": "89a542f",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Checked point-code sizing remains present."
+          ]
+        },
+        {
+          "id": "AUD-015-ARC001",
+          "status": "verified",
+          "fixCommit": "5592a63",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Protected Held byte adapter reuses numerical encoding."
+          ]
+        },
+        {
+          "id": "AUD-015-ARC002",
+          "status": "verified",
+          "fixCommit": "9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Malformed sharing paths ran in the fresh 27-second calls campaign without a crash."
+          ]
+        },
+        {
+          "id": "AUD-015-ARC003",
+          "status": "verified",
+          "fixCommit": "5592a63,89a542f,9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "All 39 local and exact-CI WASM checks passed."
+          ]
+        },
+        {
+          "id": "AUD-015-ARC004",
+          "status": "fixed",
+          "fixCommit": "0b48434",
+          "verificationCommit": null,
+          "evidence": [
+            "Normal strict role ran; no dedicated low-hard-limit run on this revision."
+          ]
+        },
+        {
+          "id": "AUD-015-DOC001",
+          "status": "verified",
+          "fixCommit": "9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Digest is described as unkeyed consistency, not authenticity."
+          ]
+        },
+        {
+          "id": "AUD-015-DOC002",
+          "status": "open",
+          "fixCommit": "9482787",
+          "verificationCommit": null,
+          "evidence": [
+            "Blanket mixed-generation 2^-32 wording remains unsupported."
+          ]
+        },
+        {
+          "id": "AUD-015-DOC003",
+          "status": "verified",
+          "fixCommit": "9482787",
+          "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+          "evidence": [
+            "Zero inversion limitation is documented."
+          ]
+        }
+      ],
+      "observations": [],
+      "limitations": [
+        "ARM64 Clippy was not run because the required local components are absent.",
+        "Release-profile link/run evidence is missing on ARM64 Linux, macOS and Windows.",
+        "Miri was stopped before a complete matrix; only isolated completed selections are retained and no matrix pass is claimed.",
+        "The low-hard-limit fixture has no dedicated run on this revision.",
+        "Fuzz ran 27 seconds per target, not the 90-second release budget; no compiled timing or coverage measurement was made.",
+        "Android and iOS have cross-lint only; no device or simulator runtime was available.",
+        "No tagged package or attestation exists for this candidate-phase review."
+      ]
     }
   ],
   "register": [
     {
       "id": "AUD-015-SEC001",
       "severity": "medium",
-      "status": "fixed",
+      "status": "verified",
       "title": "`GroupShares::Debug` prints share payloads",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`src/sharing/groups.rs:22–30` derives `Debug` over a slice containing each member's raw share bytes. Ordinary debug logging may persist all members of multiple groups, including when the references originate from a protected buffer. Enough retained shares compromise the secret. `strict::GroupShares` does not derive this formatter. **Release blocker** for the new secret-handling API. Fixed in `9482787`: `GroupShares` has a `Debug` of its own: the group's number, its sharing and how many shares, never their bytes; a test formats two groups of synthetic shares, plain and alternate, and finds none of their bytes."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`src/sharing/groups.rs:22–30` derives `Debug` over a slice containing each member's raw share bytes. Ordinary debug logging may persist all members of multiple groups, including when the references originate from a protected buffer. Enough retained shares compromise the secret. `strict::GroupShares` does not derive this formatter. **Release blocker** for the new secret-handling API. Fixed in `9482787`: `GroupShares` has a `Debug` of its own: the group's number, its sharing and how many shares, never their bytes; a test formats two groups of synthetic shares, plain and alternate, and finds none of their bytes. AUD-016 on 1ff6f1c: Verified. `GroupShares::Debug` is limited to metadata. Compact and pretty redaction tests passed in exact CI."
     },
     {
       "id": "AUD-015-API001",
       "severity": "medium",
-      "status": "fixed",
+      "status": "verified",
       "title": "Share readers accept the reserved secret point",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`src/sharing.rs:122,239–263` rejects `0` for outputs but passes input IDs to the ordinary field code, which admits `0`. `src/code.rs:203–206,260–270` legitimately copies an existing target for ordinary Reed–Solomon. At the recovery threshold the reserved point can replace interpolation and determine the candidate secret; the other inputs no longer determine that result. This breaks the nonzero share domain across `secret`, `report`, `more_shares`, `reshare` and the strict/group paths. **Release blocker** for input integrity. Fixed in `9482787`: Every read of shares refuses a share numbered 0 with `CodeError::Index` before interpolation (`Sharing::open`, under `secret`, `report`, `more_shares`, `reshare` and the group calls, open and strict); a test gives the secret as share 0 with one share at the threshold in both digest modes, a member and a group numbered 0, and the strict call; the WASM checks refuse it too."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`src/sharing.rs:122,239–263` rejects `0` for outputs but passes input IDs to the ordinary field code, which admits `0`. `src/code.rs:203–206,260–270` legitimately copies an existing target for ordinary Reed–Solomon. At the recovery threshold the reserved point can replace interpolation and determine the candidate secret; the other inputs no longer determine that result. This breaks the nonzero share domain across `secret`, `report`, `more_shares`, `reshare` and the strict/group paths. **Release blocker** for input integrity. Fixed in `9482787`: Every read of shares refuses a share numbered 0 with `CodeError::Index` before interpolation (`Sharing::open`, under `secret`, `report`, `more_shares`, `reshare` and the group calls, open and strict); a test gives the secret as share 0 with one share at the threshold in both digest modes, a member and a group numbered 0, and the strict call; the WASM checks refuse it too. AUD-016 on 1ff6f1c: Verified for public secret recovery. The reserved zero is refused by flat and grouped reconstruction and the native refusal test ran. Group underfill diagnostics have the distinct Low AUD-016-API003."
     },
     {
       "id": "AUD-015-API002",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "Diagnostics allocate an infallible list per changed symbol",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`src/sharing.rs:213–218,233–235` allocates an infallible vector entry for every corrected symbol before deduplicating shard positions. `src/correct/changes.rs:254–276` supplies the exact change count. Failure of the extra allocation can end the process rather than return `CodeError::Memory`. Fixed in `9482787`: `Sharing::report` marks wrong shares in a list of one flag per share given, reserved fallibly, and lists their places in rising order from it; the single named share and the group places reuse fallible lists; the outputs of the tests are unchanged."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`src/sharing.rs:213–218,233–235` allocates an infallible vector entry for every corrected symbol before deduplicating shard positions. `src/correct/changes.rs:254–276` supplies the exact change count. Failure of the extra allocation can end the process rather than return `CodeError::Memory`. Fixed in `9482787`: `Sharing::report` marks wrong shares in a list of one flag per share given, reserved fallibly, and lists their places in rising order from it; the single named share and the group places reuse fallible lists; the outputs of the tests are unchanged. AUD-016 on 1ff6f1c: Verified by bounded fallible allocation and in-place remapping, with exact native diagnostic tests. The wipe policy for tentative state is AUD-016-SEC001."
     },
     {
       "id": "AUD-015-API003",
@@ -2678,72 +5016,72 @@
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
       "verificationCommit": null,
-      "evidence": "`src/sharing/groups.rs:37–44,98–110` records the group diagnostic but drops a failure from the subsequent reconstruction. `GroupReport::groups` can show agreement while the outer report has lost that group due to an allocation refusal. SPC's outer strict guarantee-refusal record is independent and still applies. Fixed in `9482787`: `report_groups` returns a shortage of memory or of protected memory instead of dropping it, and `GroupReport::opened` lists the places of the groups whose shares came back, which `among` reports on; the test of a wrong member and a wrong group checks `opened`."
+      "evidence": "`src/sharing/groups.rs:37–44,98–110` records the group diagnostic but drops a failure from the subsequent reconstruction. `GroupReport::groups` can show agreement while the outer report has lost that group due to an allocation refusal. SPC's outer strict guarantee-refusal record is independent and still applies. Fixed in `9482787`: `report_groups` returns a shortage of memory or of protected memory instead of dropping it, and `GroupReport::opened` lists the places of the groups whose shares came back, which `among` reports on; the test of a wrong member and a wrong group checks `opened`. AUD-016 on 1ff6f1c: Open, partially fixed. The retry/reconstruction error is now propagated. Two diagnostic resource-error sites remain. AUD-016 found two sites left: `report_groups` now returns `Memory` and `Unprotected` from the members' report and from the report among the groups as well, before any retry, so that every stage fails the call."
     },
     {
       "id": "AUD-015-API004",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "The size helper can return a non-symbol-aligned length",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "89a542fdb4c35da9fa65693765f00d54ecbb87d6"
+        "4c7c7b1fcde5614a40457dd46104b83e9ab2ccdf"
       ],
-      "verificationCommit": null,
-      "evidence": "`src/code.rs:129–146` promises a whole-symbol `shard_len`; saturating multiplication at a `usize` extreme can return an odd length for two-byte symbols. The companion `capacity` can also saturate without saying so. The mismatch affects size planning and does not demonstrate a write beyond a real slice. Fixed in `89a542f`: `Code::shard_len` and `Code::capacity` return `Option<usize>`, `None` beyond `usize`, never part of a symbol; `split` and `join` refuse such a length; the docs say the padding runs from the data's end to the end of the last shard; tests check `usize::MAX` and its neighbours for one- and two-byte symbols."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`src/code.rs:129–146` promises a whole-symbol `shard_len`; saturating multiplication at a `usize` extreme can return an odd length for two-byte symbols. The companion `capacity` can also saturate without saying so. The mismatch affects size planning and does not demonstrate a write beyond a real slice. Fixed in `89a542f`: `Code::shard_len` and `Code::capacity` return `Option<usize>`, `None` beyond `usize`, never part of a symbol; `split` and `join` refuse such a length; the docs say the padding runs from the data's end to the end of the last shard; tests check `usize::MAX` and its neighbours for one- and two-byte symbols. AUD-016 on 1ff6f1c: Verified. Point-code sizing now uses checked arithmetic and hosted boundary tests. Sharing's separate helper remains AUD-016-API001."
     },
     {
       "id": "AUD-015-ARC001",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "Numeric word encoding lacks a strict entry point",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "5592a63a3fec488a1a7e77eeb54e502ce51000c0"
+        "0309722d6f1ef00d76000bdbb841a8e8eecba5e0"
       ],
-      "verificationCommit": null,
-      "evidence": "`src/cyclic/words.rs:104–124` adds numeric data encoding through raw slices without a checked strict numeric entry point. The repository's strict-per-operation rule in `AGENTS.md` applies to new data-bearing calls. `strict::CyclicCode::encode` still provides protected byte encoding. Fixed in `5592a63`: `CyclicCode::encode_word` takes one word as bytes and gives its parity in a `Buffer`, the numbers in the crate's memory meanwhile, and `strict::CyclicCode::encode_word` takes it in `Held` memory; tests compare both with the numbers and the published repair word, and refuse lengths and symbols."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`src/cyclic/words.rs:104–124` adds numeric data encoding through raw slices without a checked strict numeric entry point. The repository's strict-per-operation rule in `AGENTS.md` applies to new data-bearing calls. `strict::CyclicCode::encode` still provides protected byte encoding. Fixed in `5592a63`: `CyclicCode::encode_word` takes one word as bytes and gives its parity in a `Buffer`, the numbers in the crate's memory meanwhile, and `strict::CyclicCode::encode_word` takes it in `Held` memory; tests compare both with the numbers and the published repair word, and refuse lengths and symbols. AUD-016 on 1ff6f1c: Verified. The protected `Held` byte adapter reuses the existing numerical encoding, and native protected-word tests passed."
     },
     {
       "id": "AUD-015-ARC002",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "Share readers lack malformed-input fuzz coverage",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`fuzz/fuzz_targets/calls.rs:85–115` reaches sharing readers only with shares just emitted by the producer and removes repetitions. It does not reach malformed share intake, damaged diagnostics or grouped recovery from arbitrary inputs (RUST-18). Fixed in `9482787`: The `calls` fuzz target reads shares of any numbers (0 among them), lengths and bytes, alone and in two groups, through `secret`, `report`, `more_shares`, `secret_groups` and `report_groups`: no panic, share 0 refused, a secret given only where the shares agree, named places in range and rising."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`fuzz/fuzz_targets/calls.rs:85–115` reaches sharing readers only with shares just emitted by the producer and removes repetitions. It does not reach malformed share intake, damaged diagnostics or grouped recovery from arbitrary inputs (RUST-18). Fixed in `9482787`: The `calls` fuzz target reads shares of any numbers (0 among them), lengths and bytes, alone and in two groups, through `secret`, `report`, `more_shares`, `secret_groups` and `report_groups`: no panic, share 0 refused, a secret given only where the shares agree, named places in range and rising. AUD-016 on 1ff6f1c: Fixed in source. Arbitrary flat/group inputs now reach the sharing readers in the existing target. Fuzz lint passed; no fresh campaign is credited on this snapshot. AUD-017: the fresh 27-second `calls` campaign completed 50,327 executions without a crash or artifact."
     },
     {
       "id": "AUD-015-ARC003",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "The WASM test program omits the new APIs",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "5592a63a3fec488a1a7e77eeb54e502ce51000c0",
-        "89a542fdb4c35da9fa65693765f00d54ecbb87d6",
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "0309722d6f1ef00d76000bdbb841a8e8eecba5e0",
+        "4c7c7b1fcde5614a40457dd46104b83e9ab2ccdf",
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`wasm/src/lib.rs:14–115` checks the older point code, RSC1 and strict refusal paths. The supported WASM runner does not execute `encode_word`, `split`/`join`, ordinary `Sharing` or refusal of new strict calls (RUST-16). Fixed in `5592a63`, `89a542f`, `9482787`: The WASM program checks one word encoded in numbers and bytes (3), data split and joined (3) and Shamir in the field of AES with the shares of `vsss-rs`, a digest, a damaged share and share 0 (4), and the strict mode refuses `encode_word`, `split` and `Sharing::share` (6 refusals in all); `run.mjs` asks for each count."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`wasm/src/lib.rs:14–115` checks the older point code, RSC1 and strict refusal paths. The supported WASM runner does not execute `encode_word`, `split`/`join`, ordinary `Sharing` or refusal of new strict calls (RUST-16). Fixed in `5592a63`, `89a542f`, `9482787`: The WASM program checks one word encoded in numbers and bytes (3), data split and joined (3) and Shamir in the field of AES with the shares of `vsss-rs`, a digest, a damaged share and share 0 (4), and the strict mode refuses `encode_word`, `split` and `Sharing::share` (6 refusals in all); `run.mjs` asks for each count. AUD-016 on 1ff6f1c: Verified. Pinned Node executed all 39 checks, including the new code, split, sharing and strict-refusal cases."
     },
     {
       "id": "AUD-015-ARC004",
@@ -2755,25 +5093,25 @@
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "0b48434001a0201483b9ee8b6a785e0e81e0746e"
+        "19c7d76227ac2f5cac8f157a5e3ba23d1a86ed59"
       ],
       "verificationCommit": null,
-      "evidence": "`tests/strict/strict.rs:563–575,721–741` now skips when baseline preparation cannot proceed under a low lock limit. It also converts unrelated errors into a green skip, and the later internal-allocation refusal assertion can conflate an unguarded output with the intended exhaustion. This is the follow-up to AUD-014-ARC002. Fixed in `0b48434`: The lock-limit test skips only on a refusal for protection (`CodeError::Unprotected`, `FileError::Unprotected`); any other refusal fails it, and the outputs are checked protected before the limit is spent; under hard limits of 256, 700 and 1,200 KiB it names its skip, under 4 MiB it reaches the refusals."
+      "evidence": "`tests/strict/strict.rs:563–575,721–741` now skips when baseline preparation cannot proceed under a low lock limit. It also converts unrelated errors into a green skip, and the later internal-allocation refusal assertion can conflate an unguarded output with the intended exhaustion. This is the follow-up to AUD-014-ARC002. Fixed in `0b48434`: The lock-limit test skips only on a refusal for protection (`CodeError::Unprotected`, `FileError::Unprotected`); any other refusal fails it, and the outputs are checked protected before the limit is spent; under hard limits of 256, 700 and 1,200 KiB it names its skip, under 4 MiB it reaches the refusals. AUD-016 on 1ff6f1c: Fixed for broad setup errors and unguarded outputs. The normal Linux child ran. Low-hard-limit development results are described in the earlier record; separate execution on `1ff6f1c` is missing. The fixture still classifies `Unprotected` as an environment skip. AUD-016 asked that preparation not raise an inherited limit and that the log tell a skip from a run: the child lowers its soft limit to 4 MiB only where it is higher, and a run that reaches the refusals says `reached`; hard limits of 256, 700 and 1,200 KiB skip by name, 2, 4 and 8 MiB reach the refusals."
     },
     {
       "id": "AUD-015-DOC001",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "The digest is described as an authenticity check",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`SECURITY.md:26`, `docs/API.md:141,195` and `src/sharing.rs:28–31,298–310` apply a probability of random digest mismatch to attacker-modified shares. The check is an unkeyed digest carried by the same input and supplies no external authenticity or generation binding. Fixed in `9482787`: `ShareCheck::Digest`, the security policy and the API call the digest a check of damage and consistency: random damage and shares of different sharings are refused but for one time in 2^32; it has no key and proves no author, and a program authenticates its shares outside where it must."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`SECURITY.md:26`, `docs/API.md:141,195` and `src/sharing.rs:28–31,298–310` apply a probability of random digest mismatch to attacker-modified shares. The check is an unkeyed digest carried by the same input and supplies no external authenticity or generation binding. Fixed in `9482787`: `ShareCheck::Digest`, the security policy and the API call the digest a check of damage and consistency: random damage and shares of different sharings are refused but for one time in 2^32; it has no key and proves no author, and a program authenticates its shares outside where it must. AUD-016 on 1ff6f1c: Verified for authenticity wording. Security and API now describe the included digest as unkeyed and call for external authentication when required. The generation probability claim remains under AUD-015-DOC002."
     },
     {
       "id": "AUD-015-DOC002",
@@ -2785,25 +5123,25 @@
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
       "verificationCommit": null,
-      "evidence": "`src/sharing.rs:178–180`, `SECURITY.md:26` and `docs/API.md:180` say old and new shares do not combine. The API carries no set-generation identifier; `ShareCheck::None` does not confirm a generation at the threshold. Threshold-one payloads may be identical across generations. Fixed in `9482787`: `reshare` is a fresh sharing: shares carry no mark of their sharing, the program keeps it; with a digest mixed shares are refused, without one they give a wrong secret, with a threshold of 1 every share is the secret; kept old shares still open it."
+      "evidence": "`src/sharing.rs:178–180`, `SECURITY.md:26` and `docs/API.md:180` say old and new shares do not combine. The API carries no set-generation identifier; `ShareCheck::None` does not confirm a generation at the threshold. Threshold-one payloads may be identical across generations. Fixed in `9482787`: `reshare` is a fresh sharing: shares carry no mark of their sharing, the program keeps it; with a digest mixed shares are refused, without one they give a wrong secret, with a threshold of 1 every share is the secret; kept old shares still open it. AUD-016 on 1ff6f1c: Open, partially fixed. Caller tracking and continued validity of old shares are explicit. The mixed-generation rejection bound remains unsupported. AUD-016 found the bound still attached to mixed sharings: the docs now say the digest checks that what the shares open matches the digest they open with it, gives the 2^-32 estimate only where damage makes that random, and leave the set or generation of a share to the program."
     },
     {
       "id": "AUD-015-DOC003",
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "title": "The security guide omits inversion's zero test",
       "foundIn": {
         "auditId": "AUD-015",
         "commit": "d3d50115af83f5a34f632ce77c75edbce1814f8c"
       },
       "fixCommits": [
-        "948278752c4a5edb6af79dcac77d41f29ff415e5"
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
       ],
-      "verificationCommit": null,
-      "evidence": "`SECURITY.md:24` promises that products and inverses take no condition on an element. Field inverses reject zero (`src/field/binary.rs:84–93`), as `TECHNICAL.md` already explains. Existing compiled timing probes do not directly sample every new Shamir/AES route. Fixed in `9482787`: The security policy says an inverse tests for zero, which has no inverse, and limits the timing claim to what `examples/timing.rs` measures on x86-64 for each kind of field, the field of AES running the binary fields' code."
+      "verificationCommit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2",
+      "evidence": "`SECURITY.md:24` promises that products and inverses take no condition on an element. Field inverses reject zero (`src/field/binary.rs:84–93`), as `TECHNICAL.md` already explains. Existing compiled timing probes do not directly sample every new Shamir/AES route. Fixed in `9482787`: The security policy says an inverse tests for zero, which has no inverse, and limits the timing claim to what `examples/timing.rs` measures on x86-64 for each kind of field, the field of AES running the binary fields' code. AUD-016 on 1ff6f1c: Verified. The security guide now qualifies zero inversion, consistent with the technical guide."
     },
     {
       "id": "AUD-014-ARC001",
@@ -2815,7 +5153,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "f110463206541746e0f13fda74c3e0210362bd9c"
+        "479dfec9bfd6ce129a70c6a1c97cab0289b0322b"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified. The native test checks thread identity and that the callback stays on the caller's protected stack. Exact CI ran it."
@@ -2830,7 +5168,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "0b48434001a0201483b9ee8b6a785e0e81e0746e"
+        "19c7d76227ac2f5cac8f157a5e3ba23d1a86ed59"
       ],
       "verificationCommit": null,
       "evidence": "Fixed for the original low-limit fixture. Exact CI runs the normal Linux branch. A low-hard-limit run is not bound to this revision. The test's new skip breadth is tracked in AUD-015-ARC004. AUD-015 found the skips too broad (AUD-015-ARC004); `0b48434` limits them to refusals for protection."
@@ -2845,7 +5183,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "f110463206541746e0f13fda74c3e0210362bd9c"
+        "479dfec9bfd6ce129a70c6a1c97cab0289b0322b"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified against published SPC's Windows usable stack and WER contract."
@@ -2860,7 +5198,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "c147fc7ea087f1520b36494a607255acb3840127"
+        "8f7e02e56ad394cb278d1620a2a045a2d4e44faf"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified against the result types and scratch erasure sites."
@@ -2875,7 +5213,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "c147fc7ea087f1520b36494a607255acb3840127"
+        "8f7e02e56ad394cb278d1620a2a045a2d4e44faf"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified owned writeback, plan retention and numeric borrowed word distinctions."
@@ -2890,7 +5228,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "c147fc7ea087f1520b36494a607255acb3840127"
+        "8f7e02e56ad394cb278d1620a2a045a2d4e44faf"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified duplicate-comparison timing wording."
@@ -2905,10 +5243,10 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "c147fc7ea087f1520b36494a607255acb3840127"
+        "8f7e02e56ad394cb278d1620a2a045a2d4e44faf"
       ],
       "verificationCommit": null,
-      "evidence": "Fixed main accounting omission. Narrow wording about search-cache changes still applies: blocks without a search retain the cache. AUD-015 found the search-cache wording still loose; `c147fc7` says that only a block with a spare holder searches and one without leaves the search as it was."
+      "evidence": "Fixed main accounting omission. Narrow wording about search-cache changes still applies: blocks without a search retain the cache. AUD-015 found the search-cache wording still loose; `c147fc7` says that only a block with a spare holder searches and one without leaves the search as it was. AUD-016 checked the accounting; broad holder-count wording remains in SECURITY.md:32, TECHNICAL.md:156 and src/file/set/vote.rs:151–154. AUD-016 found SECURITY.md, the last example of TECHNICAL.md and the rustdoc of `vote_work` still loose: all three now say a new search comes when a searching block has another number of holders than the kept search, and a block without a search leaves it."
     },
     {
       "id": "AUD-014-DOC006",
@@ -2936,7 +5274,7 @@
       },
       "fixCommits": [
         "44c0e4fd543dc258d880314efc02124b6b1dd142",
-        "e5a3816eae7a1af93dd4b5ced0a587acc1adb5d5"
+        "d035a23d605c15578768caa308957add3a2a5993"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified original 0.3.0 measurement attribution."
@@ -2966,7 +5304,7 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "c147fc7ea087f1520b36494a607255acb3840127"
+        "8f7e02e56ad394cb278d1620a2a045a2d4e44faf"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified archived harness expectations are tied to compatible requirements and historical state."
@@ -2981,10 +5319,115 @@
         "commit": "2e869020668f31bd6df352f39b1ce0dd99089e06"
       },
       "fixCommits": [
-        "e5a3816eae7a1af93dd4b5ced0a587acc1adb5d5"
+        "d035a23d605c15578768caa308957add3a2a5993"
       ],
       "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
       "evidence": "Verified reviewed-snapshot identifiers restored in the index and version tables."
+    },
+    {
+      "id": "AUD-016-API001",
+      "severity": "low",
+      "status": "fixed",
+      "title": "`share_len` can return a non-symbol-aligned length",
+      "foundIn": {
+        "auditId": "AUD-016",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
+      ],
+      "verificationCommit": null,
+      "evidence": "`src/sharing.rs:106–110,131–134` and `src/strict/sharing.rs:44–48` keep saturating `share_len`. A size query for an aligned near-maximum length with a digest can return odd `usize::MAX` in a two-byte field. The strict forward has the same issue. This is sizing advice on an unrepresentable slice, with no observed memory corruption. Fixed in `d117edc`: `Sharing::share_len` and its strict call return `Option<usize>`: `None` for a length that is not whole symbols or beyond `usize`; `share` checks the length and the total with checked arithmetic before it makes a buffer or asks for random bytes; tests cover empty secrets in both modes, two-byte symbols and the end of `usize`."
+    },
+    {
+      "id": "AUD-016-API002",
+      "severity": "low",
+      "status": "fixed",
+      "title": "Owned word encoding allocates before checking symbols",
+      "foundIn": {
+        "auditId": "AUD-016",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "0309722d6f1ef00d76000bdbb841a8e8eecba5e0"
+      ],
+      "verificationCommit": null,
+      "evidence": "`src/cyclic/owned.rs:84–103` says an invalid symbol is refused before anything is made. The operation allocates and fills `Numbers`, then reaches the symbol validation in `CyclicWords::encode_word`. `Memory` or `Unprotected` from the scratch can precede `Symbol`. The method still withholds any parity output. Fixed in `0309722`: The owned `CyclicCode::encode_word` checks the length, then every symbol with the field's own check, before it makes any buffer; the numbers path keeps its own check."
+    },
+    {
+      "id": "AUD-016-API003",
+      "severity": "low",
+      "status": "fixed",
+      "title": "Underfilled group reports can list the reserved outer point as opened",
+      "foundIn": {
+        "auditId": "AUD-016",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
+      ],
+      "verificationCommit": null,
+      "evidence": "`src/sharing/groups.rs:114–139` can list a group numbered zero in `opened`. With too few recovered groups the function takes its `among = Count` branch before checking that outer number. This is a diagnostic variant of AUD-015-API001. Direct secret recovery still refuses the invalid point. Fixed in `d117edc`: `report_groups` checks each group's number before its members are read: a group numbered 0 or outside the field is reported as `CodeError::Index` at its place and opens nothing; `secret_groups` refuses it with `Index` at once; a test brings a group under number 0 with too few left (`opened` [1], `among` Count) and then under its own number."
+    },
+    {
+      "id": "AUD-016-SEC001",
+      "severity": "low",
+      "status": "fixed",
+      "title": "Tentative share diagnostics leave derived metadata on the heap",
+      "foundIn": {
+        "auditId": "AUD-016",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
+      ],
+      "verificationCommit": null,
+      "evidence": "`src/sharing.rs:218–236` uses ordinary heap `marked` and `wrong` scratch containing tentative mismatch locations. If the candidate fails the agreement check, neither array is public result metadata and neither is wiped. `docs/TECHNICAL.md:162` promises clearing of derived scratch. No share payload is stored there. Fixed in `d117edc`: `Sharing::report` keeps its marks and its tentative list of places in `Zeroizing` vectors, wiped on every return; only the places that hold move into `ShareReport::Wrong`."
+    },
+    {
+      "id": "AUD-016-ARC001",
+      "severity": "low",
+      "status": "fixed",
+      "title": "The owned byte-word entry point has no direct fuzz inputs",
+      "foundIn": {
+        "auditId": "AUD-016",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "0309722d6f1ef00d76000bdbb841a8e8eecba5e0"
+      ],
+      "verificationCommit": null,
+      "evidence": "The new owned byte `CyclicCode::encode_word` parses symbol widths and writes protected scratch at `src/cyclic/owned.rs:89–111`. Existing fuzz sources exercise the borrowed numeric method at `fuzz/fuzz_targets/cyclic.rs:126–133` and older byte APIs. The new parser has native and WASM regression cases and no direct fuzz inputs. Fixed in `0309722`: The `cyclic` fuzz target encodes every column as bytes through `CyclicCode::encode_word` and compares the parity with the numbers', and gives it bytes of any length and value, which must be refused by length, then by symbol, or encoded as their numbers are; 25 seconds ran clean."
+    },
+    {
+      "id": "AUD-017-DOC001",
+      "severity": "low",
+      "status": "fixed",
+      "title": "The roadmap still lists Windows strict support as future work",
+      "foundIn": {
+        "auditId": "AUD-017",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "479dfec9bfd6ce129a70c6a1c97cab0289b0322b"
+      ],
+      "verificationCommit": null,
+      "evidence": "`docs/ROADMAP.md:5` says strict secret-byte calls refuse on Windows until SPC supplies a protected stack. SPC 0.4.0 supplies it, `src/strict.rs:45-56` dispatches to it and all 14 Windows strict entries passed in exact CI job 146258082696. Fixed in `479dfec`: The roadmap's only item, the strict mode on Windows, is gone: it came with 0.4.0, and the roadmap says nothing is planned now."
+    },
+    {
+      "id": "AUD-017-DOC002",
+      "severity": "low",
+      "status": "fixed",
+      "title": "The comparison omits non-primitive irreducible polynomials",
+      "foundIn": {
+        "auditId": "AUD-017",
+        "commit": "1ff6f1c57a78bff0a11d3dae12e6caf70fe260b2"
+      },
+      "fixCommits": [
+        "d117edc9d86acb1a0c2b4556d96cde1bfcb69b01"
+      ],
+      "verificationCommit": null,
+      "evidence": "`docs/COMPARISON.md:11` describes only primitive polynomials. `src/field.rs:37-59` and `docs/API.md:245-249` accept any irreducible polynomial, including the non-primitive AES polynomial 0x11B; only cyclic codes additionally require a primitive polynomial. Fixed in `d117edc`: The comparison's field row says built-in or caller-supplied irreducible polynomials, primitive for the cyclic codes, the field of AES among them."
     }
   ]
 }

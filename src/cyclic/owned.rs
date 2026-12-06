@@ -92,6 +92,9 @@ impl CyclicCode {
             if data.len() != self.data().saturating_mul(width) {
                 return Err(CodeError::Length);
             }
+            if !self.field().canonical(data) {
+                return Err(CodeError::Symbol);
+            }
             let mut numbers = Numbers::zeros(self.data())?;
             for (number, symbol) in numbers.iter_mut().zip(data.chunks_exact(width)) {
                 *number = symbol
