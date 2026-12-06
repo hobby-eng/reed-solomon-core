@@ -27,7 +27,7 @@ pub enum Field {
     /// of a list of 2,048 words, so that the shards a code adds are words of the list too. Bytes
     /// that hold a larger number are refused with [`crate::CodeError::Symbol`].
     Gf2048,
-    /// GF(2^m) for a degree `m` from 2 to 16 and a primitive polynomial, as [`Field::binary`]
+    /// GF(2^m) for a degree `m` from 2 to 16 and an irreducible polynomial, as [`Field::binary`]
     /// chooses it: a symbol is a number below 2^m, in one byte up to `m` = 8 and in two bytes,
     /// the high one first, above; a set has up to 2^m shards. Bytes that hold a larger number
     /// are refused with [`crate::CodeError::Symbol`]. Such a field has no shard file.
@@ -37,16 +37,18 @@ pub enum Field {
 impl Field {
     /// GF(2^`degree`) for a degree from 2 to 16, by `polynomial` (with its x^m term, so x^4 + x + 1 is
     /// 0x13) or by the standard primitive polynomial of that degree. Degree 8 with 0x11D is
-    /// [`Field::Gf256`] and degree 11 with 0x805 is [`Field::Gf2048`]. Take the smallest field whose
-    /// symbols hold your data and that has as many elements as you need shards. Fails for a degree
-    /// outside 2..=16 or a polynomial that isn't primitive.
+    /// [`Field::Gf256`] and degree 11 with 0x805 is [`Field::Gf2048`]; degree 8 with 0x11B is the
+    /// field of AES, in which SSKR, SLIP-39 and `vsss-rs` share secrets. Take the smallest field
+    /// whose symbols hold your data and that has as many elements as you need shards. The cyclic
+    /// codes take only a primitive polynomial ([`Binary::primitive`]). Fails for a degree outside
+    /// 2..=16 or a polynomial that isn't irreducible.
     pub fn binary(degree: u8, polynomial: Option<u32>) -> Result<Self, FieldError> {
         if !binary::DEGREES.contains(&degree) {
             return Err(FieldError::Degree);
         }
         let standard = binary::STANDARD.get(usize::from(degree - 2)).copied();
         let polynomial = polynomial.or(standard).ok_or(FieldError::Degree)?;
-        if !binary::primitive(degree, polynomial) {
+        if !binary::irreducible(degree, polynomial) {
             return Err(FieldError::Polynomial);
         }
         Ok(match (degree, polynomial) {

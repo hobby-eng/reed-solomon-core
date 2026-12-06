@@ -96,8 +96,6 @@ fn a_degree_or_a_polynomial_that_makes_no_field_is_refused() {
     assert_eq!(Field::binary(1, None), Err(FieldError::Degree));
     assert_eq!(Field::binary(17, None), Err(FieldError::Degree));
     assert_eq!(Field::binary(0, Some(0x3)), Err(FieldError::Degree));
-    // Irreducible, but x has the order 5 of 15.
-    assert_eq!(Field::binary(4, Some(0x1F)), Err(FieldError::Polynomial));
     // (x^2 + x + 1)^2.
     assert_eq!(Field::binary(4, Some(0x15)), Err(FieldError::Polynomial));
     // A polynomial of another degree, and one without its constant term.
