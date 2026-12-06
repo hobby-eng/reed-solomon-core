@@ -1,8 +1,9 @@
 //! Every public call that takes numbers, lengths or bytes from its caller, given any of them: a
-//! field of any degree and polynomial, a code of any threshold with its sources, the cyclic code in
-//! memory the caller gives, the facts of a set and the header of any shard, with a file written
-//! from them. Nothing panics, a refusal leaves the outputs as they were, a word put right is a word
-//! of the code, and a file that is written reads back as the header that wrote it.
+//! field of any degree and polynomial, a code of any threshold with its sources, data cut into its
+//! shards, the cyclic code in memory the caller gives, the facts of a set and the header of any
+//! shard, with a file written from them. Nothing panics, a refusal leaves the outputs as they were,
+//! data cut and joined back is the data, a word put right is a word of the code, and a file that is
+//! written reads back as the header that wrote it.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
@@ -63,6 +64,21 @@ fuzz_target!(|bytes: &[u8]| {
         let _ = code.redundancy(&shards);
         let _ = code.encode(&stripes, &[target]);
         let _ = code.correction_memory(next());
+        let _ = code.join(&shards, next() % 64);
+        // Data of any length, cut and joined back from the last `k` shards, is the data again.
+        let data = list(&mut next, 40);
+        let k = code.threshold();
+        let count = (k + 1).min(field.order());
+        let targets: Vec<u16> = (0..count as u16).collect();
+        if let Ok(made) = code.split(&data, &targets) {
+            let given: Vec<(u16, &[u8])> = targets
+                .iter()
+                .copied()
+                .zip(made.iter().map(|shard| shard.as_slice()))
+                .skip(count - k)
+                .collect();
+            assert_eq!(code.join(&given, data.len()).unwrap().as_slice(), data);
+        }
     }
 
     // The cyclic code over memory the caller gives, with any shape, lengths, places and bytes.
