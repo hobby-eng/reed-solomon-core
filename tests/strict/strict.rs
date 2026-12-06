@@ -93,6 +93,68 @@ fn the_strict_code_gives_what_the_open_one_gives() {
     assert_eq!(read[4].as_bytes(), made[4].as_slice());
 }
 
+/// A strict call inside the program's own strict work of the protection crate, which asks as much,
+/// runs there, on the work's own thread and stack, with no refusal, and gives what the open call
+/// gives: the closure a strict call runs sees the thread of the work, and a local of it lies below
+/// one of the work, within the work's stack.
+#[test]
+fn a_strict_call_runs_inside_the_programs_strict_work() {
+    use reed_solomon_core::protect::{Guarantee, strict as strict_work, strict_refused};
+    let data: Vec<Vec<u8>> = (0..2).map(|i| bytes(i + 40, 32)).collect();
+    let refs: Vec<&[u8]> = data.iter().map(Vec::as_slice).collect();
+    let open = Code::new(Field::Gf256, 2).unwrap();
+    let expected = plain(&open.encode(&refs, &[2, 3]).unwrap());
+    let mut asked = vec![Guarantee::Locked, Guarantee::OutOfChildren];
+    if !cfg!(target_vendor = "apple") {
+        asked.push(Guarantee::OutOfDumps);
+    }
+    let answer = strict_work(&asked, 1 << 20, || {
+        let outer = [0_u8; 8];
+        let outer = (
+            std::thread::current().id(),
+            std::hint::black_box(&raw const outer) as usize,
+        );
+        let code = strict::Code::new(Field::Gf256, 2).unwrap();
+        let held: Vec<Secret> = data.iter().map(|shard| secret(shard)).collect();
+        let given: Vec<&dyn Held> = held.iter().map(|shard| shard as &dyn Held).collect();
+        let made = code.encode(&given, &[2, 3]).map(|made| plain(&made));
+        // A plan of one word marked lost, and the strict call that hands its value over.
+        let cyclic = strict::CyclicCode::new(Field::Gf2048, 2, 2, 1, 1).unwrap();
+        let words = [0x123_u16, 0x456].map(|word| secret(&word.to_be_bytes()));
+        let check = cyclic.encode(&[&words[0], &words[1]]).unwrap();
+        let read = [
+            secret(&[0, 0]),
+            secret(words[1].as_bytes()),
+            secret(&check[0]),
+            secret(&check[1]),
+        ];
+        let shown: Vec<&dyn Held> = read.iter().map(|word| word as &dyn Held).collect();
+        let lost = Mark {
+            shard: 0,
+            symbol: 0,
+        };
+        let Ok(Plan::Changes(changes)) = cyclic.plan(&shown, &[], &[lost]) else {
+            panic!("one word lost of four is within the bound")
+        };
+        let inner = strict::values(&changes, 0, |_, _| {
+            let inner = [0_u8; 8];
+            (
+                std::thread::current().id(),
+                std::hint::black_box(&raw const inner) as usize,
+            )
+        });
+        (made, outer, inner, strict_refused())
+    });
+    let (made, (thread, top), inner, refused) = answer.unwrap();
+    assert_eq!(made, Ok(expected));
+    assert_eq!(refused, None);
+    let Ok(Some((inner_thread, below))) = inner else {
+        panic!("the strict call ran its closure: {inner:?}")
+    };
+    assert_eq!(inner_thread, thread);
+    assert!(below < top && top - below < 1 << 20, "{below:#x} {top:#x}");
+}
+
 /// The card of MHFE-REPAIR-1's second container, k = 4: every word in a secret of its own, the
 /// repair words in protected buffers, two smudged words filled and one copied wrong replaced.
 #[test]

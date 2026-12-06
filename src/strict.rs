@@ -13,74 +13,46 @@ use crate::Changes;
 use crate::buffer::{Buffer, Shortfall, guarded};
 use crate::protect::{Secret, WorkArea};
 use alloc::vec::Vec;
-use core::cell::Cell;
-
-std::thread_local! {
-    /// Whether the call running on this thread is strict.
-    #[cfg_attr(
-        target_os = "android",
-        allow(
-            clippy::missing_const_for_thread_local,
-            reason = "on Android std expands this const initializer into its lazy form, which \
-                      Clippy takes for a missing const"
-        )
-    )]
-    static STRICT: Cell<bool> = const { Cell::new(false) };
-}
-
-/// Whether the call running on this thread is strict: then every buffer the crate makes must be
-/// protected as that mode requires.
-pub(crate) fn required() -> bool {
-    STRICT.with(Cell::get)
-}
-
-/// Strict for as long as it lives, on this thread; it gives back what was there before.
-#[cfg(unix)]
-struct Scope(bool);
-
-#[cfg(unix)]
-impl Scope {
-    fn enter() -> Self {
-        Self(STRICT.with(|strict| strict.replace(true)))
-    }
-}
-
-#[cfg(unix)]
-impl Drop for Scope {
-    fn drop(&mut self) {
-        let before = self.0;
-        STRICT.with(|strict| strict.set(before));
-    }
-}
 
 /// Bytes of the protected stack a strict call runs on.
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 const STACK: usize = 512 * 1024;
 
-/// Runs `work` as a strict call, on a stack of its own that the system locks and keeps out of
-/// child processes, and out of dumps where it can, wiped afterwards, so that the arithmetic's and
-/// the hash's temporaries never lie in pages the system may swap. Where the system gives no such
-/// stack, as Windows and WebAssembly give none, the call refuses.
+/// What a strict call asks of its stack and of every buffer made in it: locked and out of child
+/// processes, and out of dumps where the system keeps single pages out of them, as Apple's systems
+/// do not; there the process's own limit on dumps has to.
+#[cfg(all(any(unix, windows), not(target_vendor = "apple")))]
+const REQUIRED: &[crate::protect::Guarantee] = &[
+    crate::protect::Guarantee::Locked,
+    crate::protect::Guarantee::OutOfDumps,
+    crate::protect::Guarantee::OutOfChildren,
+];
+#[cfg(target_vendor = "apple")]
+const REQUIRED: &[crate::protect::Guarantee] = &[
+    crate::protect::Guarantee::Locked,
+    crate::protect::Guarantee::OutOfChildren,
+];
+
+/// Runs `work` as a strict call: strict work of secret-protection-core, on a stack of its own that
+/// the system locks and keeps out of child processes, and out of dumps where it can, wiped
+/// afterwards, so that the arithmetic's and the hash's temporaries never lie in pages the system
+/// may swap. That crate holds every buffer it makes meanwhile on the thread to the same
+/// guarantees, this crate's own and those it makes for itself, and a strict call inside a
+/// program's own strict work that asks as much runs where it is, its refusal the program's too.
+/// Where the system gives no such stack, as WebAssembly gives none, the call refuses.
 pub(crate) fn run<R: Send>(work: impl FnOnce() -> R + Send) -> Result<R, Shortfall> {
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     {
-        use crate::protect::{StackError, StackProperties, run_on_protected_stack};
-        let required = StackProperties {
-            locked: true,
-            out_of_dumps: !cfg!(target_vendor = "apple"),
-            out_of_children: true,
-        };
-        let strict = || {
-            let _scope = Scope::enter();
-            work()
-        };
-        match run_on_protected_stack(STACK, required, strict) {
-            Ok(run) => Ok(run.value),
-            Err(StackError::System(_) | StackError::Size) => Err(Shortfall::Memory),
+        use crate::protect::{StackError, StrictError, strict};
+        match strict(REQUIRED, STACK, work) {
+            Ok(value) => Ok(value),
+            Err(StrictError::Stack(StackError::System(_) | StackError::Size)) => {
+                Err(Shortfall::Memory)
+            }
             Err(_) => Err(Shortfall::Unprotected),
         }
     }
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     {
         drop(work);
         Err(Shortfall::Unprotected)
@@ -277,22 +249,4 @@ fn one_mut(out: &mut dyn HeldMut) -> Result<&mut [u8], Shortfall> {
 fn protected(changes: &Changes) -> Result<&Changes, Shortfall> {
     all_guarded([changes.guarded()].into_iter())?;
     Ok(changes)
-}
-
-#[cfg(all(test, unix))]
-mod tests {
-    use super::Scope;
-    use crate::buffer::{Shortfall, admitted};
-
-    /// New pages are refused for want of protection only inside a strict call, and the call's
-    /// end gives back the ordinary mode.
-    #[test]
-    fn only_a_strict_call_refuses_pages_that_are_not_guarded() {
-        assert_eq!(admitted(false), Ok(()));
-        let scope = Scope::enter();
-        assert_eq!(admitted(false), Err(Shortfall::Unprotected));
-        assert_eq!(admitted(true), Ok(()));
-        drop(scope);
-        assert_eq!(admitted(false), Ok(()));
-    }
 }

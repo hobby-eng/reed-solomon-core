@@ -22,22 +22,19 @@ pub(crate) struct Numbers {
 }
 
 impl Numbers {
-    /// `count` zeros, refused as [`Buffer::zeros`](super::Buffer::zeros) refuses: in the strict
-    /// mode the pages must be protected as it requires, which is checked before a number is
-    /// written; otherwise they go, wiped.
+    /// `count` zeros, refused as [`Buffer::zeros`](super::Buffer::zeros) refuses: in a strict call
+    /// the protection crate refuses pages that lack what the call asks, before a number is written.
     #[cfg(feature = "protect")]
     pub(crate) fn zeros(count: usize) -> Result<Self, Shortfall> {
         if count == 0 {
             return Ok(Self::default());
         }
-        let mut values = SecretVec::try_with_capacity(count).map_err(|_| Shortfall::Memory)?;
-        super::admitted(super::guarded(
-            values.is_locked(),
-            values.is_out_of_dumps(),
-            values.is_out_of_children(),
-        ))?;
+        let mut values =
+            SecretVec::try_with_capacity(count).map_err(|error| super::pages::shortfall(&error))?;
         for _ in 0..count {
-            values.push(0).map_err(|_| Shortfall::Memory)?;
+            values
+                .push(0)
+                .map_err(|error| super::pages::shortfall(&error))?;
         }
         Ok(Self {
             values: Some(values),
