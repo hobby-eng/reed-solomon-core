@@ -267,7 +267,6 @@ fn a_strict_call_runs_inside_the_programs_strict_work() {
 
 /// The card of MHFE-REPAIR-1's second container, k = 4: every word in a secret of its own, the
 /// repair words in protected buffers, two smudged words filled and one copied wrong replaced.
-
 #[test]
 fn a_card_is_put_right_in_protected_memory() {
     let words: [u16; 12] = [
