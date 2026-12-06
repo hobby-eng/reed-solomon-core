@@ -24,6 +24,8 @@ shard(t) = Σᵢ Lᵢ(t) · shard(xᵢ).
 
 Subtraction is XOR. Weights depend only on the indexes. Preparing k source weights takes k(k − 1) multiplications and k field inversions. The same weights serve every column. A target that matches a source can be copied. This construction gives the same systematic coefficients as a Vandermonde matrix normalized on its first k rows.
 
+Data of any length is cut into k shards of ⌈length / k⌉ bytes, rounded up to whole symbols, the last padded with zeros. Joining rebuilds the data shards and refuses padding that is not zeros, which shows data of another length; zeros past the data pass for padding, so the program keeps the exact length.
+
 ## Fields
 
 | Field                    | Symbol representation                                   | Arithmetic                                                              |
@@ -132,6 +134,8 @@ For speed, the decoder remembers the locations of disagreeing holders within eac
 ## Memory and work
 
 Point correction processes stripes of syndromes of at most 4 MiB. Field elements, weights, factors, counters and scratch add a term that depends on shard count. The reported decoder bound counts requested working storage. Process RSS also includes page rounding, guard mappings, allocator overhead and caller-owned data. Cyclic correction reuses its syndrome and search buffers between passes and prepares erasure metadata before each pass. Its caller-buffer search uses 10(p + 1) elements of type u16. Verification evaluates the contribution of every located error or erasure to every syndrome.
+
+Splitting copies the data into one buffer of k shard lengths before encoding. Joining requests the data length and one shard length for the shards that reach past the data. Encoding, rebuilding and splitting return one buffer of a shard length per target; checking redundancy compares 256 bytes at a time.
 
 File writers and rebuilders process one block at a time. The set writer may also allocate padding buffers for the tails of data shards. For b = min(block_size, shard_length), it requests one b-byte result block and (k − whole)·b bytes for tails, where whole counts complete data shards. A pile stores a per-file bitmap of intact blocks. Conflicting copies can also require a per-shard dispute bitmap and the positions of the files involved.
 
