@@ -11212,15 +11212,17 @@
     {
       "id": "AUD-006-DOC001",
       "severity": "low",
-      "status": "open",
+      "status": "verified",
       "title": "The audit register still says \"not yet committed\" for 39 fixes that are committed",
       "foundIn": {
         "auditId": "AUD-006",
         "commit": "b0971436e41854b4986c14976c1e9af641233914"
       },
-      "fixCommits": [],
-      "verificationCommit": "15643f2a90d1b831c8d786c31ec5dad8fa87654d",
-      "evidence": "AUD-008: The historical fix-commit table is corrected in this working tree, but neither audited commit contains it. No future audit-record commit is claimed; commit and verify the register separately when authorized."
+      "fixCommits": [
+        "742f184241ea2c2392ecd5c49065726146a88182"
+      ],
+      "verificationCommit": "d3d50115af83f5a34f632ce77c75edbce1814f8c",
+      "evidence": "AUD-015 checked all 39 fix-commit identities against the committed historical tables."
     },
     {
       "id": "AUD-006-DOC002",
