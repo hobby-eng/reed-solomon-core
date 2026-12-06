@@ -22,7 +22,8 @@ std::thread_local! {
 /// below the caller's frame, as `protect::with_cleared_stack` does, also when a panic unwinds out
 /// of `work` (an aborting one ends the program first); a fixed window, best effort; once,
 /// for the outermost such call on the thread. Inside strict work of the protection crate it clears
-/// nothing here: the whole stack that work runs on is wiped after it.
+/// nothing here: that crate wipes the stack the work runs on after it, whole on Unix and, on
+/// Windows, down to the margin a clearing leaves above the stack's end.
 pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
     if CLEARING.with(Cell::get) || in_strict_work() {
         return work();
