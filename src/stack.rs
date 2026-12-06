@@ -21,16 +21,21 @@ std::thread_local! {
 /// Runs `work`, then overwrites `protect::CLEARED_STACK_BYTES` of the calling thread's stack
 /// below the caller's frame, as `protect::with_cleared_stack` does, also when a panic unwinds out
 /// of `work` (an aborting one ends the program first); a fixed window, best effort; once,
-/// for the outermost such call on the thread. A strict call clears nothing here: the whole stack
-/// it runs on is wiped.
+/// for the outermost such call on the thread. Inside strict work of the protection crate it clears
+/// nothing here: the whole stack that work runs on is wiped after it.
 pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
-    if crate::strict::required() || CLEARING.with(Cell::get) {
+    if CLEARING.with(Cell::get) || in_strict_work() {
         return work();
     }
     crate::protect::with_cleared_stack(|| {
         let _inside = Inside::enter();
         work()
     })
+}
+
+/// Whether strict work of the protection crate runs on this thread.
+fn in_strict_work() -> bool {
+    !crate::protect::strict_required().is_empty()
 }
 
 /// Marks the thread as clearing for as long as it lives, through a panic too.

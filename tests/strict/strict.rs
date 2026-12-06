@@ -95,6 +95,31 @@ fn the_strict_code_gives_what_the_open_one_gives() {
 
 /// The card of MHFE-REPAIR-1's second container, k = 4: every word in a secret of its own, the
 /// repair words in protected buffers, two smudged words filled and one copied wrong replaced.
+/// A strict call inside the program's own strict work of the protection crate, which asks as much,
+/// runs there, with no refusal, and gives what the open call gives.
+#[test]
+fn a_strict_call_runs_inside_the_programs_strict_work() {
+    use reed_solomon_core::protect::{Guarantee, strict as strict_work, strict_refused};
+    let data: Vec<Vec<u8>> = (0..2).map(|i| bytes(i + 40, 32)).collect();
+    let refs: Vec<&[u8]> = data.iter().map(Vec::as_slice).collect();
+    let open = Code::new(Field::Gf256, 2).unwrap();
+    let expected = plain(&open.encode(&refs, &[2, 3]).unwrap());
+    let mut asked = vec![Guarantee::Locked, Guarantee::OutOfChildren];
+    if !cfg!(target_vendor = "apple") {
+        asked.push(Guarantee::OutOfDumps);
+    }
+    let answer = strict_work(&asked, 1 << 20, || {
+        let code = strict::Code::new(Field::Gf256, 2).unwrap();
+        let held: Vec<Secret> = data.iter().map(|shard| secret(shard)).collect();
+        let given: Vec<&dyn Held> = held.iter().map(|shard| shard as &dyn Held).collect();
+        let made = code.encode(&given, &[2, 3]).map(|made| plain(&made));
+        (made, strict_refused())
+    });
+    let (made, refused) = answer.unwrap();
+    assert_eq!(made, Ok(expected));
+    assert_eq!(refused, None);
+}
+
 #[test]
 fn a_card_is_put_right_in_protected_memory() {
     let words: [u16; 12] = [

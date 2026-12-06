@@ -17,39 +17,30 @@ use heap::Store;
 #[cfg(feature = "protect")]
 use pages::Store;
 
-#[cfg(feature = "protect")]
-use crate::strict::required;
-
-/// Without protected pages there is no strict mode to ask for them.
-#[cfg(not(feature = "protect"))]
-const fn required() -> bool {
-    false
-}
-
 /// Why the crate made no buffer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Shortfall {
     /// The system gave no memory.
     Memory,
     /// In the strict mode, the system did not protect the pages as that mode requires.
+    #[cfg_attr(
+        not(feature = "protect"),
+        expect(
+            dead_code,
+            reason = "only a strict call, which takes the protect feature, refuses for want of \
+                      protection"
+        )
+    )]
     Unprotected,
 }
 
 /// Whether pages are protected as the strict mode requires on this system: locked, out of child
 /// processes and, where the system keeps single pages out of dumps, out of dumps. Apple systems
 /// keep no single page out of a dump; there the process's own limit on dumps has to.
+#[cfg(feature = "protect")]
 pub(crate) const fn guarded(locked: bool, out_of_dumps: bool, out_of_children: bool) -> bool {
     let dumps = cfg!(target_vendor = "apple") || out_of_dumps;
     locked && dumps && out_of_children
-}
-
-/// New pages the crate made, refused in the strict mode unless they are `guarded`: dropped, and
-/// so wiped, before anything is written into them.
-pub(crate) fn admitted(guarded: bool) -> Result<(), Shortfall> {
-    match required() && !guarded {
-        true => Err(Shortfall::Unprotected),
-        false => Ok(()),
-    }
 }
 
 use core::fmt;
@@ -66,15 +57,14 @@ use core::ops::{Deref, DerefMut};
 pub struct Buffer(Store);
 
 impl Buffer {
-    /// `length` zero bytes. In the strict mode the pages must be protected as it requires, which
-    /// is checked before a byte is written; otherwise the buffer goes, wiped, and is refused.
+    /// `length` zero bytes. In a strict call the protection crate refuses pages that lack what the
+    /// call asks, before a byte is written, and the refusal is `Unprotected`.
     pub(crate) fn zeros(length: usize) -> Result<Self, Shortfall> {
-        let buffer = Store::zeros(length).map(Self).ok_or(Shortfall::Memory)?;
-        admitted(buffer.guarded())?;
-        Ok(buffer)
+        Store::zeros(length).map(Self)
     }
 
     /// Whether its pages are protected as the strict mode requires on this system.
+    #[cfg(feature = "protect")]
     pub(crate) fn guarded(&self) -> bool {
         guarded(
             self.is_locked(),
