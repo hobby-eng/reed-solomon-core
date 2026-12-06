@@ -4,7 +4,7 @@ use reed_solomon_core::*;
 
 #[test]
 fn a_key_is_shared_given_back_and_checked() -> Result<(), Box<dyn std::error::Error>> {
-    // Two of three shares give the key; each carries a digest of it, so two wrong ones are refused.
+    // Two of three shares give the key; each carries a digest of it, so two damaged ones are refused.
     let sharing = Sharing::new(Field::binary(8, Some(0x11B))?, 2, ShareCheck::Digest)?;
     let key = [7u8; 32];
     // The random bytes come from a cryptographic generator; fixed here to keep the example short.

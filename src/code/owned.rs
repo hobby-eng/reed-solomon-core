@@ -136,15 +136,19 @@ impl Code {
     }
 
     /// The shards numbered `targets` of the set whose data is `data`, of any length: the data cut
-    /// into the `threshold` data shards of [`Code::shard_len`] bytes, the last padded with zeros,
-    /// then encoded as [`Code::encode`] does. The program keeps the length of the data for
+    /// into the `threshold` data shards of [`Code::shard_len`] bytes, padded with zeros from its
+    /// end to the end of the last shard, so that a shard past the data is all zeros, then encoded
+    /// as [`Code::encode`] does. The program keeps the length of the data for
     /// [`Code::join`]. Any bytes are symbols in fields whose symbols take every value of their
     /// bytes, such as [`crate::Field::Gf256`]; in others a symbol outside the field is refused.
     /// Fails as [`Code::encode`] does.
     pub fn split(&self, data: &[u8], targets: &[u16]) -> Result<Vec<Buffer>, CodeError> {
         crate::cleared(|| {
-            let length = self.shard_len(data.len());
-            let mut whole = Buffer::zeros(length.saturating_mul(self.threshold))?;
+            let length = self.shard_len(data.len()).ok_or(CodeError::Length)?;
+            let total = length
+                .checked_mul(self.threshold)
+                .ok_or(CodeError::Length)?;
+            let mut whole = Buffer::zeros(total)?;
             if let Some(start) = whole.get_mut(..data.len()) {
                 start.copy_from_slice(data);
             }
@@ -168,7 +172,7 @@ impl Code {
     pub fn join(&self, shards: &[(u16, &[u8])], data_len: usize) -> Result<Buffer, CodeError> {
         crate::cleared(|| {
             let chosen = self.chosen(shards)?;
-            if chosen.length != self.shard_len(data_len) {
+            if Some(chosen.length) != self.shard_len(data_len) {
                 return Err(CodeError::Length);
             }
             self.check_symbols(shards.iter().map(|&(_, bytes)| bytes))?;

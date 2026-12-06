@@ -432,6 +432,93 @@ fn a_wrong_member_and_a_wrong_group_are_named() {
             Ok(ShareReport::Wrong(vec![3]))
         ]
     );
+    assert_eq!(report.opened, [0, 1, 2]);
     assert_eq!(report.among, Ok(ShareReport::Wrong(vec![0])));
     assert_eq!(among.secret_groups(&shares).err(), Some(CodeError::Check));
+}
+
+#[test]
+fn a_share_numbered_0_is_refused_wherever_shares_are_read() {
+    for check in [ShareCheck::None, ShareCheck::Digest] {
+        let sharing = Sharing::new(aes(), 2, check).unwrap();
+        let shares = plain(sharing.share(b"key", random(40), &[1, 2, 3]).unwrap());
+        // The secret itself, given as a share numbered 0, with one share: exactly the threshold.
+        let opened = plain(
+            Code::new(aes(), 2)
+                .unwrap()
+                .rebuild(&[(1, &shares[0][..]), (2, &shares[1][..])], &[0])
+                .unwrap(),
+        );
+        let posing = [(0, opened[0].as_slice()), (1, shares[0].as_slice())];
+        assert_eq!(
+            sharing.secret(&posing).err(),
+            Some(CodeError::Index),
+            "{check:?}"
+        );
+        assert_eq!(sharing.report(&posing).err(), Some(CodeError::Index));
+        assert_eq!(
+            sharing.more_shares(&posing, &[4]).err(),
+            Some(CodeError::Index)
+        );
+        let other = Sharing::new(aes(), 3, check).unwrap();
+        assert_eq!(
+            sharing.reshare(&posing, &other, |_| (), &[1]).err(),
+            Some(CodeError::Index)
+        );
+        // In groups: a member numbered 0, and a group numbered 0.
+        let one = Sharing::new(aes(), 1, ShareCheck::None).unwrap();
+        let members = [(0, opened[0].as_slice())];
+        let group = [GroupShares {
+            number: 1,
+            sharing: one,
+            shares: &members,
+        }];
+        assert_eq!(sharing.secret_groups(&group).err(), Some(CodeError::Index));
+        let member = [(1, shares[0].as_slice())];
+        let groups = [
+            GroupShares {
+                number: 0,
+                sharing: one,
+                shares: &member,
+            },
+            GroupShares {
+                number: 2,
+                sharing: one,
+                shares: &member,
+            },
+        ];
+        assert_eq!(sharing.secret_groups(&groups).err(), Some(CodeError::Index));
+        assert_eq!(
+            sharing.report_groups(&groups).unwrap().among,
+            Err(CodeError::Index)
+        );
+    }
+}
+
+#[test]
+fn the_debug_text_of_group_shares_shows_no_byte_of_a_share() {
+    let sharing = Sharing::new(aes(), 2, ShareCheck::None).unwrap();
+    let shares = [(1, &[0xAB_u8; 5][..]), (2, &[0xCD; 5][..])];
+    let groups = [
+        GroupShares {
+            number: 1,
+            sharing,
+            shares: &shares,
+        },
+        GroupShares {
+            number: 2,
+            sharing,
+            shares: &shares[..1],
+        },
+    ];
+    for text in [format!("{groups:?}"), format!("{groups:#?}")] {
+        assert!(
+            !text.contains("171") && !text.contains("205") && !text.contains("AB"),
+            "{text}"
+        );
+        assert!(
+            text.contains("shares: 2") && text.contains("shares: 1"),
+            "{text}"
+        );
+    }
 }

@@ -1,6 +1,6 @@
 //! Shamir's sharing of a secret: the code with the secret at point 0, random data shards at points
 //! 1 to `k − 1`, and the shares at the points from 1 on. A digest of the secret can be shared with
-//! it, so that any `k` shares that give another secret are refused.
+//! it, so that `k` damaged or mismatched shares are refused; it proves no author.
 
 mod groups;
 
@@ -27,8 +27,10 @@ pub enum ShareCheck {
     /// another secret, and nothing says so.
     None,
     /// The secret and at least 32 bits of a SHA-256 of it, shared together: each share is
-    /// [`Sharing::check_len`] bytes longer, and any `k` shares that give another secret are
-    /// refused, but for one time in 2^32 at most.
+    /// [`Sharing::check_len`] bytes longer, and `k` shares damaged at random, or of different
+    /// sharings, are refused but for one time in 2^32 at most. It is a check of damage and of
+    /// consistency, not of authorship: the digest has no key, so whoever makes a whole set of
+    /// shares, as anyone who holds the secret can, makes one whose digest holds.
     Digest,
 }
 
@@ -176,10 +178,13 @@ impl Sharing {
     }
 
     /// New shares of the secret of `shares`, made by `to` as [`Sharing::share`] makes them, with
-    /// new random bytes and with its own threshold, field and digest: from 2 of 3 to 3 of 5, say,
-    /// or to cut old shares off after one may have leaked, since old and new shares do not
-    /// combine. The secret never leaves the crate's buffers. Fails as [`Sharing::secret`] does on
-    /// `shares`, then as [`Sharing::share`] does.
+    /// new random bytes and with its own threshold, field and digest: from 2 of 3 to 3 of 5, say.
+    /// It is a fresh sharing: shares carry no mark of their sharing, so the program keeps which
+    /// sharing a share belongs to. Shares of the two are no set together; with a digest, `k` of
+    /// them mixed are refused but for one time in 2^32, without one they give a wrong secret,
+    /// and with a threshold of 1 every share of either is the secret. The old shares still give
+    /// the secret: `k` of them that are kept still open it. The secret never leaves the crate's
+    /// buffers. Fails as [`Sharing::secret`] does on `shares`, then as [`Sharing::share`] does.
     pub fn reshare(
         &self,
         shares: &[(u16, &[u8])],
@@ -211,9 +216,21 @@ impl Sharing {
                 Err(error) => return Err(error),
             }
             if let Plan::Changes(changes) = self.code.plan(shares, &[])? {
-                let mut wrong: Vec<usize> = changes.iter().map(|change| change.shard).collect();
-                wrong.sort_unstable();
-                wrong.dedup();
+                // One mark per share given, then their places in rising order: no list grows.
+                let mut marked = roomy(shares.len()).map_err(CodeError::from)?;
+                marked.resize(shares.len(), false);
+                for change in &changes {
+                    if let Some(mark) = marked.get_mut(change.shard) {
+                        *mark = true;
+                    }
+                }
+                let mut wrong = roomy(shares.len()).map_err(CodeError::from)?;
+                wrong.extend(
+                    (0..)
+                        .zip(&marked)
+                        .filter(|&(_, &mark)| mark)
+                        .map(|(at, _)| at),
+                );
                 if self.agree_without(shares, &wrong)? {
                     return Ok(ShareReport::Wrong(wrong));
                 }
@@ -230,9 +247,12 @@ impl Sharing {
                     }
                 }
             }
-            Ok(named.map_or(ShareReport::Unknown, |place| {
-                ShareReport::Wrong([place].into())
-            }))
+            let Some(place) = named else {
+                return Ok(ShareReport::Unknown);
+            };
+            let mut wrong = roomy(1).map_err(CodeError::from)?;
+            wrong.push(place);
+            Ok(ShareReport::Wrong(wrong))
         })
     }
 
@@ -248,8 +268,13 @@ impl Sharing {
     }
 
     /// Shard 0 of the set of `shares`, the secret and its digest, once every share agrees and so
-    /// does the digest; [`CodeError::Check`] if not.
+    /// does the digest; [`CodeError::Check`] if not, and [`CodeError::Index`] for a share
+    /// numbered 0.
     fn open(&self, shares: &[(u16, &[u8])]) -> Result<Buffer, CodeError> {
+        // Point 0 is the secret, never a share: one given as a share would stand in for it.
+        if shares.iter().any(|&(number, _)| number == 0) {
+            return Err(CodeError::Index);
+        }
         if self.code.redundancy(shares)? == Redundancy::Differs {
             return Err(CodeError::Check);
         }

@@ -104,8 +104,8 @@ fn the_strict_code_splits_and_joins_what_the_open_one_does() {
         plain(&made),
         plain(&open.split(&data, &[0, 1, 2, 3, 4]).unwrap())
     );
-    assert_eq!(code.shard_len(50), 17);
-    assert_eq!(code.capacity(17), 51);
+    assert_eq!(code.shard_len(50), Some(17));
+    assert_eq!(code.capacity(17), Some(51));
     let pairs: Vec<(u16, &dyn Held)> = (2..5)
         .map(|i| (i, &made[usize::from(i)] as &dyn Held))
         .collect();
@@ -142,6 +142,8 @@ fn strict_sharing_gives_what_the_open_one_gives() {
     assert_eq!(back.as_slice(), key.as_slice());
     assert!(back.is_locked() && back.is_out_of_children());
     assert_eq!(sharing.report(&pairs), Ok(ShareReport::Agree));
+    let posing: Vec<(u16, &dyn Held)> = vec![(0, &back), (1, &shares[0])];
+    assert_eq!(sharing.secret(&posing).err(), Some(CodeError::Index));
     let more = sharing.more_shares(&pairs, &[4]).unwrap();
     let three = strict::Sharing::new(aes, 3, ShareCheck::Digest).unwrap();
     let fresh = sharing
@@ -321,6 +323,22 @@ fn a_card_is_put_right_in_protected_memory() {
             .zip(&words)
             .all(|(word, &w)| word.as_bytes() == w.to_be_bytes())
     );
+}
+
+/// One word of a card in a secret, its repair words in a protected buffer, as the open call makes
+/// them.
+#[test]
+fn a_word_in_a_secret_is_encoded_in_protected_memory() {
+    let words: [u16; 12] = [
+        0x371, 0x6CE, 0x220, 0x11D, 0x2DB, 0x73E, 0x12B, 0x7C6, 0x7D5, 0x7AF, 0x6A9, 0x453,
+    ];
+    let bytes: Vec<u8> = words.iter().flat_map(|word| word.to_be_bytes()).collect();
+    let code = strict::CyclicCode::new(Field::Gf2048, 12, 4, 1, 1).unwrap();
+    let repair = code.encode_word(&secret(&bytes)).unwrap();
+    assert_eq!(repair[..2], 0x52C_u16.to_be_bytes());
+    assert!(repair.is_locked() && repair.is_out_of_children());
+    let open = reed_solomon_core::CyclicCode::new(Field::Gf2048, 12, 4, 1, 1).unwrap();
+    assert_eq!(*repair, *open.encode_word(&bytes).unwrap());
 }
 
 /// A set written from data in a secret, read back from its files in protected buffers, and its
@@ -545,8 +563,21 @@ struct Ready {
     whole: Secret,
 }
 
+/// The value of `answer`, or `None` where the system did not protect memory as the strict mode
+/// requires (`unprotected`); a refusal for any other reason fails the test.
+fn protected<T, E: core::fmt::Debug + PartialEq>(
+    answer: Result<T, E>,
+    unprotected: E,
+) -> Option<T> {
+    match answer {
+        Ok(value) => Some(value),
+        Err(error) if error == unprotected => None,
+        Err(error) => panic!("refused for another reason than protection: {error:?}"),
+    }
+}
+
 /// The inputs, or `None` where the lock limit holds less than they need; a plan of one gap with
-/// one spare shard always lists a change.
+/// one spare shard always lists a change, and any other refusal fails the test.
 fn ready() -> Option<Ready> {
     let refs: [&[u8]; 2] = [b"ab", b"cd"];
     let made = Code::new(Field::Gf256, 2)
@@ -563,15 +594,17 @@ fn ready() -> Option<Ready> {
     let plan = match code.plan(&shown, &[mark]) {
         Ok(Plan::Changes(plan)) => plan,
         Ok(_) => panic!("one gap with one spare shard is a change"),
-        Err(_) => return None,
+        Err(CodeError::Unprotected) => return None,
+        Err(error) => panic!("refused for another reason than protection: {error:?}"),
     };
     let cyclic = strict::CyclicCode::new(Field::Gf2048, 2, 2, 1, 1).unwrap();
     let [first, second] = [0x123_u16, 0x456].map(|word| secret(&word.to_be_bytes()));
-    let check = cyclic.encode(&[&first, &second]).ok()?;
+    let check = protected(cyclic.encode(&[&first, &second]), CodeError::Unprotected)?;
     let word = [first, second, secret(&check[0]), secret(&check[1])];
     let data = secret(b"twenty-six bytes of a text");
     let digest = DataDigest::Sha256;
-    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest).ok()?;
+    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest);
+    let facts = protected(facts, FileError::Unprotected)?;
     let pieces: Vec<&[u8]> = b"twenty-six bytes of a text\0".chunks(9).collect();
     let shard = Code::new(Field::Gf256, 3).unwrap().encode(&pieces, &[3]);
     let length = usize::try_from(facts.file_len()).unwrap();
@@ -721,25 +754,33 @@ fn strict_calls_refuse_memory_the_system_does_not_protect() {
     let Some(mut ready) = ready() else {
         return skip(short);
     };
-    let Ok(files) = ready.facts.files(&ready.data, &[0, 1, 2, 3]) else {
+    let made = ready.facts.files(&ready.data, &[0, 1, 2, 3]);
+    let Some(files) = protected(made, FileError::Unprotected) else {
         return skip(short);
     };
     let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
-    let Ok(pile) = strict::Pile::new(&held) else {
+    let Some(pile) = protected(strict::Pile::new(&held), FileError::Unprotected) else {
         return skip(short);
     };
     // A set of one shard of 192 KiB in one block: a rebuild holds a block of 192 KiB.
     let big = secret(&vec![5; 192 * 1024]);
     let facts = strict::SetFacts::new(Field::Gf256, b"big", 1, 192 * 1024, 192 * 1024, None);
-    let Ok(big_files) = facts.unwrap().files(&big, &[0]) else {
+    let Some(big_files) = protected(facts.unwrap().files(&big, &[0]), FileError::Unprotected)
+    else {
         return skip(short);
     };
     drop(big);
     let big_held: [&dyn Held; 1] = [&big_files[0]];
-    let Ok(big_pile) = strict::Pile::new(&big_held) else {
+    let Some(big_pile) = protected(strict::Pile::new(&big_held), FileError::Unprotected) else {
         return skip(short);
     };
+    // The outputs are protected before the limit is spent, so that a refusal below is the
+    // call's own buffer's, not the output's.
     let mut big_out = filled(192 * 1024);
+    let outputs = [&big_out, &ready.out, &ready.whole, &ready.piece];
+    if !outputs.iter().all(|output| Held::guarded(*output)) {
+        return skip("the lock limit holds less than the outputs of every call");
+    }
     // Pages of 64 KiB, then of 4 KiB, until one is not locked: then the limit is spent.
     let (mut fillers, mut pages) = (Vec::new(), Vec::new());
     for (size, kept) in [(64 * 1024, &mut fillers), (4096, &mut pages)] {

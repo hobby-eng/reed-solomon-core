@@ -83,6 +83,10 @@ fn one_word_in_numbers_has_the_checks_of_the_word_in_bytes() {
             let mut parities = vec![0xEEEE; parity];
             words.encode_word(&words_of(&given), &mut parities).unwrap();
             assert_eq!(parities, words_of(&checks), "{field:?}");
+            // The owned code gives the same symbols as bytes, from the word as bytes.
+            let code = CyclicCode::new(field, data, parity, first, step).unwrap();
+            let made = code.encode_word(&given.concat()).unwrap();
+            assert_eq!(*made, checks.concat(), "{field:?}");
             let mut whole: Vec<u16> = words_of(&given).into_iter().chain(parities).collect();
             let kept = whole.clone();
             let mut room = vec![0; CyclicWords::room(parity)];
@@ -90,6 +94,28 @@ fn one_word_in_numbers_has_the_checks_of_the_word_in_bytes() {
             assert_eq!(whole, kept);
         }
     }
+}
+
+/// A word in bytes of another length, or with a symbol outside the field, makes no parity.
+#[test]
+fn a_word_in_bytes_is_refused_before_anything_is_made() {
+    let code = CyclicCode::new(Field::Gf2048, 3, 2, 1, 1).unwrap();
+    assert_eq!(
+        code.encode_word(&[0, 1, 0, 2]).err(),
+        Some(CodeError::Length)
+    );
+    assert_eq!(
+        code.encode_word(&[0, 1, 0, 2, 0, 3, 0]).err(),
+        Some(CodeError::Length)
+    );
+    assert_eq!(
+        code.encode_word(&[0, 1, 0x08, 0, 0, 3]).err(),
+        Some(CodeError::Symbol)
+    );
+    assert_eq!(
+        code.encode_word(&[0, 1, 0x07, 0xFF, 0, 3]).unwrap().len(),
+        4
+    );
 }
 
 /// The repair words of MHFE-REPAIR-1 as published, made from each container's numbers in place.

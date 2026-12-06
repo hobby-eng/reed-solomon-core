@@ -20,7 +20,8 @@ pub struct Group<'a> {
 }
 
 /// The shares one group brings, as `(number, bytes)`, with the group's number and sharing.
-#[derive(Clone, Copy, Debug)]
+/// `Debug` shows the number, the sharing and how many shares, never their bytes.
+#[derive(Clone, Copy)]
 pub struct GroupShares<'a> {
     /// The number of the group's share in the sharing among the groups.
     pub number: u16,
@@ -30,12 +31,26 @@ pub struct GroupShares<'a> {
     pub shares: &'a [(u16, &'a [u8])],
 }
 
+impl core::fmt::Debug for GroupShares<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("GroupShares")
+            .field("number", &self.number)
+            .field("sharing", &self.sharing)
+            .field("shares", &self.shares.len())
+            .finish()
+    }
+}
+
 /// What the shares of groups say of themselves: the report of each group on its members, in the
-/// order given, and that of the groups whose shares came back on each other.
+/// order given, which groups gave their share, and the report of those shares on each other.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GroupReport {
     /// The report of each group, or why its members gave no share.
     pub groups: Vec<Result<ShareReport, CodeError>>,
+    /// The places, among the groups given, of the groups whose shares came back, in rising
+    /// order: a group whose members' report holds or names its wrong members, and whose other
+    /// members still give its share.
+    pub opened: Vec<usize>,
     /// The report of the groups' shares that came back, their places those among all the groups
     /// given; [`CodeError::Count`] when fewer than the threshold came back.
     pub among: Result<ShareReport, CodeError>,
@@ -89,7 +104,9 @@ impl Sharing {
     /// What the shares of `groups` say of themselves: [`Sharing::report`] on the members of each
     /// group, and on the shares of the groups that came back, a group whose wrong members are
     /// named giving its share from the others. A wrong group among them is named by its place
-    /// among the groups given.
+    /// among the groups given. Fails when the system gives no memory, or in the strict mode none
+    /// protected as it requires; a group whose share does not come back for another reason is
+    /// left out of `opened`.
     pub fn report_groups(&self, groups: &[GroupShares<'_>]) -> Result<GroupReport, CodeError> {
         crate::cleared(|| {
             let mut reports = roomy(groups.len()).map_err(CodeError::from)?;
@@ -104,8 +121,10 @@ impl Sharing {
                     _ => group.sharing.secret(group.shares),
                 };
                 reports.push(report);
-                if let Ok(share) = share {
-                    opened.push((place, group.number, share));
+                match share {
+                    Ok(share) => opened.push((place, group.number, share)),
+                    Err(error @ (CodeError::Memory | CodeError::Unprotected)) => return Err(error),
+                    Err(_) => {}
                 }
             }
             let mut shares = roomy(opened.len()).map_err(CodeError::from)?;
@@ -117,16 +136,20 @@ impl Sharing {
             let among = if shares.len() < self.threshold() {
                 Err(CodeError::Count)
             } else {
-                self.report(&shares).map(|report| match report {
-                    ShareReport::Wrong(places) => {
-                        let place = |at: usize| opened.get(at).map_or(at, |&(place, ..)| place);
-                        ShareReport::Wrong(places.into_iter().map(place).collect())
+                self.report(&shares).map(|mut report| {
+                    if let ShareReport::Wrong(places) = &mut report {
+                        for at in places.iter_mut() {
+                            *at = opened.get(*at).map_or(*at, |&(place, ..)| place);
+                        }
                     }
-                    other => other,
+                    report
                 })
             };
+            let mut places = roomy(opened.len()).map_err(CodeError::from)?;
+            places.extend(opened.iter().map(|&(place, ..)| place));
             Ok(GroupReport {
                 groups: reports,
+                opened: places,
                 among,
             })
         })

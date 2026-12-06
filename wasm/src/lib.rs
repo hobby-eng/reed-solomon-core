@@ -1,8 +1,12 @@
 //! The library on wasm32-unknown-unknown, the browser build, which `run.mjs` runs in Node: the
 //! known answers of the self-test, a set written and rebuilt with its buffers in the allocator's
-//! memory, and the strict mode's refusal, as a browser gives no protected stack.
+//! memory, one word of a card encoded, data cut into shards and joined back, a secret shared and
+//! given back, and the strict mode's refusal, as a browser gives no protected stack.
 
-use reed_solomon_core::{Buffer, Code, CodeError, Correction, Field, protect, self_test, strict};
+use reed_solomon_core::{
+    Buffer, Code, CodeError, Correction, CyclicCode, Field, ShareCheck, Sharing, protect,
+    self_test, strict,
+};
 
 /// How many known answers the self-test ran, when every one held and none was left out; else 0.
 /// `run.mjs` asks for exactly 17: the fields, the codes and the shard file give what independent
@@ -88,8 +92,117 @@ fn corrected(code: &Code, data: &[&[u8]; 2]) -> u32 {
     u32::from(fixed && data.first().is_some_and(|original| first == *original))
 }
 
-/// Three checks of the strict mode, which a browser cannot give its protected stack: a work area
-/// and an empty buffer are refused as unprotected, and the empty buffer counts as guarded.
+/// Three checks of one word of MHFE-REPAIR-1's card in numbers and in bytes: its first repair word,
+/// the same repair words both ways, and a symbol outside the field refused.
+#[expect(
+    unsafe_code,
+    reason = "Node finds the export by its name, which `no_mangle` keeps"
+)]
+#[unsafe(no_mangle)]
+pub extern "C" fn words() -> u32 {
+    let card: [u16; 12] = [
+        0x371, 0x6CE, 0x220, 0x11D, 0x2DB, 0x73E, 0x12B, 0x7C6, 0x7D5, 0x7AF, 0x6A9, 0x453,
+    ];
+    let Ok(code) = CyclicCode::new(Field::Gf2048, 12, 4, 1, 1) else {
+        return 0;
+    };
+    let mut parity = [0; 4];
+    if code.words().encode_word(&card, &mut parity).is_err() {
+        return 0;
+    }
+    let mut passed = u32::from(parity.first() == Some(&0x52C));
+    let bytes: [u8; 24] = card
+        .map(u16::to_be_bytes)
+        .concat()
+        .try_into()
+        .unwrap_or([0; 24]);
+    let made = code.encode_word(&bytes);
+    let numbers = parity.map(u16::to_be_bytes).concat();
+    passed += u32::from(made.is_ok_and(|made| *made == *numbers));
+    let mut outside = card;
+    if let Some(word) = outside.first_mut() {
+        *word = 0x800;
+    }
+    let refused = code.words().encode_word(&outside, &mut parity);
+    passed + u32::from(refused == Err(CodeError::Symbol))
+}
+
+/// Three checks of seven bytes cut into three shards of three bytes and two more: the length of a
+/// shard, the data joined back from shards 1, 3 and 4, and a length the shards do not hold
+/// refused.
+#[expect(
+    unsafe_code,
+    reason = "Node finds the export by its name, which `no_mangle` keeps"
+)]
+#[unsafe(no_mangle)]
+pub extern "C" fn pieces() -> u32 {
+    let Ok(code) = Code::new(Field::Gf256, 3) else {
+        return 0;
+    };
+    let Ok(set) = code.split(b"abcdefg", &[0, 1, 2, 3, 4]) else {
+        return 0;
+    };
+    let mut passed = u32::from(code.shard_len(7) == Some(3) && set.iter().all(|s| s.len() == 3));
+    let shard = |at: usize| set.get(at).map_or(&[][..], Buffer::as_slice);
+    let given = [(1, shard(1)), (3, shard(3)), (4, shard(4))];
+    passed += u32::from(code.join(&given, 7).is_ok_and(|data| *data == *b"abcdefg"));
+    passed + u32::from(code.join(&given, 6).err() == Some(CodeError::Length))
+}
+
+/// Four checks of Shamir's sharing in the field of AES: the secret of shares that `vsss-rs`
+/// wrote, a key shared with a digest and given back by two shares, a damaged share refused, and a
+/// share numbered 0 refused.
+#[expect(
+    unsafe_code,
+    reason = "Node finds the export by its name, which `no_mangle` keeps"
+)]
+#[unsafe(no_mangle)]
+pub extern "C" fn sharing() -> u32 {
+    let Ok(aes) = Field::binary(8, Some(0x11B)) else {
+        return 0;
+    };
+    let (Ok(three), Ok(two)) = (
+        Sharing::new(aes, 3, ShareCheck::None),
+        Sharing::new(aes, 2, ShareCheck::Digest),
+    ) else {
+        return 0;
+    };
+    let hand: [(u16, &[u8]); 3] = [
+        (1, &[0x42, 0xE8, 0x33, 0xBB]),
+        (2, &[0x11, 0x4E, 0xC6, 0xEC]),
+        (3, &[0x00, 0x6C, 0xF5, 0xA8]),
+    ];
+    let mut passed = u32::from(
+        three
+            .secret(&hand)
+            .is_ok_and(|s| *s == [0x53, 0xCA, 0x00, 0xFF]),
+    );
+    let Ok(shares) = two.share(
+        b"a key of the browser",
+        |random| random.fill(0x5A),
+        &[1, 2, 3],
+    ) else {
+        return 0;
+    };
+    let share = |at: usize| shares.get(at).map_or(&[][..], Buffer::as_slice);
+    let pair = [(3, share(2)), (1, share(0))];
+    passed += u32::from(
+        two.secret(&pair)
+            .is_ok_and(|s| *s == *b"a key of the browser"),
+    );
+    let mut damaged = share(1).to_vec();
+    if let Some(byte) = damaged.first_mut() {
+        *byte ^= 1;
+    }
+    let bad = [(2, damaged.as_slice()), (1, share(0))];
+    passed += u32::from(two.secret(&bad).err() == Some(CodeError::Check));
+    let posing = [(0, share(0)), (1, share(0))];
+    passed + u32::from(two.secret(&posing).err() == Some(CodeError::Index))
+}
+
+/// Six checks of the strict mode, which a browser cannot give its protected stack: a work area
+/// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, and a word,
+/// data and a secret to share in a work area are refused.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -110,6 +223,27 @@ pub extern "C" fn strict() -> u32 {
     passed += u32::from(strict::Held::guarded(&empty));
     passed += u32::from(matches!(
         code.encode(&[&empty], &[0]),
+        Err(CodeError::Unprotected)
+    ));
+    let Ok(cyclic) = strict::CyclicCode::new(Field::Gf2048, 1, 1, 1, 1) else {
+        return 0;
+    };
+    let Some(word) = protect::WorkArea::new(2) else {
+        return 0;
+    };
+    passed += u32::from(matches!(
+        cyclic.encode_word(&word),
+        Err(CodeError::Unprotected)
+    ));
+    passed += u32::from(matches!(
+        code.split(&secret, &[0]),
+        Err(CodeError::Unprotected)
+    ));
+    let Ok(sharing) = strict::Sharing::new(Field::Gf256, 1, ShareCheck::Digest) else {
+        return 0;
+    };
+    passed += u32::from(matches!(
+        sharing.share(&secret, |_| (), &[1]),
         Err(CodeError::Unprotected)
     ));
     passed

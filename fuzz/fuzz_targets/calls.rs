@@ -2,8 +2,9 @@
 //! field of any degree and polynomial, a code of any threshold with its sources, data cut into its
 //! shards, a secret shared, the cyclic code in memory the caller gives, the facts of a set and the
 //! header of any shard, with a file written from them. Nothing panics, a refusal leaves the outputs
-//! as they were, data cut and joined back is the data, any `k` shares give the secret, a word put
-//! right is a word of the code, and a file that is written reads back as the header that wrote it.
+//! as they were, data cut and joined back is the data, any `k` shares give the secret, shares of any
+//! numbers and bytes are read without a fault and one numbered 0 is refused, a word put right is a
+//! word of the code, and a file that is written reads back as the header that wrote it.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
@@ -14,8 +15,8 @@
 
 use libfuzzer_sys::fuzz_target;
 use reed_solomon_core::{
-    COMPARED, Code, CyclicWords, Field, Header, SetFacts, ShardFile, ShareCheck, ShareReport,
-    Sharing,
+    COMPARED, Code, CyclicWords, Field, GroupShares, Header, SetFacts, ShardFile, ShareCheck,
+    ShareReport, Sharing,
 };
 
 fuzz_target!(|bytes: &[u8]| {
@@ -112,6 +113,52 @@ fuzz_target!(|bytes: &[u8]| {
                     report,
                     ShareReport::Agree | ShareReport::Unchecked
                 ));
+            }
+        }
+        // Shares of any numbers, 0 among them, lengths and bytes, alone and in groups: no call
+        // panics, a share numbered 0 is refused, a secret given is one the shares agree on, and a
+        // named wrong share is among those given.
+        if let Ok(sharing) = Sharing::new(field, k, check) {
+            let bytes: Vec<Vec<u8>> = (0..next() % 8).map(|_| list(&mut next, 24)).collect();
+            let shares: Vec<(u16, &[u8])> = bytes
+                .iter()
+                .map(|share| ((next() % 6) as u16, share.as_slice()))
+                .collect();
+            let zero = shares.iter().any(|&(number, _)| number == 0);
+            if sharing.secret(&shares).is_ok() {
+                assert!(!zero);
+                let report = sharing.report(&shares).unwrap();
+                assert!(matches!(
+                    report,
+                    ShareReport::Agree | ShareReport::Unchecked
+                ));
+            }
+            match sharing.report(&shares) {
+                Ok(ShareReport::Wrong(places)) => {
+                    assert!(places.windows(2).all(|pair| pair[0] < pair[1]));
+                    assert!(places.iter().all(|&place| place < shares.len()));
+                }
+                Ok(_) => assert!(!zero),
+                Err(_) => {}
+            }
+            let _ = sharing.more_shares(&shares, &[target]);
+            let half = shares.len() / 2;
+            let groups = [
+                GroupShares {
+                    number: 1,
+                    sharing,
+                    shares: &shares[..half],
+                },
+                GroupShares {
+                    number: (next() % 3) as u16,
+                    sharing,
+                    shares: &shares[half..],
+                },
+            ];
+            let _ = sharing.secret_groups(&groups);
+            if let Ok(report) = sharing.report_groups(&groups) {
+                assert_eq!(report.groups.len(), 2);
+                assert!(report.opened.iter().all(|&place| place < 2));
             }
         }
     }

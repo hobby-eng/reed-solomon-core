@@ -128,22 +128,22 @@ impl Code {
 
     /// The length of every shard of a set whose data, `data_len` bytes, `Code::split` cuts into
     /// `threshold` data shards: the data length divided by the threshold, rounded up to a whole
-    /// number of symbols.
+    /// number of symbols; `None` where that length is beyond `usize`, which no slice reaches.
     #[must_use]
-    pub const fn shard_len(&self, data_len: usize) -> usize {
+    pub const fn shard_len(&self, data_len: usize) -> Option<usize> {
         let width = self.field.symbol_bytes();
         data_len
             .div_ceil(self.threshold)
             .div_ceil(width)
-            .saturating_mul(width)
+            .checked_mul(width)
     }
 
     /// The most bytes of data a set with shards of `shard_len` bytes holds: the whole symbols of
-    /// a shard, times the threshold.
+    /// a shard, times the threshold; `None` where that is beyond `usize`.
     #[must_use]
-    pub const fn capacity(&self, shard_len: usize) -> usize {
+    pub const fn capacity(&self, shard_len: usize) -> Option<usize> {
         let width = self.field.symbol_bytes();
-        (shard_len / width * width).saturating_mul(self.threshold)
+        (shard_len / width * width).checked_mul(self.threshold)
     }
 
     /// Takes the shards numbered `indexes` (exactly `threshold` different ones) as sources for others.
