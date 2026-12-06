@@ -30,8 +30,10 @@ protect = ["alloc", "dep:secret-protection-core"]
 # Compatible requirements, as a library on crates.io takes them: a program can resolve the later
 # patch releases of these crates and their fixes, with the versions its other dependencies need.
 # Cargo.lock holds the versions the tests ran with. A program that takes secret-protection-core
-# from crates.io, as this crate does, shares one copy of it (and one from a path or git only when
-# it patches crates-io to that source).
+# from crates.io, as this crate does, shares one copy of it when its requirement is of the same
+# 0.x line as this crate's, 0.4 now (one from a path or git only when it patches crates-io to that
+# source); a requirement of another line brings a second copy, whose types this crate does not
+# take, which `reed_solomon_core::protect` avoids.
 # SHA-256 of the data: computed when a set is written and compared when it is rebuilt. RustCrypto,
 # without its default features: no allocation, no OID tables; its state is wiped when dropped.
 sha2 = { version = "0.11.3", default-features = false, features = ["zeroize"] }
