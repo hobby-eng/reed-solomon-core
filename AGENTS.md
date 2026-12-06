@@ -44,11 +44,11 @@ packages a tag.
 
 Layout: `src/buffer*` the memory every result and working buffer of data lies in, protected
 pages or the allocator's; `src/strict*` the strict mode, the calls for a secret in the open;
-`src/stack.rs` the clearing of the stack below a call that worked on data; `src/list.rs` the short lists of a search; `src/field*` the three fields and the word-wide scaling kernel;
+`src/stack.rs` the clearing of the stack below a call that worked on data; `src/list.rs` the short lists of a search; `src/field*` the named fields, those of `Field::binary` and the word-wide scaling kernel;
 `src/code*` the code, its sources and the whole-shard helpers; `src/correct*` the decoder, the correction and the plan of
 changes for marked gaps; `src/cyclic*` the cyclic code in the caller's memory (`words.rs`) and in
 its own (`owned.rs`), with the search of one word (`decode.rs`); `src/recurrence.rs`
-Berlekamp–Massey for both codes; `src/file*` the shard file, its header, checksum and reading, and sets of
+Berlekamp–Massey for both codes; `src/sharing*` Shamir's sharing of a secret, its digest, reports and groups; `src/self_test.rs` the known answers a program runs at start; `src/file*` the shard file, its header, checksum and reading, and sets of
 files (`pile`, `set`, `writing`), with the vote that names the files that differ from the rest
 (`set/vote`); `tests/strict/` the strict mode, in a test process of its own whose lock limit
 no other test uses up; `tests/secret_pages.rs` a program of one thread, with no test harness,
