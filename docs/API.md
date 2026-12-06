@@ -20,10 +20,11 @@ The Rust examples use the default features. Each snippet can be run in a functio
 
 ## Add the dependency
 
-The crate uses Rust 2024 and requires Rust 1.100 or later. It is on crates.io, and the package there is the same file as the signed one on the release page, with the same SHA-256. To build from the source of a signed tag instead, use `{ git = "https://github.com/hobby-eng/reed-solomon-core", tag = "v0.3.0" }`; for a sibling checkout, `{ path = "../reed-solomon-core" }`.
+The crate uses Rust 2024, and this guide describes the code of this checkout, which requires Rust 1.100 or later; until its release, take it as a sibling checkout, `{ path = "../reed-solomon-core" }`. The release on crates.io is 0.3.0, which requires Rust 1.99 and whose strict calls refuse on Windows; its own guide is in the [tag `v0.3.0`](https://github.com/hobby-eng/reed-solomon-core/blob/v0.3.0/docs/API.md). The package on crates.io is the same file as the signed one on the release page, with the same SHA-256; to build from the source of a signed tag instead, use `{ git = "https://github.com/hobby-eng/reed-solomon-core", tag = "v0.3.0" }`.
 
 ```toml
 [dependencies]
+# The release on crates.io, described by its own guide; this checkout: { path = "../reed-solomon-core" }
 reed-solomon-core = "0.3.0"
 ```
 
