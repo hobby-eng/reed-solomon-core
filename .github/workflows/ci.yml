@@ -79,7 +79,8 @@ jobs:
           cargo doc --locked --no-deps --no-default-features
 
   # The browser build in a WebAssembly engine: the self-test's known answers, a set written and
-  # rebuilt with its buffers in the allocator's memory, and the strict mode's refusal.
+  # rebuilt with its buffers in the allocator's memory, a word encoded, data cut and joined, a
+  # secret shared and given back, and the strict mode's refusal.
   wasm:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

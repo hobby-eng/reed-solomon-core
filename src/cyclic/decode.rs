@@ -44,7 +44,12 @@ impl Word {
         let step = usize::try_from(root_step).unwrap_or(usize::MAX) % elements;
         let order = elements / gcd(step, elements);
         let length = data.checked_add(parity).filter(|&length| length <= order);
-        let fits = !matches!(field, Field::Gf65536) && data > 0 && parity > 0;
+        let generated = match field {
+            Field::Gf65536 => false,
+            Field::Binary(binary) => binary.primitive(),
+            Field::Gf256 | Field::Gf2048 => true,
+        };
+        let fits = generated && data > 0 && parity > 0;
         let Some(length) = length.filter(|_| fits) else {
             return Err(CodeError::Shape);
         };

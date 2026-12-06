@@ -1,9 +1,10 @@
 //! Every public call that takes numbers, lengths or bytes from its caller, given any of them: a
 //! field of any degree and polynomial, a code of any threshold with its sources, data cut into its
-//! shards, the cyclic code in memory the caller gives, the facts of a set and the header of any
-//! shard, with a file written from them. Nothing panics, a refusal leaves the outputs as they were,
-//! data cut and joined back is the data, a word put right is a word of the code, and a file that is
-//! written reads back as the header that wrote it.
+//! shards, a secret shared, the cyclic code in memory the caller gives, the facts of a set and the
+//! header of any shard, with a file written from them. Nothing panics, a refusal leaves the outputs
+//! as they were, data cut and joined back is the data, any `k` shares give the secret, shares of any
+//! numbers and bytes are read without a fault and one numbered 0 is refused, a word put right is a
+//! word of the code, and a file that is written reads back as the header that wrote it.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
@@ -13,7 +14,10 @@
 )]
 
 use libfuzzer_sys::fuzz_target;
-use reed_solomon_core::{COMPARED, Code, CyclicWords, Field, Header, SetFacts, ShardFile};
+use reed_solomon_core::{
+    COMPARED, Code, CyclicWords, Field, GroupShares, Header, SetFacts, ShardFile, ShareCheck,
+    ShareReport, Sharing,
+};
 
 fuzz_target!(|bytes: &[u8]| {
     let mut input = bytes.iter().copied();
@@ -78,6 +82,84 @@ fuzz_target!(|bytes: &[u8]| {
                 .skip(count - k)
                 .collect();
             assert_eq!(code.join(&given, data.len()).unwrap().as_slice(), data);
+        }
+        // A secret of any length shared to any numbers: any `k` of its shares give it back, and
+        // all of them agree.
+        let random = list(&mut next, 64);
+        let fill = |out: &mut [u8]| {
+            for (slot, &byte) in out.iter_mut().zip(random.iter().cycle()) {
+                *slot = byte;
+            }
+        };
+        let check = [ShareCheck::None, ShareCheck::Digest][next() % 2];
+        let numbers: Vec<u16> = (0..k + next() % 3)
+            .map(|_| (next() << 8 | next()) as u16)
+            .collect();
+        if let Ok(sharing) = Sharing::new(field, k, check)
+            && let Ok(shares) = sharing.share(&data, fill, &numbers)
+        {
+            let mut given: Vec<(u16, &[u8])> = numbers
+                .iter()
+                .copied()
+                .zip(shares.iter().map(|share| share.as_slice()))
+                .collect();
+            given.sort_unstable_by_key(|&(number, _)| number);
+            given.dedup_by_key(|&mut (number, _)| number);
+            if given.len() >= k {
+                let secret = sharing.secret(&given[given.len() - k..]).unwrap();
+                assert_eq!(secret.as_slice(), data);
+                let report = sharing.report(&given).unwrap();
+                assert!(matches!(
+                    report,
+                    ShareReport::Agree | ShareReport::Unchecked
+                ));
+            }
+        }
+        // Shares of any numbers, 0 among them, lengths and bytes, alone and in groups: no call
+        // panics, a share numbered 0 is refused, a secret given is one the shares agree on, and a
+        // named wrong share is among those given.
+        if let Ok(sharing) = Sharing::new(field, k, check) {
+            let bytes: Vec<Vec<u8>> = (0..next() % 8).map(|_| list(&mut next, 24)).collect();
+            let shares: Vec<(u16, &[u8])> = bytes
+                .iter()
+                .map(|share| ((next() % 6) as u16, share.as_slice()))
+                .collect();
+            let zero = shares.iter().any(|&(number, _)| number == 0);
+            if sharing.secret(&shares).is_ok() {
+                assert!(!zero);
+                let report = sharing.report(&shares).unwrap();
+                assert!(matches!(
+                    report,
+                    ShareReport::Agree | ShareReport::Unchecked
+                ));
+            }
+            match sharing.report(&shares) {
+                Ok(ShareReport::Wrong(places)) => {
+                    assert!(places.windows(2).all(|pair| pair[0] < pair[1]));
+                    assert!(places.iter().all(|&place| place < shares.len()));
+                }
+                Ok(_) => assert!(!zero),
+                Err(_) => {}
+            }
+            let _ = sharing.more_shares(&shares, &[target]);
+            let half = shares.len() / 2;
+            let groups = [
+                GroupShares {
+                    number: 1,
+                    sharing,
+                    shares: &shares[..half],
+                },
+                GroupShares {
+                    number: (next() % 3) as u16,
+                    sharing,
+                    shares: &shares[half..],
+                },
+            ];
+            let _ = sharing.secret_groups(&groups);
+            if let Ok(report) = sharing.report_groups(&groups) {
+                assert_eq!(report.groups.len(), 2);
+                assert!(report.opened.iter().all(|&place| place < 2));
+            }
         }
     }
 
