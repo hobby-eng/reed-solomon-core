@@ -135,6 +135,75 @@ impl Code {
         })
     }
 
+    /// The shards numbered `targets` of the set whose data is `data`, of any length: the data cut
+    /// into the `threshold` data shards of [`Code::shard_len`] bytes, padded with zeros from its
+    /// end to the end of the last shard, so that a shard past the data is all zeros, then encoded
+    /// as [`Code::encode`] does. The program keeps the length of the data for
+    /// [`Code::join`]. Any bytes are symbols in fields whose symbols take every value of their
+    /// bytes, such as [`crate::Field::Gf256`]; in others a symbol outside the field is refused.
+    /// Fails as [`Code::encode`] does.
+    pub fn split(&self, data: &[u8], targets: &[u16]) -> Result<Vec<Buffer>, CodeError> {
+        crate::cleared(|| {
+            let length = self.shard_len(data.len()).ok_or(CodeError::Length)?;
+            let total = length
+                .checked_mul(self.threshold)
+                .ok_or(CodeError::Length)?;
+            let mut whole = Buffer::zeros(total)?;
+            if let Some(start) = whole.get_mut(..data.len()) {
+                start.copy_from_slice(data);
+            }
+            let mut stripes = listed(self.threshold)?;
+            if length == 0 {
+                stripes.resize(self.threshold, &[][..]);
+            } else {
+                stripes.extend(whole.chunks_exact(length));
+            }
+            self.encode(&stripes, targets)
+        })
+    }
+
+    /// The `data_len` bytes of data that [`Code::split`] cut, from any `threshold` or more shards
+    /// of its set, given as `(index, bytes)`: the data shards, rebuilt from the first `threshold`
+    /// where they are missing, joined in one [`Buffer`]. The rest are only checked, as
+    /// [`Code::rebuild`] checks them. Fails as [`Code::rebuild`] does, and with
+    /// [`CodeError::Length`] when the shards are not [`Code::shard_len`] of `data_len` long or the
+    /// padding past `data_len` is not zeros: they hold data of another length. Zeros past the data
+    /// pass for padding, so the length the program kept is the exact one.
+    pub fn join(&self, shards: &[(u16, &[u8])], data_len: usize) -> Result<Buffer, CodeError> {
+        crate::cleared(|| {
+            let chosen = self.chosen(shards)?;
+            if Some(chosen.length) != self.shard_len(data_len) {
+                return Err(CodeError::Length);
+            }
+            self.check_symbols(shards.iter().map(|&(_, bytes)| bytes))?;
+            let mut weights = zeroed(self.threshold)?;
+            let sources = self.sources(&chosen.indexes, &mut weights)?;
+            let mut data = Buffer::zeros(data_len)?;
+            // The shards that reach past the data are made here, their padding looked at whole.
+            let mut last = Buffer::zeros(chosen.length)?;
+            let mut padding = 0;
+            let mut pieces = data.chunks_mut(chosen.length.max(1));
+            for index in (0..=u16::MAX).take(self.threshold) {
+                match pieces.next() {
+                    Some(piece) if piece.len() == chosen.length => {
+                        sources.build(index, &chosen.stripes, piece)?;
+                    }
+                    piece => {
+                        let piece = piece.unwrap_or_default();
+                        sources.build(index, &chosen.stripes, &mut last)?;
+                        let (kept, past) = last.split_at_checked(piece.len()).unwrap_or_default();
+                        piece.copy_from_slice(kept);
+                        padding = past.iter().fold(padding, |any, &byte| any | byte);
+                    }
+                }
+            }
+            if padding != 0 {
+                return Err(CodeError::Length);
+            }
+            Ok(data)
+        })
+    }
+
     /// Whether the shards beyond the first `threshold` match what those make: they belong together,
     /// which says nothing about who made them. Fails as [`Code::rebuild`] does.
     pub fn redundancy(&self, shards: &[(u16, &[u8])]) -> Result<Redundancy, CodeError> {
