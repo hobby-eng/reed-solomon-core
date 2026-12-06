@@ -36,10 +36,16 @@ cargo tree --locked -e normal -i secret-protection-core
 target/debug/probe-one-copy
 ```
 
-Expected: one `secret-protection-core` node, used by the probe and by reed-solomon-core; the
-program prints that both `Secret` and `WorkArea` are the same types and that a strict encode with
-the program's own secrets works, and exits with 0 (1 if either fails). `--isolate` enters
-isolation first, through the program's own dependency.
+Expected at the audited snapshot: one `secret-protection-core` node, used by the probe and by
+reed-solomon-core; the program prints that both `Secret` and `WorkArea` are the same types and that
+a strict encode with the program's own secrets works, and exits with 0 (1 if either fails).
+`--isolate` enters isolation first, through the program's own dependency.
+
+The result holds for requirements of one line: the probe asks for `0.1`, as the crate then did
+(secret-protection-core 0.1.1 resolved for both). In a later tree, whose crate takes another line,
+0.4 since its version 0.4.0, the lock holds two copies, 0.1.1 and 0.4.0, whose `Secret` types
+differ, and the probe does not build. A current check takes the protection crate as
+`reed_solomon_core::protect`, or asks for the line the crate takes.
 
 ## codes
 

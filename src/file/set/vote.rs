@@ -150,9 +150,10 @@ fn symbols_of(holders: &[(u16, &[u8])], width: usize) -> u128 {
 impl FileSet<'_> {
     /// An upper bound on the steps [`FileSet::vote`] can take, to set its limit by. It assumes every
     /// column disagrees and the most searches per block; reading files and asking for memory are not
-    /// counted, and a change in the number of holders from one block to the next makes a new
-    /// search with two buffers of its own, which with `protect` lie in pages of their own. Fails
-    /// only when there's no memory for the count.
+    /// counted. A block that searches with another number of holders than the search the vote
+    /// keeps makes a new search with two buffers of its own, which with `protect` lie in pages of
+    /// their own; a block that needs no search leaves the kept one as it was. Fails only when
+    /// there's no memory for the count.
     pub fn vote_work(&self) -> Result<u128, SetError> {
         let code = self.facts.code();
         let (threshold, width) = (code.threshold(), code.field().symbol_bytes());
