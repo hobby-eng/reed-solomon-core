@@ -93,6 +93,27 @@ fn the_strict_code_gives_what_the_open_one_gives() {
     assert_eq!(read[4].as_bytes(), made[4].as_slice());
 }
 
+#[test]
+fn the_strict_code_splits_and_joins_what_the_open_one_does() {
+    let data = bytes(11, 50);
+    let open = Code::new(Field::Gf256, 3).unwrap();
+    let code = strict::Code::new(Field::Gf256, 3).unwrap();
+    let held = secret(&data);
+    let made = code.split(&held, &[0, 1, 2, 3, 4]).unwrap();
+    assert_eq!(
+        plain(&made),
+        plain(&open.split(&data, &[0, 1, 2, 3, 4]).unwrap())
+    );
+    assert_eq!(code.shard_len(50), 17);
+    assert_eq!(code.capacity(17), 51);
+    let pairs: Vec<(u16, &dyn Held)> = (2..5)
+        .map(|i| (i, &made[usize::from(i)] as &dyn Held))
+        .collect();
+    let back = code.join(&pairs, 50).unwrap();
+    assert_eq!(back.as_slice(), data.as_slice());
+    assert!(back.is_locked() && back.is_out_of_children());
+}
+
 /// A strict call inside the program's own strict work of the protection crate, which asks as much,
 /// runs there, on the work's own thread and stack, with no refusal, and gives what the open call
 /// gives: the closure a strict call runs sees the thread of the work, and a local of it lies below

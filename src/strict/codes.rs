@@ -32,6 +32,18 @@ impl Code {
         self.0.threshold()
     }
 
+    /// As [`crate::Code::shard_len`].
+    #[must_use]
+    pub const fn shard_len(&self, data_len: usize) -> usize {
+        self.0.shard_len(data_len)
+    }
+
+    /// As [`crate::Code::capacity`].
+    #[must_use]
+    pub const fn capacity(&self, shard_len: usize) -> usize {
+        self.0.capacity(shard_len)
+    }
+
     /// As [`crate::Code::correction_memory`].
     #[must_use]
     pub fn correction_memory(&self, shards: usize) -> usize {
@@ -52,6 +64,18 @@ impl Code {
     ) -> Result<Vec<Buffer>, CodeError> {
         let shards = held_pairs(shards)?;
         strict(|| self.0.rebuild(&shards, targets))
+    }
+
+    /// As [`crate::Code::split`]; the data in [`Held`] memory.
+    pub fn split(&self, data: &dyn Held, targets: &[u16]) -> Result<Vec<Buffer>, CodeError> {
+        let data = one(data)?;
+        strict(|| self.0.split(data, targets))
+    }
+
+    /// As [`crate::Code::join`].
+    pub fn join(&self, shards: &[(u16, &dyn Held)], data_len: usize) -> Result<Buffer, CodeError> {
+        let shards = held_pairs(shards)?;
+        strict(|| self.0.join(&shards, data_len))
     }
 
     /// As [`crate::Code::redundancy`].
