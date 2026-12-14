@@ -70,9 +70,4 @@ its body in `crate::cleared`, which clears the stack below it with `protect`.
 
 ## Audits
 
-An audit, a review of findings or a remediation follow-up of this repository follows the workspace's
-audit procedure in `../.github/audits/`: `FULL_AUDIT_GUIDE_V2.md` (the checks and their order;
-section 17 for Rust crates and every target they are built for), `AUDIT_STANDARD.md`,
-`AUDIT_TEMPLATE.md` and `audit-report.schema.json`. Section 17 asks for the targets, their runners and the
-fuzzing budgets: they are in [`docs/audits/TARGETS.md`](docs/audits/TARGETS.md). Reports, their JSON twins and
-their harnesses stay in this repository's `docs/audits/`.
+An audit, a review of findings or a remediation follow-up of this repository follows the workspace's audit rules, `../.github/instructions/audits.instructions.md`, and the procedure files they name in `../.github/audits/`: `FULL_AUDIT_GUIDE_V2.md` (section 17 for Rust crates and every target they are built for), `FULL_AUDIT_GUIDE_V3.md` before a major release, `AUDIT_STANDARD.md`, `AUDIT_TEMPLATE.md`, and the schemas `audit-version.schema.json` and `audit-report-rust.schema.json`. Section 17's targets, their runners and the fuzzing budgets are in [`docs/audits/TARGETS.md`](docs/audits/TARGETS.md). Each version has one record, `docs/audits/<version>.md` and `docs/audits/json/<version>.json`, its harnesses in `docs/audits/harnesses/<version>/`.
