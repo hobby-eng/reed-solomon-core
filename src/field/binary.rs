@@ -11,8 +11,9 @@ pub(super) const DEGREES: core::ops::RangeInclusive<u8> = 2..=16;
 
 /// For each degree from 2 to 16, the primitive polynomial taken when a program names none, its
 /// x^m term included: the polynomials Reed–Solomon software commonly takes for these degrees,
-/// three or five terms each. The tests check every one of them to be primitive, and so does
-/// [`crate::Field::binary`] when a field is chosen.
+/// three or five terms each. The tests check every one of them to be primitive;
+/// [`crate::Field::binary`] checks that the polynomial of a chosen field is irreducible, and notes
+/// whether it is primitive.
 pub(super) const STANDARD: [u32; 15] = [
     0x7, 0xB, 0x13, 0x25, 0x43, 0x89, 0x11D, 0x211, 0x409, 0x805, 0x1053, 0x201B, 0x4443, 0x8003,
     0x1100B,

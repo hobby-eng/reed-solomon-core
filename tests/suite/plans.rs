@@ -3,7 +3,7 @@
 //! card adds and the shards of the byte example were computed apart from this crate, by Lagrange
 //! interpolation in Python.
 
-use crate::support::{FIELDS, bytes, data_in, plain, set};
+use crate::support::{FIELDS, bytes, data, data_in, plain, set};
 use reed_solomon_core::{ChangeKind, Code, CodeError, Correction, Field, Mark, Plan, Redundancy};
 
 /// The twelve words of a card as numbers of the BIP39 English list, and the four words the code
@@ -244,6 +244,52 @@ fn gaps_inside_long_shards_cost_only_their_symbols() {
     ));
     let plan = code.plan(&given(&read), &[mark(1, 2), mark(4, 2)]).unwrap();
     assert_eq!(applied(&code, &read, &plan), set);
+}
+
+/// A search holds 4 MiB of syndromes at most, so with two spare shards it goes through shards
+/// longer than 2 MiB in two stripes: a wrong and a marked symbol on both sides of the cut and at
+/// the very end of the shards are found where they are.
+#[test]
+fn a_plan_of_shards_longer_than_a_stripe_reaches_their_end() {
+    let stripe = 1 << 21;
+    let length = stripe + 6;
+    let code = Code::new(Field::Gf256, 1).unwrap();
+    // With a threshold of 1 every shard is the data.
+    let whole = vec![bytes(90, length); 3];
+    for at in [0, stripe - 1, stripe, stripe + 1, length - 1] {
+        let mut read = whole.clone();
+        read[1][at] ^= 0x40;
+        let plan = code.plan(&given(&read), &[]).unwrap();
+        let Plan::Changes(changes) = &plan else {
+            panic!("one wrong symbol, two spare shards, at {at}: {plan:?}")
+        };
+        let found: Vec<(usize, usize, ChangeKind)> = changes
+            .iter()
+            .map(|c| (c.shard, c.symbol, c.kind))
+            .collect();
+        assert_eq!(found, [(1, at, ChangeKind::Replaced)]);
+        assert!(applied(&code, &read, &plan) == whole, "at {at}");
+        let marks = [mark(1, at), mark(2, at)];
+        let plan = code.plan(&given(&read), &marks).unwrap();
+        assert!(applied(&code, &read, &plan) == whole, "marked at {at}");
+    }
+}
+
+/// Exactly `k` shards put nothing right: each symbol column with a mark is counted once, however
+/// many of its symbols are marked.
+#[test]
+fn the_unresolved_columns_of_k_shards_are_counted_once_each() {
+    let code = Code::new(Field::Gf256, 3).unwrap();
+    let shards = data(3, 8, 91);
+    for (marks, columns) in [
+        (vec![mark(0, 5)], 1),
+        (vec![mark(0, 5), mark(2, 5)], 1),
+        (vec![mark(2, 7), mark(0, 5), mark(1, 5), mark(2, 5)], 2),
+        (vec![mark(0, 1), mark(1, 2), mark(2, 2), mark(0, 4)], 3),
+    ] {
+        let plan = code.plan(&given(&shards), &marks).unwrap();
+        assert_eq!(plan, Plan::Unresolved { columns }, "{marks:?}");
+    }
 }
 
 #[test]

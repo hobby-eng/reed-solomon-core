@@ -315,9 +315,12 @@ fn every_refusal_says_what_was_wrong() {
         FileError::Size,
         FileError::Shard,
         FileError::Data,
+        FileError::Digest,
         FileError::Memory,
+        FileError::Unprotected,
         FileError::Unrecognized,
         FileError::Damaged,
+        FileError::Output { needed: 41 },
         FileError::Version(2),
         FileError::Unsupported,
         FileError::Conflict,
@@ -328,4 +331,6 @@ fn every_refusal_says_what_was_wrong() {
         assert!(!texts[..number].contains(text), "{text}");
     }
     assert!(FileError::Version(7).to_string().contains("version 7"));
+    let output = FileError::Output { needed: 41 };
+    assert!(output.to_string().contains("41 bytes"));
 }

@@ -2,7 +2,8 @@
 //! field of any degree and polynomial, a code of any threshold with its sources, data cut into its
 //! shards, a secret shared, the cyclic code in memory the caller gives, the facts of a set and the
 //! header of any shard, with a file written from them. Nothing panics, a refusal leaves the outputs
-//! as they were, data cut and joined back is the data, any `k` shares give the secret, shares of any
+//! as they were, data cut and joined back is the data, any `k` shares give the secret, also once it
+//! is shared anew or in groups, a sharing that could never be opened is refused, shares of any
 //! numbers and bytes are read without a fault and one numbered 0 is refused, a word put right is a
 //! word of the code, and a file that is written reads back as the header that wrote it.
 #![no_main]
@@ -15,9 +16,86 @@
 
 use libfuzzer_sys::fuzz_target;
 use reed_solomon_core::{
-    COMPARED, Code, CyclicWords, Field, GroupShares, Header, SetFacts, ShardFile, ShareCheck,
-    ShareReport, Sharing,
+    Buffer, COMPARED, Code, CodeError, CyclicWords, Field, Group, GroupShares, Header, SetFacts,
+    ShardFile, ShareCheck, ShareReport, Sharing,
 };
+
+/// The shares numbered `numbers`, as the calls that read them take them.
+fn given<'a>(numbers: &[u16], shares: &'a [Buffer]) -> Vec<(u16, &'a [u8])> {
+    let bytes = shares.iter().map(|share| share.as_slice());
+    numbers.iter().copied().zip(bytes).collect()
+}
+
+/// Shares `secret` to `numbers` and holds the answer to the promises of `Sharing::share`: a
+/// sharing that is made has at least `threshold` shares, each of its own number and of the length
+/// `Sharing::share_len` says, and any `threshold` of them give the secret back.
+fn shared(sharing: &Sharing, secret: &[u8], fill: impl FnOnce(&mut [u8]), numbers: &[u16]) {
+    let k = sharing.threshold();
+    let mut own = numbers.to_vec();
+    own.sort_unstable();
+    own.dedup();
+    let shares = match sharing.share(secret, fill, numbers) {
+        Ok(shares) => shares,
+        Err(CodeError::Count) => return assert!(numbers.len() < k),
+        Err(CodeError::Repeated) => return assert!(own.len() < numbers.len()),
+        Err(_) => return,
+    };
+    assert!(own.len() == numbers.len() && numbers.len() >= k);
+    let length = sharing.share_len(secret.len()).unwrap();
+    assert!(shares.iter().all(|share| share.len() == length));
+    let given = given(numbers, &shares);
+    let last = sharing.secret(&given[given.len() - k..]).unwrap();
+    assert_eq!(last.as_slice(), secret);
+    let report = sharing.report(&given).unwrap();
+    assert!(matches!(
+        report,
+        ShareReport::Agree | ShareReport::Unchecked
+    ));
+}
+
+/// Shares `secret` to the first shares of `sharing`, anew to those of `to`, and in groups of
+/// members that share as `to` does: each way gives it back.
+fn shared_anew_and_in_groups(
+    sharing: &Sharing,
+    to: &Sharing,
+    secret: &[u8],
+    fill: impl Fn(&mut [u8]) + Copy,
+) {
+    let numbers = |of: &Sharing| -> Vec<u16> { (1..=of.threshold() as u16).collect() };
+    let (old, new) = (numbers(sharing), numbers(to));
+    // A secret that is not whole symbols, or has one outside the field, is refused.
+    let Ok(shares) = sharing.share(secret, fill, &old) else {
+        return;
+    };
+    let fresh = sharing.reshare(&given(&old, &shares), to, fill, &new);
+    let back = to.secret(&given(&new, &fresh.unwrap())).unwrap();
+    assert_eq!(back.as_slice(), secret);
+    let groups: Vec<Group<'_>> = old
+        .iter()
+        .map(|&number| Group {
+            number,
+            sharing: *to,
+            members: &new,
+        })
+        .collect();
+    let made = sharing.share_groups(secret, &groups, fill).unwrap();
+    let members: Vec<Vec<(u16, &[u8])>> = made.iter().map(|group| given(&new, group)).collect();
+    let brought: Vec<GroupShares<'_>> = old
+        .iter()
+        .zip(&members)
+        .map(|(&number, shares)| GroupShares {
+            number,
+            sharing: *to,
+            shares,
+        })
+        .collect();
+    let back = sharing.secret_groups(&brought).unwrap();
+    assert_eq!(back.as_slice(), secret);
+    assert_eq!(
+        sharing.share_groups(secret, &groups[1..], fill),
+        Err(CodeError::Count)
+    );
+}
 
 fuzz_target!(|bytes: &[u8]| {
     let mut input = bytes.iter().copied();
@@ -69,12 +147,24 @@ fuzz_target!(|bytes: &[u8]| {
         let _ = code.encode(&stripes, &[target]);
         let _ = code.correction_memory(next());
         let _ = code.join(&shards, next() % 64);
+        // Lengths of any size: the shards of data hold it, and none are too long by a symbol a
+        // shard.
+        let bits = u32::BITS as usize * 2;
+        let size = usize::MAX >> (next() % bits);
+        if let Some(length) = code.shard_len(size) {
+            assert!(code.capacity(length).is_none_or(|most| most >= size));
+            let shorter = length.checked_sub(width);
+            assert!(shorter.is_none_or(|shorter| code.capacity(shorter).unwrap() < size));
+        }
+        let _ = code.capacity(size);
         // Data of any length, cut and joined back from the last `k` shards, is the data again.
         let data = list(&mut next, 40);
         let k = code.threshold();
         let count = (k + 1).min(field.order());
         let targets: Vec<u16> = (0..count as u16).collect();
         if let Ok(made) = code.split(&data, &targets) {
+            let length = code.shard_len(data.len()).unwrap();
+            assert!(made.iter().all(|shard| shard.len() == length));
             let given: Vec<(u16, &[u8])> = targets
                 .iter()
                 .copied()
@@ -95,24 +185,15 @@ fuzz_target!(|bytes: &[u8]| {
         let numbers: Vec<u16> = (0..k + next() % 3)
             .map(|_| (next() << 8 | next()) as u16)
             .collect();
-        if let Ok(sharing) = Sharing::new(field, k, check)
-            && let Ok(shares) = sharing.share(&data, fill, &numbers)
-        {
-            let mut given: Vec<(u16, &[u8])> = numbers
-                .iter()
-                .copied()
-                .zip(shares.iter().map(|share| share.as_slice()))
-                .collect();
-            given.sort_unstable_by_key(|&(number, _)| number);
-            given.dedup_by_key(|&mut (number, _)| number);
-            if given.len() >= k {
-                let secret = sharing.secret(&given[given.len() - k..]).unwrap();
-                assert_eq!(secret.as_slice(), data);
-                let report = sharing.report(&given).unwrap();
-                assert!(matches!(
-                    report,
-                    ShareReport::Agree | ShareReport::Unchecked
-                ));
+        if let Ok(sharing) = Sharing::new(field, k, check) {
+            shared(&sharing, &data, fill, &numbers);
+            let _ = sharing.share_len(size);
+            // Few shares in a small field, so that numbers repeat and fall short of the threshold.
+            let few: Vec<u16> = (0..next() % 6).map(|_| 1 + (next() % 6) as u16).collect();
+            shared(&sharing, &data, fill, &few);
+            let other = [ShareCheck::None, ShareCheck::Digest][next() % 2];
+            if let Ok(to) = Sharing::new(field, 1 + next() % 4, other) {
+                shared_anew_and_in_groups(&sharing, &to, &data, fill);
             }
         }
         // Shares of any numbers, 0 among them, lengths and bytes, alone and in groups: no call
@@ -135,6 +216,7 @@ fuzz_target!(|bytes: &[u8]| {
             }
             match sharing.report(&shares) {
                 Ok(ShareReport::Wrong(places)) => {
+                    assert!(!zero);
                     assert!(places.windows(2).all(|pair| pair[0] < pair[1]));
                     assert!(places.iter().all(|&place| place < shares.len()));
                 }
