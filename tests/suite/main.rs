@@ -10,6 +10,8 @@
 )]
 
 mod answers;
+#[path = "../shared/bytes.rs"]
+mod bytes;
 mod correction;
 mod cyclic;
 mod cyclic_words;

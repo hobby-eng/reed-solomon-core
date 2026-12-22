@@ -1,37 +1,10 @@
-//! Deterministic test bytes and whole sets.
+//! Whole sets of deterministic test bytes.
 
+pub(crate) use crate::bytes::{bytes, symbols};
 use reed_solomon_core::{Buffer, Code, Field};
 
 /// Every field.
 pub(crate) const FIELDS: [Field; 3] = [Field::Gf256, Field::Gf65536, Field::Gf2048];
-
-/// Bytes from a fixed generator (SplitMix64).
-pub(crate) fn bytes(seed: u64, count: usize) -> Vec<u8> {
-    let mut state = seed;
-    (0..count)
-        .map(|_| {
-            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = state;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            (z ^ (z >> 31)) as u8
-        })
-        .collect()
-}
-
-/// `bytes` as symbols of `field`: each keeps its bits below the field's degree, so that a word
-/// of GF(2^11) is below 2,048 and a symbol of GF(2^4) below 16.
-pub(crate) fn symbols(field: Field, mut bytes: Vec<u8>) -> Vec<u8> {
-    let mask = field.order() - 1;
-    if field.symbol_bytes() == 1 {
-        bytes.iter_mut().for_each(|byte| *byte &= mask as u8);
-    } else {
-        for pair in bytes.as_chunks_mut::<2>().0 {
-            *pair = (u16::from_be_bytes(*pair) & mask as u16).to_be_bytes();
-        }
-    }
-    bytes
-}
 
 /// `k` data shards of `length` bytes of symbols of `field`.
 pub(crate) fn data_in(field: Field, k: usize, length: usize, seed: u64) -> Vec<Vec<u8>> {

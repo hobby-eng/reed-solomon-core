@@ -2,51 +2,13 @@
 //! protected memory, and a refusal where the system does not protect it. Which memory a strict
 //! call takes is fixed by its types; a `Vec` given to one does not compile (the module's docs).
 
+use crate::support::{bytes, plain, secret, symbols};
 use reed_solomon_core::protect::{Secret, WorkArea};
 use reed_solomon_core::strict::{self, Held, HeldMut};
 use reed_solomon_core::{
-    Buffer, ChangeKind, Changes, Code, CodeError, Correction, DataDigest, Field, FileError, Group,
-    Mark, Pile, Plan, SetError, SetFacts, ShareCheck, ShareReport, Sharing,
+    Buffer, ChangeKind, Code, CodeError, Correction, DataDigest, Dispute, Field, Group, Mark, Pile,
+    Plan, SetError, SetFacts, ShareCheck, ShareReport, Sharing,
 };
-
-/// `count` bytes that follow from `seed` (SplitMix64), the same for every run.
-fn bytes(seed: u64, count: usize) -> Vec<u8> {
-    let mut state = seed;
-    (0..count)
-        .map(|_| {
-            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = state;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            (z ^ (z >> 31)) as u8
-        })
-        .collect()
-}
-
-/// `bytes` made symbols of `field` by keeping the bits a symbol has.
-fn symbols(field: Field, mut bytes: Vec<u8>) -> Vec<u8> {
-    let mask = field.order() - 1;
-    if field.symbol_bytes() == 1 {
-        bytes.iter_mut().for_each(|byte| *byte &= mask as u8);
-    } else {
-        for pair in bytes.as_chunks_mut::<2>().0 {
-            *pair = (u16::from_be_bytes(*pair) & mask as u16).to_be_bytes();
-        }
-    }
-    bytes
-}
-
-/// `bytes` in a secret of their own.
-fn secret(bytes: &[u8]) -> Secret {
-    let mut secret = Secret::with_capacity(bytes.len());
-    secret.push(bytes).unwrap();
-    secret
-}
-
-/// The bytes of buffers, to compare.
-fn plain(buffers: &[Buffer]) -> Vec<Vec<u8>> {
-    buffers.iter().map(|buffer| buffer.to_vec()).collect()
-}
 
 #[test]
 fn the_strict_code_gives_what_the_open_one_gives() {
@@ -119,6 +81,12 @@ fn strict_sharing_gives_what_the_open_one_gives() {
     let aes = Field::binary(8, Some(0x11B)).unwrap();
     let open = Sharing::new(aes, 2, ShareCheck::Digest).unwrap();
     let sharing = strict::Sharing::new(aes, 2, ShareCheck::Digest).unwrap();
+    assert_eq!((sharing.threshold(), sharing.check_len()), (2, 4));
+    assert_eq!(
+        (sharing.field(), sharing.check()),
+        (aes, ShareCheck::Digest)
+    );
+    assert_eq!(sharing.share_len(32), Some(36));
     let key = bytes(12, 32);
     let random = bytes(13, 36);
     let shares = sharing
@@ -152,6 +120,22 @@ fn strict_sharing_gives_what_the_open_one_gives() {
     let all: Vec<(u16, &dyn Held)> = (1..=3).zip(fresh.iter().map(|s| s as &dyn Held)).collect();
     assert_eq!(three.secret(&all).unwrap().as_slice(), key.as_slice());
     assert!(more[0].is_locked() && fresh.iter().all(Buffer::is_locked));
+    // Shares that could never be opened are refused here too, before the random bytes.
+    let never = |_: &mut [u8]| panic!("no random bytes are asked for a refusal");
+    let held = secret(&key);
+    assert_eq!(sharing.share(&held, never, &[1]), Err(CodeError::Count));
+    assert_eq!(
+        sharing.share(&held, never, &[1, 1]),
+        Err(CodeError::Repeated)
+    );
+    assert_eq!(
+        sharing.reshare(&pairs, &three, never, &[1, 2]),
+        Err(CodeError::Count)
+    );
+    assert_eq!(
+        sharing.share_groups(&held, &[], never),
+        Err(CodeError::Count)
+    );
 }
 
 #[test]
@@ -481,6 +465,45 @@ fn strict_stripes_checks_and_plans_answer_as_the_open_ones() {
     assert_eq!(word[1].as_bytes(), 0x456_u16.to_be_bytes());
 }
 
+/// Two sets under one identifier and two files of one shard that differ: the strict set reports
+/// both as the open one does.
+#[test]
+fn a_strict_set_names_a_shared_identifier_and_the_files_in_dispute() {
+    let digest = DataDigest::None;
+    let files_of = |data: &[u8], block, indexes: &[u16]| {
+        let data = secret(data);
+        let facts = strict::SetFacts::for_data(Field::Gf256, b"one", 2, &data, block, digest);
+        facts.unwrap().files(&data, indexes).unwrap()
+    };
+    // Shard 1 is the second half of the data: the last of its two blocks differs in the copy.
+    let mut files = files_of(b"eight + eight = ", 4, &[0, 1, 2]);
+    files.extend(files_of(b"eight + eight =?", 4, &[1]));
+    files.extend(files_of(b"eight + eight = ", 8, &[0, 1]));
+    let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
+    let views: Vec<&[u8]> = files.iter().map(Buffer::as_slice).collect();
+    let pile = strict::Pile::new(&held).unwrap();
+    let open_pile = Pile::new(&views).unwrap();
+    assert_eq!((pile.sets().len(), open_pile.sets().len()), (2, 2));
+    for (set, open) in pile.sets().iter().zip(open_pile.sets()) {
+        assert!(set.id_shared() && open.id_shared());
+        assert_eq!(set.disputes(), open.disputes());
+        for index in 0..3 {
+            let blocks: Vec<u64> = set.disputed_blocks(index).collect();
+            assert_eq!(blocks, open.disputed_blocks(index).collect::<Vec<_>>());
+        }
+    }
+    let disputed = Dispute {
+        index: 1,
+        blocks: 1,
+        first: 1,
+        files: vec![1, 3],
+    };
+    let set = pile.sets().iter().find(|set| set.facts().block_len() == 4);
+    let set = set.unwrap();
+    assert_eq!(set.disputes(), [disputed]);
+    assert_eq!(set.disputed_blocks(1).collect::<Vec<_>>(), [1]);
+}
+
 /// The strict writers of files, the repair of several files, the vote and a set without one of
 /// its files answer as the open calls do.
 #[test]
@@ -531,333 +554,6 @@ fn strict_writers_repairs_and_votes_answer_as_the_open_ones() {
     assert!(fewer.disputes().is_empty() && fewer.members().len() == 4);
     let rebuilt = fewer.rebuild(None).unwrap();
     assert_eq!(rebuilt.data.as_slice(), data.as_bytes());
-}
-
-/// Says in the test log why a check the system cannot show was left out.
-#[expect(
-    clippy::print_stderr,
-    reason = "a check left out says so in the test log"
-)]
-fn skip(why: &str) {
-    eprintln!("skipped: {why}");
-}
-
-/// Says in the test log that a check the system could show was made, so that a log tells a run
-/// that reached it from one that was skipped.
-#[expect(
-    clippy::print_stderr,
-    reason = "a check made under a condition says so in the test log"
-)]
-fn reached(what: &str) {
-    eprintln!("reached: {what}");
-}
-
-/// `length` bytes of 0xEE in a secret: an output that a refusal must leave as it was.
-fn filled(length: usize) -> Secret {
-    let mut secret = Secret::zeroed(length);
-    secret.as_mut_bytes().fill(0xEE);
-    secret
-}
-
-/// Inputs in protected memory for every strict call, made while the lock limit has room.
-struct Ready {
-    code: strict::Code,
-    shards: [Secret; 3],
-    piece: Secret,
-    plan: Changes,
-    cyclic: strict::CyclicCode,
-    word: [Secret; 4],
-    facts: strict::SetFacts,
-    data: Secret,
-    shard: Secret,
-    out: Secret,
-    whole: Secret,
-}
-
-/// The value of `answer`, or `None` where the system did not protect memory as the strict mode
-/// requires (`unprotected`); a refusal for any other reason fails the test.
-fn protected<T, E: core::fmt::Debug + PartialEq>(
-    answer: Result<T, E>,
-    unprotected: E,
-) -> Option<T> {
-    match answer {
-        Ok(value) => Some(value),
-        Err(error) if error == unprotected => None,
-        Err(error) => panic!("refused for another reason than protection: {error:?}"),
-    }
-}
-
-/// The inputs, or `None` where the lock limit holds less than they need; a plan of one gap with
-/// one spare shard always lists a change, and any other refusal fails the test.
-fn ready() -> Option<Ready> {
-    let refs: [&[u8]; 2] = [b"ab", b"cd"];
-    let made = Code::new(Field::Gf256, 2)
-        .unwrap()
-        .encode(&refs, &[0, 1, 2]);
-    let made = made.unwrap();
-    let shards = [secret(&made[0]), secret(&made[1]), secret(&made[2])];
-    let code = strict::Code::new(Field::Gf256, 2).unwrap();
-    let shown: Vec<(u16, &dyn Held)> = (0..).zip(shards.iter().map(|s| s as &dyn Held)).collect();
-    let mark = Mark {
-        shard: 0,
-        symbol: 0,
-    };
-    let plan = match code.plan(&shown, &[mark]) {
-        Ok(Plan::Changes(plan)) => plan,
-        Ok(_) => panic!("one gap with one spare shard is a change"),
-        Err(CodeError::Unprotected) => return None,
-        Err(error) => panic!("refused for another reason than protection: {error:?}"),
-    };
-    let cyclic = strict::CyclicCode::new(Field::Gf2048, 2, 2, 1, 1).unwrap();
-    let [first, second] = [0x123_u16, 0x456].map(|word| secret(&word.to_be_bytes()));
-    let check = protected(cyclic.encode(&[&first, &second]), CodeError::Unprotected)?;
-    let word = [first, second, secret(&check[0]), secret(&check[1])];
-    let data = secret(b"twenty-six bytes of a text");
-    let digest = DataDigest::Sha256;
-    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &data, 8, digest);
-    let facts = protected(facts, FileError::Unprotected)?;
-    let pieces: Vec<&[u8]> = b"twenty-six bytes of a text\0".chunks(9).collect();
-    let shard = Code::new(Field::Gf256, 3).unwrap().encode(&pieces, &[3]);
-    let length = usize::try_from(facts.file_len()).unwrap();
-    Some(Ready {
-        code,
-        shards,
-        piece: filled(2),
-        plan,
-        cyclic,
-        word,
-        facts,
-        data,
-        shard: secret(&shard.unwrap()[0]),
-        out: filled(length),
-        whole: filled(26),
-    })
-}
-
-/// With nothing more the system will lock, every strict call refuses, before its work, and leaves
-/// the outputs of the program as they were: each runs as a strict call, on a stack of its own.
-fn every_call_refuses(ready: &mut Ready, pile: &strict::Pile<'_>, files: &[Buffer]) {
-    let set = &pile.sets()[0];
-    let shown: Vec<(u16, &dyn Held)> = (0..)
-        .zip(ready.shards.iter().map(|s| s as &dyn Held))
-        .collect();
-    let pair = [shown[0].1, shown[1].1];
-    assert_eq!(ready.code.encode(&pair, &[2]), Err(CodeError::Unprotected));
-    assert_eq!(
-        ready.code.rebuild(&shown[..2], &[2]),
-        Err(CodeError::Unprotected)
-    );
-    assert_eq!(ready.code.redundancy(&shown), Err(CodeError::Unprotected));
-    assert_eq!(ready.code.plan(&shown, &[]), Err(CodeError::Unprotected));
-    let mut weights = [0; 2];
-    let sources = ready.code.sources(&[0, 1], &mut weights).unwrap();
-    assert_eq!(
-        sources.agrees(2, &pair, shown[2].1),
-        Err(CodeError::Unprotected)
-    );
-    assert_eq!(
-        sources.build(2, &pair, &mut ready.piece),
-        Err(CodeError::Unprotected)
-    );
-    assert_eq!(
-        strict::values(&ready.plan, 0, |was, _| was),
-        Err(CodeError::Unprotected)
-    );
-    let mut pairs: Vec<(u16, &mut dyn HeldMut)> = (0..)
-        .zip(ready.shards.iter_mut().map(|s| s as &mut dyn HeldMut))
-        .collect();
-    assert_eq!(ready.code.correct(&mut pairs), Err(CodeError::Unprotected));
-    assert_eq!(
-        ready.code.apply(&mut pairs, &ready.plan),
-        Err(CodeError::Unprotected)
-    );
-    let word: Vec<&dyn Held> = ready.word.iter().map(|w| w as &dyn Held).collect();
-    assert_eq!(ready.cyclic.encode(&word[..2]), Err(CodeError::Unprotected));
-    assert_eq!(ready.cyclic.agrees(&word), Err(CodeError::Unprotected));
-    assert_eq!(
-        ready.cyclic.plan(&word, &[], &[]),
-        Err(CodeError::Unprotected)
-    );
-    let mut symbols: Vec<&mut dyn HeldMut> = ready
-        .word
-        .iter_mut()
-        .map(|w| w as &mut dyn HeldMut)
-        .collect();
-    assert_eq!(
-        ready.cyclic.correct(&mut symbols, &[]),
-        Err(CodeError::Unprotected)
-    );
-    assert_eq!(
-        ready.cyclic.apply(&mut symbols, &ready.plan),
-        Err(CodeError::Unprotected)
-    );
-    // Files and sets.
-    let digest = DataDigest::Sha256;
-    let facts = strict::SetFacts::for_data(Field::Gf256, b"set", 3, &ready.data, 8, digest);
-    assert_eq!(facts, Err(FileError::Unprotected));
-    assert_eq!(
-        ready.facts.files(&ready.data, &[0]),
-        Err(FileError::Unprotected)
-    );
-    let header = ready.facts.header(3).unwrap();
-    assert_eq!(header.file(&ready.shard), Err(FileError::Unprotected));
-    assert!(matches!(
-        strict::read(&files[0]),
-        Err(FileError::Unprotected)
-    ));
-    let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
-    assert!(matches!(
-        strict::Pile::new(&held),
-        Err(FileError::Unprotected)
-    ));
-    assert!(matches!(set.rebuild(None), Err(SetError::Unprotected)));
-    assert_eq!(set.repair(0, None), Err(SetError::Unprotected));
-    assert_eq!(set.repairs(&[0], None), Err(SetError::Unprotected));
-    assert!(matches!(set.vote(None), Err(SetError::Unprotected)));
-    assert!(matches!(set.without(&[0]), Err(FileError::Unprotected)));
-    let reading = pile.readings()[0].as_ref().unwrap();
-    assert_eq!(reading.block(0), Err(FileError::Unprotected));
-    assert_eq!(reading.survey(), Err(FileError::Unprotected));
-    let answer = header.file_into(&ready.shard, &mut ready.out);
-    assert_eq!(answer, Err(FileError::Unprotected));
-    let mut outs: [&mut dyn HeldMut; 1] = [&mut ready.out];
-    let answer = ready.facts.files_into(&ready.data, &[0], &mut outs);
-    assert_eq!(answer, Err(FileError::Unprotected));
-    assert_eq!(
-        set.repairs_into(&[0], &mut outs, None),
-        Err(SetError::Unprotected)
-    );
-    let answer = set.rebuild_into(&mut ready.whole, None);
-    assert_eq!(answer, Err(SetError::Unprotected));
-    let untouched = |secret: &Secret| secret.as_bytes().iter().all(|&byte| byte == 0xEE);
-    assert!(untouched(&ready.out) && untouched(&ready.whole) && untouched(&ready.piece));
-}
-
-/// Memory the system does not protect is refused, whether a caller gives it or the call would
-/// make it, before a byte is written; on Linux, in a process of its own whose lock limit runs out.
-#[test]
-fn strict_calls_refuse_memory_the_system_does_not_protect() {
-    if !cfg!(target_os = "linux") {
-        return skip("the lock limit is lowered on Linux only");
-    }
-    if std::env::var_os("STRICT_CHILD").is_none() {
-        // The child's soft lock limit is lowered to 4 MiB where it is higher; a lower one, which
-        // the test inherited, is kept as it is.
-        let name = "strict::strict_calls_refuse_memory_the_system_does_not_protect";
-        let lower = "l=$(ulimit -S -l); if [ \"$l\" = unlimited ] || [ \"$l\" -gt 4096 ]; then \
-                     ulimit -S -l 4096 2>/dev/null; fi; exec \"$0\" \"$@\"";
-        let status = std::process::Command::new("sh")
-            .args(["-c", lower])
-            .arg(std::env::current_exe().unwrap())
-            .args([name, "--exact", "--test-threads=1", "--nocapture"])
-            .env("STRICT_CHILD", "1")
-            .status()
-            .unwrap();
-        assert!(status.success());
-        return;
-    }
-    let code = strict::Code::new(Field::Gf256, 2).unwrap();
-    // Two data shards and every input, locked while the limit has room. A hard limit too small for
-    // them leaves no limit to spend: the test says so, before a strict call could refuse them.
-    let data = [secret(&[7; 256 * 1024]), secret(&[9; 256 * 1024])];
-    let small = [secret(&[1; 16]), secret(&[2; 16])];
-    if !data.iter().chain(&small).all(Held::guarded) {
-        return skip("the lock limit holds less than the data shards");
-    }
-    let short = "the lock limit holds less than the inputs of every call";
-    let Some(mut ready) = ready() else {
-        return skip(short);
-    };
-    let made = ready.facts.files(&ready.data, &[0, 1, 2, 3]);
-    let Some(files) = protected(made, FileError::Unprotected) else {
-        return skip(short);
-    };
-    let held: Vec<&dyn Held> = files.iter().map(|file| file as &dyn Held).collect();
-    let Some(pile) = protected(strict::Pile::new(&held), FileError::Unprotected) else {
-        return skip(short);
-    };
-    // A set of one shard of 192 KiB in one block: a rebuild holds a block of 192 KiB.
-    let big = secret(&vec![5; 192 * 1024]);
-    let facts = strict::SetFacts::new(Field::Gf256, b"big", 1, 192 * 1024, 192 * 1024, None);
-    let Some(big_files) = protected(facts.unwrap().files(&big, &[0]), FileError::Unprotected)
-    else {
-        return skip(short);
-    };
-    drop(big);
-    let big_held: [&dyn Held; 1] = [&big_files[0]];
-    let Some(big_pile) = protected(strict::Pile::new(&big_held), FileError::Unprotected) else {
-        return skip(short);
-    };
-    // The outputs are protected before the limit is spent, so that a refusal below is the
-    // call's own buffer's, not the output's.
-    let mut big_out = filled(192 * 1024);
-    let outputs = [&big_out, &ready.out, &ready.whole, &ready.piece];
-    if !outputs.iter().all(|output| Held::guarded(*output)) {
-        return skip("the lock limit holds less than the outputs of every call");
-    }
-    // Pages of 64 KiB, then of 4 KiB, until one is not locked: then the limit is spent.
-    let (mut fillers, mut pages) = (Vec::new(), Vec::new());
-    for (size, kept) in [(64 * 1024, &mut fillers), (4096, &mut pages)] {
-        loop {
-            let filler = WorkArea::new(size).unwrap();
-            if !filler.is_locked() {
-                break;
-            }
-            kept.push(filler);
-            if kept.len() == 1024 {
-                return skip("the process locks memory without a limit");
-            }
-        }
-    }
-    every_call_refuses(&mut ready, &pile, &files);
-    // A buffer given by the caller that is not locked is refused, and so is a plan of the root
-    // calls made now, in pages that are not locked either.
-    let loose = WorkArea::new(64 * 1024).unwrap();
-    assert!(!Held::guarded(&loose));
-    // The guard check in the protected-memory example refuses the buffer before it receives a secret.
-    assert!(!Held::guarded(&Secret::with_capacity(2)));
-    let given: [&dyn Held; 2] = [&data[0], &loose];
-    assert_eq!(code.encode(&given, &[2]), Err(CodeError::Unprotected));
-    let views: Vec<(u16, &[u8])> = (0..)
-        .zip(ready.shards.iter().map(Secret::as_bytes))
-        .collect();
-    let mark = Mark {
-        shard: 0,
-        symbol: 0,
-    };
-    let Ok(Plan::Changes(open_plan)) = Code::new(Field::Gf256, 2).unwrap().plan(&views, &[mark])
-    else {
-        panic!("one gap, one spare shard")
-    };
-    // Room for the protected stack of a call (512 KiB), not for its result of 256 KiB: the call
-    // refuses its own buffer. A plan in pages that are not locked is refused where one that is
-    // locked is read.
-    fillers.truncate(fillers.len().saturating_sub(10));
-    let few: [&dyn Held; 2] = [&small[0], &small[1]];
-    assert_eq!(code.encode(&few, &[2]).unwrap().len(), 1);
-    // The stack fits, the block of 192 KiB does not: the rebuild refuses before it writes.
-    let answer = big_pile.sets()[0].rebuild_into(&mut big_out, None);
-    assert_eq!(answer, Err(SetError::Unprotected));
-    assert!(big_out.as_bytes().iter().all(|&byte| byte == 0xEE));
-    let mut pairs: Vec<(u16, &mut dyn HeldMut)> = (0..)
-        .zip(ready.shards.iter_mut().map(|s| s as &mut dyn HeldMut))
-        .collect();
-    assert!(!open_plan.is_locked());
-    assert_eq!(
-        code.apply(&mut pairs, &open_plan),
-        Err(CodeError::Unprotected)
-    );
-    assert_eq!(
-        strict::values(&open_plan, 0, |was, _| was),
-        Err(CodeError::Unprotected)
-    );
-    assert_eq!(strict::values(&ready.plan, 0, |was, _| was), Ok(Some(0x61)));
-    let given: [&dyn Held; 2] = [&data[0], &data[1]];
-    assert_eq!(code.encode(&given, &[2]), Err(CodeError::Unprotected));
-    // With the room back, the same call is made.
-    fillers.clear();
-    assert_eq!(code.encode(&given, &[2]).unwrap().len(), 1);
-    reached("lock-limit fixture assertions passed");
 }
 
 /// What a program shows before the work: the code, the facts of a set, the header of a file, its

@@ -16,7 +16,7 @@ const groups = [
   ["words", 3],
   ["pieces", 3],
   ["sharing", 4],
-  ["strict", 6],
+  ["strict", 7],
 ];
 
 console.log(`Node ${process.version}, V8 ${process.versions.v8}, module SHA-256 ${digest}`);

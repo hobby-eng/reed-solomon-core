@@ -51,7 +51,8 @@ its own (`owned.rs`), with the search of one word (`decode.rs`); `src/recurrence
 Berlekamp–Massey for both codes; `src/sharing*` Shamir's sharing of a secret, its digest, reports and groups; `src/self_test.rs` the known answers a program runs at start; `src/file*` the shard file, its header, checksum and reading, and sets of
 files (`pile`, `set`, `writing`), with the vote that names the files that differ from the rest
 (`set/vote`); `tests/strict/` the strict mode, in a test process of its own whose lock limit
-no other test uses up; `tests/secret_pages.rs` a program of one thread, with no test harness,
+no other test uses up, with every strict call under a spent limit in `lock_limit.rs`;
+`tests/shared/` the test data both test programs draw; `tests/secret_pages.rs` a program of one thread, with no test harness,
 whose buffers lie in Linux's secret memory; `tests/suite/` the tests against an independent implementation, over every choice
 of shards, of shard files written apart and damaged, and of sets put together from their files.
 Keep `docs/API.md` in sync with public Rust calls and their contracts. Update

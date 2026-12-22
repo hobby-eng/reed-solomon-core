@@ -200,9 +200,10 @@ pub extern "C" fn sharing() -> u32 {
     passed + u32::from(two.secret(&posing).err() == Some(CodeError::Index))
 }
 
-/// Six checks of the strict mode, which a browser cannot give its protected stack: a work area
-/// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, and a word,
-/// data and a secret to share in a work area are refused.
+/// Seven checks of the strict mode, which a browser cannot give its protected stack: a work area
+/// and an empty buffer are refused as unprotected, the empty buffer counts as guarded, a word,
+/// data and a secret to share in a work area are refused, and a shard built in place is refused
+/// with its output left as it was.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -246,5 +247,13 @@ pub extern "C" fn strict() -> u32 {
         sharing.share(&secret, |_| (), &[1]),
         Err(CodeError::Unprotected)
     ));
-    passed
+    let mut weights = [0; 1];
+    let (Ok(sources), Some(mut out)) =
+        (code.sources(&[0], &mut weights), protect::WorkArea::new(1))
+    else {
+        return 0;
+    };
+    out.as_mut_slice().fill(0xEE);
+    let refused = sources.build(1, &[&secret], &mut out) == Err(CodeError::Unprotected);
+    passed + u32::from(refused && out.as_slice() == [0xEE])
 }
