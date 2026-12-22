@@ -1,10 +1,10 @@
 # Test coverage
 
-On 2026-12-07 UTC the tests of version 0.4.0 covered **97.44%** of the source lines that LLVM reports for the Linux x86-64 build with the default features (6,633 of 6,807). The run passed every test the build has: 55 unit tests, 185 tests of the public interface (`tests/suite`), 14 tests of the strict mode (`tests/strict`), which runs in a test process of its own, and the 2 checks of `tests/secret_pages.rs`, a program of one thread whose buffers lie in the kernel's secret memory.
+On 2026-12-22 UTC the tests of version 0.5.0 covered **97.86%** of the source lines that LLVM reports for the Linux x86-64 build with the default features (6,685 of 6,831). The run passed every test the build has: 56 unit tests, 197 tests of the public interface (`tests/suite`), 15 tests of the strict mode (`tests/strict`), which runs in a test process of its own, and the 2 checks of `tests/secret_pages.rs`, a program of one thread whose buffers lie in the kernel's secret memory.
 
 ## Measurement
 
-Rust 1.100.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-44-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source is version 0.4.0 as committed in `0cb1086da15d308f577277ba62b8e45037aef134`, with two test threads; the SHA-256 fingerprint of its inputs is `0452a2fe639a5d5d0d1c2b58ccb5d46bcd525d99f5d8f8160446657c4285cb63`. The commits after it change documents only.
+Rust 1.100.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-48-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source, run with two test threads, is version 0.5.0 as committed in `64a27f5b3a04647e7c3b43f30b2bf0f7ab00bdd3`, but for comments and the text of one self-test name, which changed after the run; the SHA-256 fingerprint of the inputs measured is `fc3432c8d1908750110dd71943c4464d93cd28cfa3bbd8a23ee5f1b86dd7b4a9`. The commits after it change documents only.
 
 What the figure leaves out:
 
@@ -22,7 +22,7 @@ From the repository root, with the pinned toolchain.
 cargo llvm-cov --locked --json --summary-only --output-path coverage.json -- --test-threads=2
 ```
 
-The figure sums the lines of the files under `src/`. For the source fingerprint, hash each Rust file under `src/` and `tests/`, plus `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml`. Sort by repository-relative path in byte order. Hash the resulting manifest of lowercase SHA-256 digests, two spaces, path and a line feed per file.
+Start with no older test programs in `target/llvm-cov-target`: their lines would be counted too. The figure sums the lines of the files under `src/`. For the source fingerprint, hash each Rust file under `src/` and `tests/`, plus `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml`. Sort by repository-relative path in byte order. Hash the resulting manifest of lowercase SHA-256 digests, two spaces, path and a line feed per file.
 
 ## Coverage by source file
 
@@ -31,12 +31,13 @@ The figure sums the lines of the files under `src/`. For the source fingerprint,
 | `src/buffer.rs`          |            76 |             76 |  100.00% |
 | `src/buffer/numbers.rs`  |            29 |             32 |   90.62% |
 | `src/buffer/pages.rs`    |            36 |             36 |  100.00% |
-| `src/code.rs`            |           199 |            212 |   93.87% |
-| `src/code/owned.rs`      |           152 |            154 |   98.70% |
+| `src/code.rs`            |           200 |            212 |   94.34% |
+| `src/code/owned.rs`      |           159 |            161 |   98.76% |
+| `src/compare.rs`         |            17 |             17 |  100.00% |
 | `src/correct.rs`         |           682 |            688 |   99.13% |
 | `src/correct/changes.rs` |           199 |            201 |   99.00% |
 | `src/correct/errors.rs`  |            27 |             27 |  100.00% |
-| `src/correct/plan.rs`    |           279 |            283 |   98.59% |
+| `src/correct/plan.rs`    |           273 |            277 |   98.56% |
 | `src/cyclic.rs`          |            10 |             10 |  100.00% |
 | `src/cyclic/decode.rs`   |           229 |            234 |   97.86% |
 | `src/cyclic/owned.rs`    |           322 |            330 |   97.58% |
@@ -48,7 +49,7 @@ The figure sums the lines of the files under `src/`. For the source fingerprint,
 | `src/field/gf65536.rs`   |            63 |             63 |  100.00% |
 | `src/field/lanes.rs`     |           112 |            112 |  100.00% |
 | `src/field/proof.rs`     |            97 |            111 |   87.39% |
-| `src/file.rs`            |            97 |            107 |   90.65% |
+| `src/file.rs`            |           100 |            107 |   93.46% |
 | `src/file/crc32c.rs`     |            25 |             25 |  100.00% |
 | `src/file/facts.rs`      |           150 |            150 |  100.00% |
 | `src/file/header.rs`     |           266 |            269 |   98.88% |
@@ -58,14 +59,14 @@ The figure sums the lines of the files under `src/`. For the source fingerprint,
 | `src/file/set/shards.rs` |           372 |            379 |   98.15% |
 | `src/file/set/sink.rs`   |            54 |             54 |  100.00% |
 | `src/file/set/vote.rs`   |           338 |            341 |   99.12% |
-| `src/file/writing.rs`    |           202 |            206 |   98.06% |
+| `src/file/writing.rs`    |           203 |            207 |   98.07% |
 | `src/list.rs`            |            50 |             52 |   96.15% |
 | `src/recurrence.rs`      |            36 |             37 |   97.30% |
 | `src/self_test.rs`       |           300 |            308 |   97.40% |
-| `src/sharing.rs`         |           210 |            224 |   93.75% |
-| `src/sharing/groups.rs`  |            88 |             92 |   95.65% |
+| `src/sharing.rs`         |           221 |            226 |   97.79% |
+| `src/sharing/groups.rs`  |            91 |             95 |   95.79% |
 | `src/stack.rs`           |            62 |             62 |  100.00% |
 | `src/strict.rs`          |           103 |            105 |   98.10% |
 | `src/strict/codes.rs`    |           173 |            173 |  100.00% |
 | `src/strict/files.rs`    |           203 |            208 |   97.60% |
-| `src/strict/sharing.rs`  |            86 |            101 |   85.15% |
+| `src/strict/sharing.rs`  |           101 |            101 |  100.00% |

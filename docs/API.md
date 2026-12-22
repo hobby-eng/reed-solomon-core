@@ -20,19 +20,20 @@ The Rust examples use the default features. Each snippet can be run in a functio
 
 ## Add the dependency
 
-The crate uses Rust 2024 and requires Rust 1.100 or later. This guide describes the code of this checkout, version 0.5.0; until its release, take it as a sibling checkout, `{ path = "../reed-solomon-core" }`. The release on crates.io is 0.4.0; its own guide is in the [tag `v0.4.0`](https://github.com/hobby-eng/reed-solomon-core/blob/v0.4.0/docs/API.md). The package on crates.io is the same file as the signed one on the release page, with the same SHA-256; to build from the source of a signed tag instead, use `{ git = "https://github.com/hobby-eng/reed-solomon-core", tag = "v0.4.0" }`.
+The crate uses Rust 2024 and requires Rust 1.100 or later. This guide describes version 0.5.0, which is released on GitHub and is not on crates.io yet, as secret-protection-core 0.5.0 is not there either: take it by its signed tag. crates.io has 0.4.0, whose own guide is in the [tag `v0.4.0`](https://github.com/hobby-eng/reed-solomon-core/blob/v0.4.0/docs/API.md). For a sibling checkout, use `{ path = "../reed-solomon-core" }`.
 
 ```toml
 [dependencies]
-# The release on crates.io, described by its own guide; this checkout: { path = "../reed-solomon-core" }
-reed-solomon-core = "0.4.0"
+reed-solomon-core = { git = "https://github.com/hobby-eng/reed-solomon-core", tag = "v0.5.0" }
 ```
 
 The default feature, `protect`, enables `alloc` and the standard library; with it every call that works on data, and `==` on a `Buffer`, a `Changes` or an intact `Block`, overwrites 128 KiB of the calling thread's stack below it when it returns or a panic unwinds out of it, stopping 20 KiB above the end the system names for the thread's stack, a page higher on Apple systems and, on Windows, above the room a thread keeps there for a stack overflow (20 KiB on threads Rust starts) and two pages more. A panic in a build that aborts on panic ends with nothing cleared, and a stack that is not the thread's own, or whose end cannot be looked up, is not cleared, and the window is fixed, best effort (docs/TECHNICAL.md, Secrets in memory). A result a strict call returns is compared, like any other, where the caller compares it, with this clearing and not on a protected stack. Measured on 0.3.0, the clearing costs about 7 µs for each outermost call on the main thread of the measuring machine and about 5 µs on another thread, as it writes its frames twice and, on Linux's main thread, looks up the stack's end first: about a sixth of a call that encodes two data shards of 512 bytes into two parity shards in a process of one thread (45 µs), a tenth at 4 KiB (68 µs) and a hundredth at 64 KiB (0.64 ms). Select `default-features = false, features = ["alloc"]` for owned results without OS page protection. With `default-features = false` alone, callers supply the buffers. The signature tables mark calls that need an optional feature.
 
 ### Verify a release package
 
-Each release ships with a detached OpenPGP signature on the crate and a signed checksum manifest. With the release signing key in your keyring, run `gpg --verify reed-solomon-core-<version>.crate.asc reed-solomon-core-<version>.crate` from the download directory. [Releases](https://github.com/hobby-eng/reed-solomon-core/releases).
+Release 0.5.0 on GitHub is its signed tag, without a package: Cargo makes one only when crates.io has every dependency. In a clone, `git verify-tag v0.5.0` checks the tag, with the SSH key you trust for it in Git's `gpg.ssh.allowedSignersFile`.
+
+The releases before it ship with a detached OpenPGP signature on the crate and a signed checksum manifest. The packages on crates.io, which has them from 0.2.0 on, are the same files, with the same SHA-256. With the release signing key in your keyring, run `gpg --verify reed-solomon-core-<version>.crate.asc reed-solomon-core-<version>.crate` from the download directory. [Releases](https://github.com/hobby-eng/reed-solomon-core/releases).
 
 For tags built by the release provenance workflow, run the following in a checkout of this repository. Set `tag` to the release tag and `archive` to the exact `.crate` file you want to verify. To fetch the workflow's copy, use `gh run download "$run_id" -n release-package` with the run ID for that tag. GitHub checks the digest of that file against the attestation for the packaging workflow, tag and commit.
 
