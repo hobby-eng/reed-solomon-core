@@ -1,0 +1,29 @@
+[package]
+name = "said"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Prints what the crate says of shard files, for reference.py beside this folder to compare.
+[lib]
+name = "said_wasm"
+path = "src/main.rs"
+crate-type = ["cdylib"]
+test = false
+
+[[bin]]
+name = "said"
+path = "src/main.rs"
+
+[features]
+protect = ["reed-solomon-core/protect"]
+
+[dependencies]
+reed-solomon-core = { path = "../../../../../..", default-features = false, features = ["alloc"] }
+
+[profile.dev]
+opt-level = 2
+overflow-checks = true
+debug-assertions = true
+
+[workspace]

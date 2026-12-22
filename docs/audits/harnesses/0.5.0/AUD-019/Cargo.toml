@@ -1,0 +1,17 @@
+[package]
+name = "aud019-deep"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+# The crate with its buffers in protected pages; without it, in the allocator's memory.
+protect = ["reed-solomon-core/protect"]
+
+[dependencies]
+reed-solomon-core = { path = "../../../../..", default-features = false, features = ["alloc"] }
+
+[profile.release]
+debug = 1
