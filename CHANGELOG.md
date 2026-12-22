@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- secret-protection-core at the commit `fc2b2c5c29ccc5b1b17f61f277a23f66993bf4fb`, after its 0.5.0, whose changes `reed_solomon_core::protect` passes on. The clearing of the stack after each call that works on data comes from it: what the work captures by value and returns leaves no second copy in the frames of the clearing, in an optimized build. The other additions are for programs, such as `protect::StandardInput`, `protect::SaveOptions` and `protect::hibernation_possible`. A program that takes the protection crate too shares the copy only when it names the same repository and the same `rev`. Until a release of that crate has these changes, this one can be neither released nor published on crates.io.
+
 ## 0.5.0 — 2026-12-22
 
 - secret-protection-core 0.5.0, which `reed_solomon_core::protect` passes on with every change of its 0.5 line, so the crate becomes 0.5.0. Two of them break code built for its 0.4 line: `Protection::ALL` is four entries longer, so code that names its type, `[Protection; 21]`, no longer compiles, and `Options::limit_memory` takes a `u32` where it took a `u16`. Until 0.5.0 is on crates.io it comes from its signed tag on GitHub, and this crate cannot be published; a program that takes the protection crate too shares the copy only when it names the same repository and tag.
