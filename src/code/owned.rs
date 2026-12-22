@@ -38,6 +38,15 @@ impl Code {
         indexes: impl Iterator<Item = u16> + Clone,
         lengths: impl Iterator<Item = usize>,
     ) -> Result<usize, CodeError> {
+        self.check_indexes(indexes)?;
+        one_length(self.field, lengths)
+    }
+
+    /// Checks that `indexes` name at least `threshold` shards of the field, each of them once.
+    pub(crate) fn check_indexes(
+        &self,
+        indexes: impl Iterator<Item = u16> + Clone,
+    ) -> Result<(), CodeError> {
         // Counted and looked at one by one first: a number of shards that cannot be a set is
         // refused before any memory is taken for them.
         let (mut count, mut known) = (0_usize, true);
@@ -61,7 +70,7 @@ impl Code {
         if seen.windows(2).any(|pair| pair.first() == pair.last()) {
             return Err(CodeError::Repeated);
         }
-        one_length(self.field, lengths)
+        Ok(())
     }
 
     /// Checks that every symbol of every shard is an element of the field: the shards beyond

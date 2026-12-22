@@ -62,7 +62,10 @@ impl Sharing {
     /// group's members come in the order of `groups`, then of `members`. `random` is called once
     /// for the groups and once for each group, as [`Sharing::share`] calls it. The groups' shares
     /// lie in buffers of the crate, wiped afterwards. Fails as [`Sharing::share`] does for the
-    /// groups, then for each group.
+    /// groups, then for each group: with [`CodeError::Count`] for fewer groups than this
+    /// sharing's threshold, or fewer members than a group's own, and with
+    /// [`CodeError::Repeated`] for a number given to two groups, or to two members of one. The
+    /// numbers of every group are checked before `random` is called.
     pub fn share_groups(
         &self,
         secret: &[u8],
@@ -72,6 +75,10 @@ impl Sharing {
         crate::cleared(|| {
             let mut numbers = roomy(groups.len()).map_err(CodeError::from)?;
             numbers.extend(groups.iter().map(|group| group.number));
+            self.check_targets(&numbers)?;
+            for group in groups {
+                group.sharing.check_targets(group.members)?;
+            }
             let shares = self.share(secret, &mut random, &numbers)?;
             let mut members = roomy(groups.len()).map_err(CodeError::from)?;
             for (group, share) in groups.iter().zip(&shares) {

@@ -50,6 +50,7 @@ fn random(seed: u64) -> impl FnOnce(&mut [u8]) {
 #[test]
 fn the_shares_of_vsss_rs_give_its_secret_and_its_further_shares() {
     let sharing = Sharing::new(aes(), 3, ShareCheck::None).unwrap();
+    assert_eq!((sharing.threshold(), sharing.field()), (3, aes()));
     for picked in [[0, 1, 2], [4, 1, 3], [6, 0, 5]] {
         let secret = sharing.secret(&hand(&picked)).unwrap();
         assert_eq!(secret.as_slice(), [0x53, 0xCA, 0x00, 0xFF], "{picked:?}");
@@ -142,19 +143,22 @@ fn the_secret_its_digest_and_the_random_bytes_are_the_data_shards() {
     assert_eq!((checked.check_len(), checked.share_len(3)), (4, Some(7)));
     let noise: Vec<u8> = (1..=14).collect();
     let shares = checked
-        .share(b"key", |out| out.copy_from_slice(&noise), &[1, 2])
+        .share(b"key", |out| out.copy_from_slice(&noise), &[1, 2, 3])
         .unwrap();
     let digest = Sha256::new_with_prefix(b"reed-solomon-core shared secret 1\0")
         .chain_update(b"key")
         .finalize();
     let first = [&b"key"[..], &digest[..4]].concat();
     let data: [&[u8]; 3] = [&first, &noise[..7], &noise[7..]];
-    assert_eq!(plain(shares), plain(code.encode(&data, &[1, 2]).unwrap()));
+    assert_eq!(
+        plain(shares),
+        plain(code.encode(&data, &[1, 2, 3]).unwrap())
+    );
     // Random bytes and the digest keep the bits of the field: 0xFF is 0x07FF in GF(2,048), whose
     // digest is three symbols of 11 bits.
     let sharing = Sharing::new(Field::Gf2048, 2, ShareCheck::None).unwrap();
     let shares = sharing
-        .share(&[0x01, 0x23], |out| out.fill(0xFF), &[1])
+        .share(&[0x01, 0x23], |out| out.fill(0xFF), &[1, 2])
         .unwrap();
     assert_eq!(shares[0].as_slice(), [0x07, 0xFF]);
     let sharing = Sharing::new(Field::Gf2048, 2, ShareCheck::Digest).unwrap();
@@ -237,6 +241,145 @@ fn wrong_shares_are_named_where_the_shares_tell() {
     assert_eq!(sharing.report(&read), Ok(ShareReport::Wrong(vec![0, 4])));
 }
 
+/// With two spare shares or more the code names the wrong shares by itself: leaving out one share
+/// at a time, which `report` does with one spare share alone, would name no other. Random small
+/// sharings, damaged in up to three symbols, are reported as that search over every share finds.
+#[test]
+fn leaving_out_one_share_at_a_time_names_no_more_with_two_spare_shares() {
+    let mut drawn = bytes(70, 1 << 17).into_iter();
+    let mut below = |bound: usize| {
+        let (high, low) = (drawn.next().unwrap(), drawn.next().unwrap());
+        usize::from(u16::from_be_bytes([high, low])) % bound
+    };
+    let mut seen = [0; 4];
+    for round in 0..2000 {
+        let field = Field::binary([3, 4, 5, 8][round % 4], None).unwrap();
+        let k = 1 + below(3);
+        let count = (k + 2 + below(3)).min(field.order() - 1);
+        let check = [ShareCheck::None, ShareCheck::Digest][below(2)];
+        let sharing = Sharing::new(field, k, check).unwrap();
+        let secret = [below(field.order()) as u8, below(field.order()) as u8];
+        let numbers: Vec<u16> = (1..=count as u16).collect();
+        let shares = sharing.share(&secret, random(round as u64), &numbers);
+        let mut shares = plain(shares.unwrap());
+        for _ in 0..below(4) {
+            let (share, at) = (below(count), below(shares[0].len()));
+            shares[share][at] = below(field.order()) as u8;
+        }
+        let all: Vec<usize> = (0..count).collect();
+        let opens = |left_out: &[usize]| {
+            let kept = all.iter().copied().filter(|at| !left_out.contains(at));
+            let kept: Vec<usize> = kept.collect();
+            kept.len() >= k && sharing.secret(&given(&numbers, &shares, &kept)).is_ok()
+        };
+        let alone: Vec<usize> = all.iter().copied().filter(|&at| opens(&[at])).collect();
+        let report = sharing.report(&given(&numbers, &shares, &all)).unwrap();
+        let kind = match &report {
+            ShareReport::Agree => {
+                assert_eq!(alone, all);
+                0
+            }
+            ShareReport::Wrong(places) if places.len() == 1 => {
+                assert_eq!(&alone, places);
+                1
+            }
+            ShareReport::Wrong(places) => {
+                assert!(alone.is_empty() && opens(places));
+                2
+            }
+            ShareReport::Unknown => {
+                assert!(alone.is_empty());
+                3
+            }
+            ShareReport::Unchecked => panic!("spare shares were given"),
+        };
+        seen[kind] += 1;
+    }
+    assert!(seen.iter().all(|&count| count > 50), "{seen:?}");
+}
+
+#[test]
+fn shares_shorter_than_the_digest_are_refused_as_such_whether_or_not_they_agree() {
+    let sharing = Sharing::new(Field::Gf256, 2, ShareCheck::Digest).unwrap();
+    // Four bytes of digest are due, and two are given: shares that differ, then shares that agree.
+    let differ: [(u16, &[u8]); 4] = [(1, &[1, 2]), (2, &[3, 4]), (3, &[9, 9]), (4, &[200, 7])];
+    let agree: [(u16, &[u8]); 4] = [(1, &[5, 6]), (2, &[5, 6]), (3, &[5, 6]), (4, &[5, 6])];
+    for shares in [differ, agree] {
+        for count in 2..=4 {
+            let some = &shares[..count];
+            let length = Some(CodeError::Length);
+            assert_eq!(sharing.report(some).err(), length, "{some:?}");
+            assert_eq!(sharing.secret(some).err(), length, "{some:?}");
+            assert_eq!(sharing.more_shares(some, &[5]).err(), length, "{some:?}");
+        }
+        // Too few shares, or shares of two lengths, are refused as before.
+        assert_eq!(sharing.report(&shares[..1]).err(), Some(CodeError::Count));
+    }
+    // Elements of eleven bits, six bytes of digest: the length is refused before a symbol that is
+    // not of the field.
+    let wide = Sharing::new(Field::Gf2048, 2, ShareCheck::Digest).unwrap();
+    let outside: [(u16, &[u8]); 2] = [(1, &[0xFF, 0xFF]), (2, &[0, 1])];
+    assert_eq!(wide.secret(&outside).err(), Some(CodeError::Length));
+    assert_eq!(wide.report(&outside).err(), Some(CodeError::Length));
+    let outside: [(u16, &[u8]); 2] = [(1, &[0xFF; 8]), (2, &[0; 8])];
+    assert_eq!(wide.secret(&outside).err(), Some(CodeError::Symbol));
+    let mixed: [(u16, &[u8]); 3] = [(1, &[1, 2]), (2, &[3, 4]), (3, &[0; 9])];
+    assert_eq!(sharing.report(&mixed).err(), Some(CodeError::Length));
+    // Exactly the digest: the shares of an empty secret.
+    let empty = plain(sharing.share(b"", random(71), &[1, 2, 3]).unwrap());
+    let three = given(&[1, 2, 3], &empty, &[0, 1, 2]);
+    assert_eq!(sharing.report(&three), Ok(ShareReport::Agree));
+}
+
+#[test]
+fn a_sharing_that_could_never_be_opened_is_refused_before_its_random_bytes() {
+    let never = |_: &mut [u8]| panic!("no random bytes are asked for a refusal");
+    let three = Sharing::new(aes(), 3, ShareCheck::Digest).unwrap();
+    for (numbers, refusal) in [
+        (&[][..], CodeError::Count),
+        (&[1, 2], CodeError::Count),
+        (&[1, 1], CodeError::Count),
+        (&[1, 1, 1], CodeError::Repeated),
+        (&[4, 2, 3, 4], CodeError::Repeated),
+        (&[0, 1], CodeError::Index),
+    ] {
+        let refused = three.share(b"key", never, numbers).err();
+        assert_eq!(refused, Some(refusal), "{numbers:?}");
+    }
+    // Sharing anew, from shares that open.
+    let two = Sharing::new(aes(), 2, ShareCheck::Digest).unwrap();
+    let shares = plain(two.share(b"key", random(72), &[1, 2]).unwrap());
+    let from = given(&[1, 2], &shares, &[0, 1]);
+    assert_eq!(
+        two.reshare(&from, &three, never, &[1, 2]).err(),
+        Some(CodeError::Count)
+    );
+    assert_eq!(
+        two.reshare(&from, &three, never, &[1, 2, 2]).err(),
+        Some(CodeError::Repeated)
+    );
+    // Groups: none, one of two, two of one number, and a group with too few members.
+    let group = |number, members| Group {
+        number,
+        sharing: two,
+        members,
+    };
+    let both = &[1, 2][..];
+    for (groups, refusal) in [
+        (vec![], CodeError::Count),
+        (vec![group(1, both)], CodeError::Count),
+        (vec![group(1, both), group(1, both)], CodeError::Repeated),
+    ] {
+        let refused = two.share_groups(b"key", &groups, never).err();
+        assert_eq!(refused, Some(refusal), "{groups:?}");
+    }
+    for (members, refusal) in [(&[1][..], CodeError::Count), (&[3, 3], CodeError::Repeated)] {
+        let groups = [group(1, both), group(2, members)];
+        let refused = two.share_groups(b"key", &groups, never).err();
+        assert_eq!(refused, Some(refusal), "{members:?}");
+    }
+}
+
 #[test]
 fn a_secret_shared_anew_does_not_combine_with_its_old_shares() {
     let secret = bytes(12, 32);
@@ -285,11 +428,11 @@ fn a_share_numbered_0_or_a_secret_of_no_whole_symbols_is_refused() {
     );
     let sharing = Sharing::new(Field::Gf2048, 2, ShareCheck::None).unwrap();
     assert_eq!(
-        sharing.share(b"key", never, &[1]).err(),
+        sharing.share(b"key", never, &[1, 2]).err(),
         Some(CodeError::Length)
     );
     assert_eq!(
-        sharing.share(&[0x08, 0x00], |_| (), &[1]).err(),
+        sharing.share(&[0x08, 0x00], |_| (), &[1, 2]).err(),
         Some(CodeError::Symbol)
     );
     // No share is left for a threshold of every element.

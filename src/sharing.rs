@@ -115,11 +115,14 @@ impl Sharing {
         secret_len.checked_add(self.check_len())
     }
 
-    /// The shares numbered `targets`, from 1, of `secret`. `random` writes the other data shards,
-    /// `threshold − 1` shares long, into a buffer of the crate, wiped afterwards; its bytes must
-    /// be uniformly random and known to no one, as those of a cryptographic generator, and the
-    /// highest byte of each symbol keeps the bits of the field. Fails with [`CodeError::Index`]
-    /// for a share numbered 0, which would be the secret, or one the field does not have, with
+    /// The shares numbered `targets`, from 1, of `secret`: all of its shares, as those of another
+    /// call do not belong to them, and so at least `threshold` different ones. `random` writes
+    /// the other data shards, `threshold − 1` shares long, into a buffer of the crate, wiped
+    /// afterwards; its bytes must be uniformly random and known to no one, as those of a
+    /// cryptographic generator, and the highest byte of each symbol keeps the bits of the field.
+    /// Fails with [`CodeError::Index`] for a share numbered 0, which would be the secret, or one
+    /// the field does not have, with [`CodeError::Count`] for fewer shares than the threshold,
+    /// which could never be opened, with [`CodeError::Repeated`] for a number given twice, with
     /// [`CodeError::Length`] for a secret that is not whole symbols, with
     /// [`CodeError::Symbol`] for a symbol outside the field and with [`CodeError::Memory`].
     pub fn share(
@@ -129,7 +132,7 @@ impl Sharing {
         targets: &[u16],
     ) -> Result<Vec<Buffer>, CodeError> {
         crate::cleared(|| {
-            self.numbers(targets)?;
+            self.check_targets(targets)?;
             let field = self.code.field();
             if !secret.len().is_multiple_of(field.symbol_bytes()) {
                 return Err(CodeError::Length);
@@ -207,9 +210,11 @@ impl Sharing {
 
     /// What `shares` say of themselves: whether they agree, and which are wrong where they tell.
     /// The code names wrong shares with two spare shares for each; with a digest, one spare share
-    /// names one wrong share, as the others alone give the digest of their secret. Fails as
-    /// [`Code::rebuild`] does, with [`CodeError::Index`] for a share numbered 0, and with
-    /// [`CodeError::Length`] for a share shorter than the digest.
+    /// names one wrong share, as the others alone give the digest of their secret. To find it,
+    /// `threshold + 1` shares with a digest are opened once without each of them; with more spare
+    /// shares the work is that of [`Code::plan`]. Fails as [`Code::rebuild`] does, with
+    /// [`CodeError::Index`] for a share numbered 0, and with [`CodeError::Length`] for shares
+    /// shorter than the digest.
     pub fn report(&self, shares: &[(u16, &[u8])]) -> Result<ShareReport, CodeError> {
         crate::cleared(|| {
             match self.open(shares) {
@@ -244,9 +249,12 @@ impl Sharing {
                     return Ok(ShareReport::Wrong(core::mem::take(&mut *wrong)));
                 }
             }
-            // One share left out at a time: with a digest, one spare is enough to name it.
+            // One share left out at a time: with a digest, one spare is enough to name it. With
+            // two spares or more the plan above has named it already: shares that agree without
+            // one share have at most that one wrong symbol in a column, which two spares put right.
+            // Without a digest any `threshold` shares agree, and so name none.
             let mut named = None;
-            if shares.len() > self.code.threshold() {
+            if self.check == ShareCheck::Digest && shares.len() == self.code.threshold() + 1 {
                 for place in 0..shares.len() {
                     if self.agree_without(shares, &[place])? {
                         if named.is_some() {
@@ -274,19 +282,31 @@ impl Sharing {
         }
     }
 
+    /// Refuses `targets` that are not all the shares of a secret: a number no share has, fewer
+    /// than `threshold`, or one given twice.
+    pub(super) fn check_targets(&self, targets: &[u16]) -> Result<(), CodeError> {
+        self.numbers(targets)?;
+        self.code.check_indexes(targets.iter().copied())
+    }
+
     /// Whether `number` can number a share: a point of the field other than 0, the secret's.
     pub(super) fn share_number(&self, number: u16) -> bool {
         number != 0 && self.code.field().point(number).is_some()
     }
 
     /// Shard 0 of the set of `shares`, the secret and its digest, once every share agrees and so
-    /// does the digest; [`CodeError::Check`] if not, and [`CodeError::Index`] for a share
-    /// numbered 0.
+    /// does the digest; [`CodeError::Check`] if not, [`CodeError::Index`] for a share numbered 0,
+    /// and [`CodeError::Length`] for shares shorter than the digest, before a symbol is read.
     fn open(&self, shares: &[(u16, &[u8])]) -> Result<Buffer, CodeError> {
         // Point 0 is the secret, never a share: one given as a share would stand in for it.
         if shares.iter().any(|&(number, _)| number == 0) {
             return Err(CodeError::Index);
         }
+        let numbers = shares.iter().map(|&(number, _)| number);
+        let lengths = shares.iter().map(|(_, share)| share.len());
+        let check = self.check_len();
+        let length = self.code.check_set(numbers, lengths)?;
+        let length = length.checked_sub(check).ok_or(CodeError::Length)?;
         if self.code.redundancy(shares)? == Redundancy::Differs {
             return Err(CodeError::Check);
         }
@@ -295,10 +315,6 @@ impl Sharing {
             .rebuild(shares, &[0])?
             .pop()
             .ok_or(CodeError::Count)?;
-        let check = self.check_len();
-        let Some(length) = whole.len().checked_sub(check) else {
-            return Err(CodeError::Length);
-        };
         let (secret, digest) = whole.split_at_checked(length).unwrap_or_default();
         let mut expected = Zeroizing::new([0; 32]);
         let expected = expected.get_mut(..check).unwrap_or_default();

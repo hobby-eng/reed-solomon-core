@@ -26,8 +26,8 @@ pub enum CodeError {
     Repeated,
     /// A number of shards the request does not take: exactly the threshold for `Code::encode`,
     /// [`Code::sources`] and the stripes of a [`Sources`], at least the threshold for rebuilding,
-    /// redundancy, correction and plans, and exactly `data`, `parity` or `length` for the cyclic
-    /// codes.
+    /// redundancy, correction and plans, for the shares a secret is shared into and for the
+    /// groups it is shared among, and exactly `data`, `parity` or `length` for the cyclic codes.
     Count,
     /// Shards of different lengths, or a length that is not a whole number of symbols; for the
     /// cyclic codes also a word, a room, a remainder, a parity output or a generator of the wrong
