@@ -25,6 +25,7 @@ std::thread_local! {
 /// guarantee, as this crate's does, it clears nothing here: that crate wipes the stack the work
 /// runs on after it, whole on Unix and, on Windows, down to the margin a clearing leaves above the
 /// stack's end.
+#[inline(always)]
 pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
     if CLEARING.with(Cell::get) || in_strict_work() {
         return work();
@@ -33,6 +34,23 @@ pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
         let _inside = Inside::enter();
         work()
     })
+}
+
+/// Runs `work`, whose calls of this crate on this thread leave the clearing of the stack to its
+/// end: for many small calls, each of which would otherwise overwrite
+/// `protect::CLEARED_STACK_BYTES` when it returns, which takes far longer than the call itself.
+/// The stack is cleared once, below the frame that calls this, also when a panic unwinds out of
+/// `work`; of scopes one inside another, at the end of the outermost. Until then what the calls
+/// left stays on the stack, and what lies deeper than the window at the end stays after it, so
+/// keep `work` short and make its calls near its own frame. Calls on other threads clear as they
+/// do elsewhere. What `work` captures by value and returns leaves no second copy in the frames of
+/// this call, in an optimized build, but the caller's own frames keep theirs, so capture secrets by
+/// reference and write results into a buffer.
+/// Inside strict work of the protection crate that requires a guarantee nothing is cleared here:
+/// that crate wipes the stack the work runs on after it, as it does for this crate's strict calls.
+#[inline(always)]
+pub fn clear_stack_once<T>(work: impl FnOnce() -> T) -> T {
+    cleared(work)
 }
 
 /// Whether strict work of the protection crate that requires a guarantee runs on this thread.
@@ -58,7 +76,7 @@ impl Drop for Inside {
 
 #[cfg(test)]
 mod tests {
-    use super::{CLEARING, cleared};
+    use super::{CLEARING, clear_stack_once, cleared};
     use core::cell::Cell;
     #[cfg(target_os = "linux")]
     use core::hint::black_box;
@@ -79,6 +97,12 @@ mod tests {
         let panicked = std::panic::catch_unwind(|| cleared(|| panic!("work that fails")));
         assert!(panicked.is_err());
         assert!(!CLEARING.with(Cell::get));
+        // A scope inside a scope ends without taking the mark of the outer one with it.
+        clear_stack_once(|| {
+            clear_stack_once(|| assert!(CLEARING.with(Cell::get)));
+            assert!(CLEARING.with(Cell::get));
+        });
+        assert!(!CLEARING.with(Cell::get));
     }
 
     /// What the work left on the stack below the caller is gone after the call. Work left
@@ -94,6 +118,58 @@ mod tests {
         assert!(stack_holds(!SEEN));
         assert_eq!(cleared(|| work(MARK)), !MARK);
         assert!(!stack_holds(!MARK));
+    }
+
+    /// The calls inside a scope leave the stack as it is, an inner scope too, and the end of the
+    /// outermost clears what all of them left, by a panic too.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_scope_clears_once_at_its_end() {
+        /// "RSC_ONE!" and "RSC_TWO!", which nothing else on the stack holds.
+        const FIRST: u64 = 0x5253_435f_4f4e_4521;
+        const SECOND: u64 = 0x5253_435f_5457_4f21;
+        crate::protect::clear_stack();
+        clear_stack_once(|| {
+            assert_eq!(cleared(|| work(FIRST)), !FIRST);
+            assert!(stack_holds(!FIRST));
+            assert_eq!(clear_stack_once(|| work(SECOND)), !SECOND);
+            assert!(stack_holds(!SECOND));
+        });
+        assert!(!stack_holds(!FIRST));
+        assert!(!stack_holds(!SECOND));
+
+        let panicked = std::panic::catch_unwind(|| {
+            clear_stack_once(|| {
+                assert_eq!(cleared(|| work(FIRST)), !FIRST);
+                panic!("work that fails");
+            });
+        });
+        assert!(panicked.is_err());
+        assert!(!stack_holds(!FIRST));
+        assert!(!CLEARING.with(Cell::get));
+    }
+
+    /// What the work captures by value and what it returns lie in the frame of the caller, above
+    /// what the check reads, and in no frame of the scope, which they go through on their way.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_scope_keeps_no_copy_of_captures_and_results() {
+        /// "RSC_CAP!" and "RSC_RES!", which nothing else on the stack holds.
+        const CAPTURED: u64 = 0x5253_435f_4341_5021;
+        const RETURNED: u64 = 0x5253_435f_5245_5321;
+        #[inline(never)]
+        fn words(complement: u64) -> [u64; 512] {
+            [!black_box(complement); 512]
+        }
+        // The test names the complements alone, behind `black_box`: a register in which it kept a
+        // word itself would be saved to the window it reads.
+        let captured = words(!CAPTURED);
+        let read = clear_stack_once(move || !black_box(&captured)[17]);
+        assert!(!stack_holds(!CAPTURED));
+        assert_eq!(read, black_box(!CAPTURED));
+        let result = clear_stack_once(|| words(!RETURNED));
+        assert!(!stack_holds(!RETURNED));
+        assert_eq!(!black_box(&result)[511], black_box(!RETURNED));
     }
 
     /// Fills a frame with `mark` and returns its complement, so that only that frame holds it.

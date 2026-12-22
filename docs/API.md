@@ -2,19 +2,19 @@
 
 Import the types below from `reed_solomon_core`. Names starting with `strict::` belong to the protected API. Shard indexes identify points in the field. Positions identify entries in the caller’s slice. Lengths are in bytes unless the entry specifies symbols, elements or work steps.
 
-| API group                                                 | Types and operations                                                                                                                                                                                                                                                           |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Add the dependency](#add-the-dependency)                 | Cargo features and Rust version                                                                                                                                                                                                                                                |
-| [Encode and recover shards](#encode-and-recover-shards)   | `Code`, `Sources`, `COMPARED`, `Redundancy`, `Correction`                                                                                                                                                                                                                      |
-| [Share a secret](#share-a-secret)                         | `Sharing`, `ShareCheck`, `ShareReport`, `Group`, `GroupShares`, `GroupReport`                                                                                                                                                                                                  |
-| [Choose a field](#choose-a-field)                         | `Field`, `Binary`                                                                                                                                                                                                                                                              |
-| [Plan and apply corrections](#plan-and-apply-corrections) | `Mark`, `Plan`, `Changes`, `ChangesIter`, `Change`, `ChangeKind`                                                                                                                                                                                                               |
-| [Use a cyclic code](#use-a-cyclic-code)                   | `CyclicCode`, `CyclicWords`                                                                                                                                                                                                                                                    |
-| [Write and read shard files](#write-and-read-shard-files) | `SetFacts`, `DataDigest`, `Header`, `ShardFile`, `Block`, `Frame`, `Length`, `Condition`, `Survey`                                                                                                                                                                             |
-| [Rebuild a set of files](#rebuild-a-set-of-files)         | `Pile`, `FileSet`, `Member`, `Coverage`, `Stretch`, `Stretches`, `Dispute`, `Vote`, `Outvoted`, `Rebuilt`, `Written`, `DigestCheck`                                                                                                                                            |
-| [Handle protected data](#handle-protected-data)           | `Buffer`, `strict::Held`, `strict::HeldMut`, `strict::Code`, `strict::Sharing`, `strict::GroupShares`, `strict::Sources`, `strict::CyclicCode`, `strict::values`, `strict::SetFacts`, `strict::Header`, `strict::read`, `strict::ShardFile`, `strict::Pile`, `strict::FileSet` |
-| [Inspect errors](#inspect-errors)                         | `FieldError`, `CodeError`, `FileError`, `SetError`                                                                                                                                                                                                                             |
-| [Run the self-test](#run-the-self-test)                   | `self_test`, `SelfTest`, `Check`                                                                                                                                                                                                                                               |
+| API group                                                 | Types and operations                                                                                                                                                                                                                                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Add the dependency](#add-the-dependency)                 | Cargo features and Rust version                                                                                                                                                                                                                                                                    |
+| [Encode and recover shards](#encode-and-recover-shards)   | `Code`, `Sources`, `COMPARED`, `Redundancy`, `Correction`                                                                                                                                                                                                                                          |
+| [Share a secret](#share-a-secret)                         | `Sharing`, `ShareCheck`, `ShareReport`, `Group`, `GroupShares`, `GroupReport`                                                                                                                                                                                                                      |
+| [Choose a field](#choose-a-field)                         | `Field`, `Binary`                                                                                                                                                                                                                                                                                  |
+| [Plan and apply corrections](#plan-and-apply-corrections) | `Mark`, `Plan`, `Changes`, `ChangesIter`, `Change`, `ChangeKind`                                                                                                                                                                                                                                   |
+| [Use a cyclic code](#use-a-cyclic-code)                   | `CyclicCode`, `CyclicWords`                                                                                                                                                                                                                                                                        |
+| [Write and read shard files](#write-and-read-shard-files) | `SetFacts`, `DataDigest`, `Header`, `ShardFile`, `Block`, `Frame`, `Length`, `Condition`, `Survey`                                                                                                                                                                                                 |
+| [Rebuild a set of files](#rebuild-a-set-of-files)         | `Pile`, `FileSet`, `Member`, `Coverage`, `Stretch`, `Stretches`, `Dispute`, `Vote`, `Outvoted`, `Rebuilt`, `Written`, `DigestCheck`                                                                                                                                                                |
+| [Handle protected data](#handle-protected-data)           | `Buffer`, `clear_stack_once`, `strict::Held`, `strict::HeldMut`, `strict::Code`, `strict::Sharing`, `strict::GroupShares`, `strict::Sources`, `strict::CyclicCode`, `strict::values`, `strict::SetFacts`, `strict::Header`, `strict::read`, `strict::ShardFile`, `strict::Pile`, `strict::FileSet` |
+| [Inspect errors](#inspect-errors)                         | `FieldError`, `CodeError`, `FileError`, `SetError`                                                                                                                                                                                                                                                 |
+| [Run the self-test](#run-the-self-test)                   | `self_test`, `SelfTest`, `Check`                                                                                                                                                                                                                                                                   |
 
 The Rust examples use the default features. Each snippet can be run in a function that returns `Result<(), Box<dyn std::error::Error>>`. The protected-memory example also needs a supported operating system and sufficient locked memory.
 
@@ -749,6 +749,32 @@ Requires `alloc`. Bytes of data the crate made, wiped when dropped: a shard, a s
 | `is_locked(&self) -> bool`             | Whether the system keeps the buffer's pages in memory, out of swap. Pages of the kernel's secret memory keep the machine from hibernating while they live; other locked pages go into the image a hibernation writes. Without the `protect` feature this, like the two answers below, holds for an empty buffer only.              |
 | `is_out_of_children(&self) -> bool`    | Whether a child process gets none of the bytes: no mapping of the pages, or zeros in their place. A child of `fork` must leave its parent's buffers alone: there a buffer says it is not protected, dropping it touches nothing, and asking it for its bytes ends the child. A slice taken before the `fork` is not checked again. |
 | `is_out_of_dumps(&self) -> bool`       | Whether the system leaves the buffer's pages out of the dumps it writes of the process.                                                                                                                                                                                                                                            |
+
+### clear_stack_once
+
+Requires `protect`; not in the tag `v0.5.0`. Runs `work`, whose calls of this crate on this thread leave the clearing of the stack to its end: for many small calls, each of which would otherwise overwrite 128 KiB when it returns. Measured on three stripes of 32 bytes, each `Sources::build` takes about 8 µs on the main thread of the measuring machine and 5 µs on another thread, and about 0.4 µs in a scope on either.
+
+`clear_stack_once<T>(work: impl FnOnce() -> T) -> T`
+
+The stack is cleared once, below the frame that calls it, when `work` returns or a panic unwinds out of it; of scopes one inside another, at the end of the outermost. The clearing has the window and the limits of the one after a single call ([Add the dependency](#add-the-dependency)), so the scope is weaker than separate clearings in two ways: what the calls left stays on the stack until the scope ends, and what a call made deeper than the window left stays after it. Keep `work` short, wait for no input in it, and make its calls near its own frame. What `work` captures by value and returns leaves no second copy in the frames of the call, in an optimized build; one without optimization can leave such copies below the caller. The caller's own frames keep theirs in any build: capture secrets by reference and write results into a buffer. Calls on other threads clear as they do elsewhere. The scope gives a call nothing of the strict mode; a strict call inside it runs on its own protected stack, which is wiped after each such call, and inside a program's own strict work that requires a guarantee the scope clears nothing, as secret-protection-core wipes the stack that work runs on.
+
+```rust
+use reed_solomon_core::{Code, Field, clear_stack_once};
+
+// Which index a fourth share was written for: up to 253 small calls, and one clearing after them.
+let code = Code::new(Field::Gf256, 3)?;
+let shares: [&[u8]; 3] = [&[1; 32], &[2; 32], &[3; 32]];
+let fourth = code.encode(&shares, &[77])?;
+let mut weights = [0; 3];
+let sources = code.sources(&[0, 1, 2], &mut weights)?;
+let mut made = [0; 32];
+let found = clear_stack_once(|| {
+    (3..=255).find(|&index| {
+        sources.build(index, &shares, &mut made).is_ok() && made == fourth[0].as_slice()
+    })
+});
+assert_eq!(found, Some(77));
+```
 
 ### strict::Held
 

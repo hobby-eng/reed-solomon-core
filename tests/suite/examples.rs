@@ -24,6 +24,25 @@ fn a_key_is_shared_given_back_and_checked() -> Result<(), Box<dyn std::error::Er
     Ok(())
 }
 
+#[cfg(feature = "protect")]
+#[test]
+fn many_small_calls_share_one_clearing() -> Result<(), Box<dyn std::error::Error>> {
+    // Which index a fourth share was written for: up to 253 small calls, and one clearing after them.
+    let code = Code::new(Field::Gf256, 3)?;
+    let shares: [&[u8]; 3] = [&[1; 32], &[2; 32], &[3; 32]];
+    let fourth = code.encode(&shares, &[77])?;
+    let mut weights = [0; 3];
+    let sources = code.sources(&[0, 1, 2], &mut weights)?;
+    let mut made = [0; 32];
+    let found = clear_stack_once(|| {
+        (3..=255).find(|&index| {
+            sources.build(index, &shares, &mut made).is_ok() && made == fourth[0].as_slice()
+        })
+    });
+    assert_eq!(found, Some(77));
+    Ok(())
+}
+
 #[test]
 fn a_set_is_written_rebuilt_grown_and_corrected() -> Result<(), Box<dyn std::error::Error>> {
     // Three data shards become a set of five; any three rebuild the data.

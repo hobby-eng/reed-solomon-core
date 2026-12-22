@@ -72,3 +72,5 @@ pub use file::{
 pub use secret_protection_core as protect;
 #[cfg(feature = "alloc")]
 pub use sharing::{Group, GroupReport, GroupShares, ShareCheck, ShareReport, Sharing};
+#[cfg(feature = "protect")]
+pub use stack::clear_stack_once;
