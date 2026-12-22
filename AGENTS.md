@@ -44,7 +44,7 @@ packages a tag.
 
 Layout: `src/buffer*` the memory every result and working buffer of data lies in, protected
 pages or the allocator's; `src/strict*` the strict mode, the calls for a secret in the open;
-`src/stack.rs` the clearing of the stack below a call that worked on data; `src/list.rs` the short lists of a search; `src/field*` the named fields, those of `Field::binary` and the word-wide scaling kernel;
+`src/stack.rs` the clearing of the stack below a call that worked on data; `src/compare.rs` the comparison of short values that follow from a secret; `src/list.rs` the short lists of a search; `src/field*` the named fields, those of `Field::binary` and the word-wide scaling kernel;
 `src/code*` the code, its sources and the whole-shard helpers; `src/correct*` the decoder, the correction and the plan of
 changes for marked gaps; `src/cyclic*` the cyclic code in the caller's memory (`words.rs`) and in
 its own (`owned.rs`), with the search of one word (`decode.rs`); `src/recurrence.rs`

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- secret-protection-core 0.5.0, which `reed_solomon_core::protect` passes on with every change of its 0.5 line, so the crate becomes 0.5.0. Two of them break code built for its 0.4 line: `Protection::ALL` is four entries longer, so code that names its type, `[Protection; 21]`, no longer compiles, and `Options::limit_memory` takes a `u32` where it took a `u16`. Until 0.5.0 is on crates.io it comes from its signed tag on GitHub, and this crate cannot be published; a program that takes the protection crate too shares the copy only when it names the same repository and tag.
+- The digest of a shared secret, and the fingerprint by which `Code::apply` and `CyclicCode::apply` know the shards of a plan, are compared by secret-protection-core's `equal_bytes`, whose barrier is there, best effort, to keep the compiler from ending the comparison at the first byte that differs; without `protect` a loop of this crate does the same. Both read every byte before, with no barrier. secret-protection-core brings the crate subtle 2.6.1 (BSD-3-Clause) for it.
+- The three lockfiles take the newest versions of the other dependencies, block-buffer 0.12.3, cpufeatures 0.3.2, hybrid-array 0.4.16 and libc 0.2.192 among them. CI takes dprint 0.67.2 with the Markdown, JSON and TOML plugins 0.31.1, 0.28.3 and 0.11.3, the WebAssembly checks Node.js 26.15.1, and the release's fuzz runs nightly-2026-12-19.
+
 ## 0.4.0 — 2026-12-07
 
 - secret-protection-core 0.4.0, which `reed_solomon_core::protect` passes on with every change of its 0.4 line, so the crate becomes 0.4.0; it needs Rust 1.100, as that crate does.

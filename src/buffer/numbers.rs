@@ -2,7 +2,8 @@
 //! feature the numbers lie in pages of their own, a `SecretVec` of `secret-protection-core`, as a
 //! [`Buffer`](super::Buffer)'s bytes do, in the kernel's secret memory where Linux gives it;
 //! without it, in the allocator's memory. Either is wiped when let go; with `protect`, room that
-//! never held a number goes back as the system made it.
+//! never held a number goes back as the system made it, but that room of a page or less may leave
+//! its page, wiped and still locked, to the next one.
 
 use super::Shortfall;
 use core::ops::{Deref, DerefMut};

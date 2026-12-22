@@ -8,6 +8,7 @@ pub use groups::{Group, GroupReport, GroupShares};
 
 use crate::buffer::Buffer;
 use crate::code::{Code, CodeError, Redundancy};
+use crate::compare::equal_bytes;
 use crate::correct::{Plan, roomy};
 use crate::field::Field;
 use alloc::vec::Vec;
@@ -302,11 +303,7 @@ impl Sharing {
         let mut expected = Zeroizing::new([0; 32]);
         let expected = expected.get_mut(..check).unwrap_or_default();
         self.digest(secret, expected);
-        let differ = digest
-            .iter()
-            .zip(expected.iter())
-            .fold(0, |any, (a, b)| any | (a ^ b));
-        if differ != 0 {
+        if !equal_bytes(digest, expected) {
             return Err(CodeError::Check);
         }
         Ok(whole)

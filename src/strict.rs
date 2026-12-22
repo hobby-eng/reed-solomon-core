@@ -40,7 +40,9 @@ const REQUIRED: &[crate::protect::Guarantee] = &[
 /// afterwards, so that the arithmetic's and the hash's temporaries never lie in pages the system
 /// may swap. That crate holds every buffer it makes meanwhile on the thread to the same
 /// guarantees, this crate's own and those it makes for itself, and a strict call inside a
-/// program's own strict work that asks as much runs where it is, its refusal the program's too.
+/// program's own strict work that asks as much runs where it is, the refusal of such a buffer the
+/// program's too. Storage the program hands to a call is checked by this crate, whose refusal is
+/// the call's own answer alone.
 /// Where the system gives no such stack, as WebAssembly gives none, the call refuses.
 pub(crate) fn run<R: Send>(work: impl FnOnce() -> R + Send) -> Result<R, Shortfall> {
     #[cfg(any(unix, windows))]

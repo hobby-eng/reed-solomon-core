@@ -1,7 +1,8 @@
 //! The memory the crate holds data in: every owned result, and every working buffer of bytes that
 //! follow from data. With the `protect` feature it is pages of their own from the
 //! `secret-protection-core` crate, wiped when let go once written or lent for writing, and given
-//! back as the system made them when never written; without it, the allocator's memory, wiped
+//! back as the system made them when never written, but that a buffer of a page or less may leave
+//! its page, wiped and still locked, to the next one; without it, the allocator's memory, wiped
 //! when let go in any case.
 
 #[cfg(not(feature = "protect"))]
@@ -50,9 +51,11 @@ use core::ops::{Deref, DerefMut};
 /// `protect` feature they lie in pages of their own (the allocator's in WebAssembly) that the
 /// system is asked to lock and keep out of dumps and child processes, on x86-64 and AArch64 Linux
 /// in the kernel's secret memory where it gives it; pages never written or lent for writing, as
-/// in a buffer refused before its first byte, go back as the system made them. The methods below
-/// say what the system did, and a strict call refuses pages that lack what it requires. `Debug`
-/// gives the length only, and two buffers are compared without stopping at a difference.
+/// in a buffer refused before its first byte, go back as the system made them. A buffer of a page
+/// or less may leave its page to the next one instead, wiped whole and still locked: at most 16
+/// such pages wait for the process, until `protect::lockable_bytes()` gives them back. The methods
+/// below say what the system did, and a strict call refuses pages that lack what it requires.
+/// `Debug` gives the length only, and two buffers are compared without stopping at a difference.
 #[derive(Default)]
 pub struct Buffer(Store);
 

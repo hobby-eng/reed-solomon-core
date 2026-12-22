@@ -7,6 +7,7 @@ use super::changes::{Changes, FINGERPRINT};
 use super::{Decoder, Lists, roomy, stripe_bytes};
 use crate::buffer::Shortfall;
 use crate::code::{Code, CodeError};
+use crate::compare::equal_bytes;
 use crate::field::Field;
 use alloc::vec::Vec;
 use core::ops::Deref;
@@ -191,12 +192,7 @@ pub(crate) fn apply_changes(
     changes: &Changes,
     fingerprint: &[u8; FINGERPRINT],
 ) -> Result<(), CodeError> {
-    let bound = changes.fingerprint();
-    let differ = bound
-        .iter()
-        .zip(fingerprint)
-        .fold(0, |differ, (own, given)| differ | (own ^ given));
-    if bound.len() != FINGERPRINT || differ != 0 {
+    if !equal_bytes(changes.fingerprint(), fingerprint) {
         return Err(CodeError::Changes);
     }
     let symbol = field.symbol_bytes();

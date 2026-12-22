@@ -16,6 +16,8 @@ extern crate std;
 mod buffer;
 mod code;
 #[cfg(feature = "alloc")]
+mod compare;
+#[cfg(feature = "alloc")]
 mod correct;
 mod cyclic;
 mod field;
