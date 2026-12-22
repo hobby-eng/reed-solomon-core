@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.5.0",
-  "releaseCommit": null,
+  "releaseCommit": "db5e9e92e83a7fcc6c6b3fed491929f015fdf1ef",
   "rounds": [
     {
       "schemaVersion": 1,
