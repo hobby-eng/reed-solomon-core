@@ -40,7 +40,9 @@ start from; and the proof that each field is one checks its largest fields, `car
 --lib field::proof -- --ignored` (minutes). A change of the field arithmetic runs `cargo run --release --no-default-features
 --features alloc --example timing`: products and inverses must take the same time whatever their
 elements, which only the compiled code shows (exit code 0); the release workflow runs it before it
-packages a tag.
+packages a tag. The release commit runs the whole release workflow by hand on a draft branch before
+it is tagged (`gh workflow run release.yml --ref <branch> -f tag=v<version>`): such a run ends with
+the package and attests nothing.
 
 Layout: `src/buffer*` the memory every result and working buffer of data lies in, protected
 pages or the allocator's; `src/strict*` the strict mode, the calls for a secret in the open;

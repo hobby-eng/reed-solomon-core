@@ -8,6 +8,7 @@
 - `Sharing::report` with a digest opens the shares without each of them in turn only when one share is spare. With two or more the code alone names all that this pass could find, and the pass over hundreds of shares took seconds.
 - Shares shorter than the digest are refused with `CodeError::Length` by `Sharing::secret`, `Sharing::more_shares` and `Sharing::report` before their symbols are read; those that did not agree were refused with `CodeError::Check` or given a report.
 - The compiler warns of a dropped `Redundancy`, `Correction`, `Plan`, `ShareReport`, `GroupReport` or `Written`: each can say that nothing was compared, corrected or found.
+- The release workflow can be run by hand on a draft branch before the commit is tagged; such a run ends with the package and attests nothing.
 - The three lockfiles take the newest versions of the other dependencies, block-buffer 0.12.3, cpufeatures 0.3.2, hybrid-array 0.4.16 and libc 0.2.192 among them. CI takes dprint 0.67.2 with the Markdown, JSON and TOML plugins 0.31.1, 0.28.3 and 0.11.3, the WebAssembly checks Node.js 26.15.1, and the release's fuzz runs nightly-2026-12-19.
 
 ## 0.4.0 — 2026-12-07
