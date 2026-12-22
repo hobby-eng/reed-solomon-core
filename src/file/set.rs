@@ -12,6 +12,7 @@ use super::header::Header;
 use super::reading::{ShardFile, Survey};
 use crate::buffer::Buffer;
 use crate::code::{COMPARED, CodeError, Sources};
+use crate::compare::equal_bytes;
 use alloc::vec::Vec;
 use core::fmt;
 use shards::{Full, Gathered, Shard, Sweep, gather, keep, room};
@@ -435,7 +436,7 @@ impl<'a> FileSet<'a> {
             None => DigestCheck::Unchecked,
             Some(&stated) => {
                 let found = sha256(sink.out);
-                if found != stated {
+                if !equal_bytes(&found, &stated) {
                     return Err(SetError::Digest { stated, found });
                 }
                 DigestCheck::Matched(found)

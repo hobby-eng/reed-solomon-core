@@ -1,5 +1,5 @@
 //! [`equal_bytes`]: whether two short values that follow from a secret are the same, such as its
-//! digest, in a time that does not tell where they differ. With the `protect` feature it is the
+//! digest. The loop tries to read every byte even on a mismatch. With `protect` it is the
 //! call of the `secret-protection-core` crate. Whole buffers and shards are compared where they
 //! lie, many bytes at a time: that call reads one by one.
 

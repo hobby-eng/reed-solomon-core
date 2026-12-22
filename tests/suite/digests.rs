@@ -86,6 +86,25 @@ fn files_are_written_only_for_data_that_has_the_digest_the_facts_state() {
 }
 
 #[test]
+fn writing_and_rebuilding_reject_a_mismatch_in_any_digest_byte() {
+    let found = digest(TEXT_DIGEST);
+    for at in 0..found.len() {
+        let mut stated = found;
+        stated[at] ^= 1;
+        let facts = SetFacts::new(Field::Gf256, b"digests", 1, 26, 8, Some(stated)).unwrap();
+        assert_eq!(facts.files(TEXT, &[0]), Err(FileError::Digest));
+
+        // With one data shard we can write the original bytes under the altered header.
+        let file = Header::new(facts, 0).unwrap().file(TEXT).unwrap();
+        let pile = Pile::new(&[file.as_slice()]).unwrap();
+        assert_eq!(
+            one_set(&pile).rebuild(None),
+            Err(SetError::Digest { stated, found })
+        );
+    }
+}
+
+#[test]
 fn a_rebuild_compares_the_digest_of_exactly_the_bytes_of_the_data() {
     // Blocks of eight bytes: each shard of nine bytes ends in a block of one byte.
     let facts = described(TEXT, 3, 8, DataDigest::Sha256);

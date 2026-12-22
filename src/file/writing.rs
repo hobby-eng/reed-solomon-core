@@ -6,6 +6,7 @@ use super::facts::{SetFacts, sha256};
 use super::header::Header;
 use super::set::{BySlot, Files, Output, Sink, Sizes, fill};
 use crate::buffer::Buffer;
+use crate::compare::equal_bytes;
 use alloc::vec::Vec;
 
 /// Room for `more` further items in `list`, or the refusal of the memory.
@@ -78,7 +79,10 @@ impl SetFacts {
         if u64::try_from(data.len()) != Ok(self.data_len()) {
             return Err(FileError::Data);
         }
-        if self.digest().is_some_and(|stated| *stated != sha256(data)) {
+        if self
+            .digest()
+            .is_some_and(|stated| !equal_bytes(stated, &sha256(data)))
+        {
             return Err(FileError::Digest);
         }
         Ok(())
