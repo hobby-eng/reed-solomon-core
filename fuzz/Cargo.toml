@@ -54,6 +54,7 @@ bench = false
 
 [lints.rust]
 unsafe_code = "forbid"
+missing_docs = "deny"
 
 # The table of every crate (RUST-01). A fuzz target answers by stopping the run: each one allows
 # unwraps and panics at its top, with the reason.

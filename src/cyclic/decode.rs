@@ -10,8 +10,10 @@ use crate::list::List;
 use crate::recurrence::berlekamp_massey;
 use core::ops::Deref;
 
-/// The element `x`: in a field given by a primitive polynomial it generates every other nonzero
-/// element, and it is the α of the code.
+/// The α of the code, the element written as the number 2. In a field of polynomials over GF(2) it
+/// is x, and its powers are every nonzero element when the field's polynomial is primitive. In the
+/// composite `Gf65536`, whose x is 0x0100, it lies in the subfield GF(2^8) and has 255 powers, so
+/// that field makes no code here.
 const ALPHA: u16 = 2;
 
 /// The lists of a search, each with room for `parity + 1` elements.

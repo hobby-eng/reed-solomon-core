@@ -475,6 +475,66 @@ fn a_word_left_with_a_syndrome_is_not_put_right() {
     assert!(code.agrees(&views(&whole)).unwrap());
 }
 
+/// As many lost shards as the parity are written anew; one more, with nothing wrong elsewhere, is
+/// beyond the bound, and nothing is changed.
+#[test]
+fn one_lost_shard_more_than_the_parity_leaves_everything_as_it_was() {
+    let code = CyclicCode::new(Field::Gf256, 3, 2, 0, 1).unwrap();
+    let whole = shards(Field::Gf256, &word(&code, &[7, 0, 0x5C]));
+    for (lost, answer) in [
+        (&[0, 2][..], Correction::Corrected(vec![1, 0, 1, 0, 0])),
+        (&[0, 1, 2], Correction::Unresolved { columns: 1 }),
+    ] {
+        let mut read = whole.clone();
+        for &place in lost {
+            read[place][0] = 0xEE;
+        }
+        let before = read.clone();
+        let mut buffers: Vec<&mut [u8]> = read.iter_mut().map(Vec::as_mut_slice).collect();
+        assert_eq!(code.correct(&mut buffers, lost).as_ref(), Ok(&answer));
+        let left = matches!(answer, Correction::Unresolved { .. });
+        assert_eq!(read, if left { before } else { whole.clone() }, "{lost:?}");
+    }
+}
+
+/// A marked symbol of a shard that is not lost is read with its shard and taken out again: whatever
+/// element it holds, the word comes out the same, and the plan records what was there. The word is
+/// abandon-23-art of MHFE-REPAIR-1 with two repair words, beside a word that nothing is wrong with.
+#[test]
+fn a_marked_symbol_may_hold_any_element() {
+    let (container, repair) = &MHFE[3];
+    let code = CyclicCode::new(Field::Gf2048, 24, 2, 1, 1).unwrap();
+    let beside = word(&code, &[0x123; 24]);
+    let whole: Vec<Vec<u8>> = (container.iter().chain(repair[0]).zip(&beside))
+        .map(|(one, two)| [one.to_be_bytes(), two.to_be_bytes()].concat())
+        .collect();
+    let mark = Mark {
+        shard: 23,
+        symbol: 0,
+    };
+    for held in [0_u16, 1, 0x066, 0x7FF] {
+        let mut read = whole.clone();
+        read[23][..2].copy_from_slice(&held.to_be_bytes());
+        let Ok(Plan::Changes(changes)) = code.plan(&views(&read), &[], &[mark]) else {
+            panic!("one mark is within the bound");
+        };
+        assert_eq!(changes.len(), 1, "{held:#x}");
+        assert_eq!(
+            changes.values(0, |was, new| (was, new)),
+            Some((held, 0x066))
+        );
+        let mut buffers: Vec<&mut [u8]> = read.iter_mut().map(Vec::as_mut_slice).collect();
+        code.apply(&mut buffers, &changes).unwrap();
+        assert_eq!(read, whole, "{held:#x}");
+    }
+    // Beyond the field it is refused, marked or not.
+    let mut read = whole;
+    read[23][0] = 0x08;
+    for marks in [&[][..], &[mark]] {
+        assert_eq!(code.plan(&views(&read), &[], marks), Err(CodeError::Symbol));
+    }
+}
+
 /// Words in three stripes: with 2 parity shards of bytes a stripe takes 2^21 words. Lost symbols,
 /// given as zeros and marked, lie on both sides of each border and at both ends; wrong ones lie
 /// one word further in.

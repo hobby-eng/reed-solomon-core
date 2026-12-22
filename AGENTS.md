@@ -60,10 +60,11 @@ of shards, of shard files written apart and damaged, and of sets put together fr
 Keep `docs/API.md` in sync with public Rust calls and their contracts. Update
 `docs/TECHNICAL.md` when the algorithms, file format or implementation guarantees change.
 
-The crate holds no key; its one cryptographic function is SHA-256 of the data, from the `sha2`
-crate, never written here. It never indexes a table by a byte of a shard and never branches on
-one in the scaling kernel or in the checksum; keep that when changing `src/field/lanes.rs` and
-`src/file/crc32c.rs`. Every buffer that holds data or values that follow from it is wiped
+The crate holds no key; its one cryptographic function is SHA-256, of the data, of a shared
+secret and of the shards a plan is made for, from the `sha2` crate, never written here. It never
+indexes a table by a byte of a shard and never branches on one in the scaling kernel or in the
+checksum; keep that when changing `src/field/lanes.rs` and `src/file/crc32c.rs`. Every buffer
+that holds data or values that follow from it is wiped
 when let go, every result that holds data and every working buffer of its bytes is a `Buffer`,
 and no `Debug` text shows data; keep that in new code (`docs/TECHNICAL.md`, Secrets in memory).
 A new buffer of data comes from `Buffer::zeros`, or for numbers from `Numbers::zeros`, which a

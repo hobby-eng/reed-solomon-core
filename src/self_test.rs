@@ -1,7 +1,8 @@
 //! Known answers of the code, for a program to run before it relies on the crate: a program that
 //! starts its work only after [`self_test`] passed knows that the build it runs codes as the
-//! references do. Every expected value but one comes from outside this crate, and each check
-//! names its source; the one is a property, that a changed shard is told from the right one.
+//! references do. Every expected value comes from outside this crate, and its check names the
+//! source, but for two properties: a changed shard is told from the right one, and files that state
+//! the digest of other data are refused.
 
 use crate::code::Code;
 use crate::field::Field;
@@ -120,7 +121,7 @@ pub fn self_test() -> SelfTest {
             correction::wrong_words(),
         );
         run.add(
-            "Three wrong symbols of seven with no code word within two are given up, nothing changed",
+            "Three wrong symbols of seven with no code word within two (every choice of three interpolated apart) are given up, nothing changed",
             correction::beyond_the_bound(),
         );
         run.add(

@@ -649,6 +649,46 @@ fn a_vote_costs_the_blocks_that_are_in_the_files() {
     assert_eq!(vote.steps(), steps);
 }
 
+/// A block held by fewer shards than the threshold is short and gets no verdict. Held by exactly
+/// the threshold it is no longer short, and a file of one more shard is judged by it: outvoted
+/// beside a file that agrees, and without a verdict when none of the shard's files does.
+#[test]
+fn a_block_with_too_few_holders_is_short_and_not_undecided() {
+    let set = written(Field::Gf256, 22, 3, 4, 3);
+    let file = |index: usize| set.files[index].clone();
+    let (wrong, other) = (forged(&set, 3, &[0]), altered(&set, 3, &[(0, 0x2A)]));
+    let outvoted = row(4, 3, 1, 0);
+    let cases = [
+        (vec![file(0), file(1)], 1, None),
+        // Two files of shard 3 that differ hold nothing: two holders are left.
+        (vec![file(0), file(1), file(3), wrong.clone()], 1, None),
+        (vec![file(0), file(1), file(2)], 0, None),
+        (
+            vec![file(0), file(1), file(2), file(3), wrong.clone()],
+            0,
+            Some(outvoted),
+        ),
+        (vec![file(0), file(1), file(2), wrong, other], 0, None),
+    ];
+    for (at, (files, short, expected)) in cases.into_iter().enumerate() {
+        let given = slices(&files);
+        let pile = Pile::new(&given).unwrap();
+        let found = one_set(&pile);
+        assert_eq!(
+            (found.facts().blocks(), found.coverage().short),
+            (1, short),
+            "{at}"
+        );
+        let vote = found.vote(None).unwrap();
+        assert_eq!(vote.outvoted(), expected.as_slice(), "{at}");
+        assert_eq!(
+            (vote.undecided(), vote.first_undecided()),
+            (0, None),
+            "{at}"
+        );
+    }
+}
+
 /// A set of no data has no block to vote on.
 #[test]
 fn a_set_of_no_data_has_nothing_to_vote_on() {

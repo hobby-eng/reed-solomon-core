@@ -42,7 +42,8 @@ impl core::fmt::Debug for GroupShares<'_> {
 }
 
 /// What the shares of groups say of themselves: the report of each group on its members, in the
-/// order given, which groups gave their share, and the report of those shares on each other.
+/// order given, which groups gave their share, and the report of those shares on each other. The
+/// limits of [`ShareReport::Wrong`] hold for the members and for the groups it names.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[must_use = "it says whether a member or a group is wrong, or that nothing was compared"]
 pub struct GroupReport {
@@ -53,7 +54,8 @@ pub struct GroupReport {
     /// members still give its share.
     pub opened: Vec<usize>,
     /// The report of the groups' shares that came back, their places those among all the groups
-    /// given; [`CodeError::Count`] when fewer than the threshold came back.
+    /// given; [`CodeError::Count`] when fewer than the threshold came back, otherwise an error
+    /// where [`Sharing::report`] fails on them.
     pub among: Result<ShareReport, CodeError>,
 }
 

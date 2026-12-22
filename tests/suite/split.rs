@@ -1,6 +1,6 @@
-//! Data of any length cut into the data shards of a set and joined back from any `k` of its
-//! shards: the shards are the data in order, padded with zeros, and a length that does not fit the
-//! shards is refused.
+//! Data of any length cut into the data shards of a set and joined back from `k` of its shards: the
+//! shards are the data in order, padded with zeros, and a length that does not fit the shards is
+//! refused.
 
 use crate::support::{bytes, plain};
 use reed_solomon_core::{Code, CodeError, Field};

@@ -17,7 +17,8 @@ pub use owned::Redundancy;
 /// Counts, indexes and lengths are reported before a symbol outside the field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CodeError {
-    /// The threshold is zero or above the number of shards the field allows.
+    /// The threshold is zero or above what the field allows: its number of shards for [`Code`], one
+    /// less for `Sharing`, which keeps the point 0 for the secret.
     Threshold,
     /// A shard index the field does not have, or, for shares of a secret, the number 0, the
     /// secret's own point.
@@ -49,12 +50,13 @@ pub enum CodeError {
     /// shards: a place outside them, a symbol that does not hold what the change says was there,
     /// or a new value that is not an element of the field.
     Changes,
-    /// The system gave no memory for a shard to return, for a search, for a list of changes or,
-    /// with the `protect` feature, for the bytes [`Sources::agrees`] compares.
+    /// The system gave no memory for a shard to return, for a search, for a list of changes, for
+    /// the generator of a `CyclicCode`, with the `protect` feature for the bytes
+    /// [`Sources::agrees`] compares or, in the strict mode, for the stack of the call.
     Memory,
     /// The lengths, field or roots of a cyclic code ([`crate::CyclicWords`]) make no code: no data
-    /// or no parity, a field in which x is no generator, or a word longer than the order of its
-    /// roots.
+    /// or no parity, a field that the element 2 does not generate, or a word longer than the order
+    /// of its roots.
     Shape,
     /// In the strict mode, memory a secret would pass through is not protected as that mode
     /// requires: given by the caller, or made by the system for the call. Nothing was written.
@@ -68,7 +70,9 @@ pub enum CodeError {
 impl fmt::Display for CodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Self::Threshold => "the threshold is zero or above the field's number of shards",
+            Self::Threshold => {
+                "the threshold is zero or above the field's number of shards, less one for sharing"
+            }
             Self::Index => "the field has no shard with this index, or a share is numbered 0",
             Self::Repeated => "the same shard index was given twice",
             Self::Count => "the number of shards does not fit the threshold",

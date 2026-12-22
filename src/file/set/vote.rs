@@ -186,10 +186,12 @@ impl FileSet<'_> {
 
     /// Names the files that differ from what the other shards agree on, block by block; nothing is
     /// rebuilt, and [`FileSet::without`] gives the set without them. Worth asking after
-    /// [`SetError::Inconsistent`]. A block's word is accepted when the dissenters fit within the spare
-    /// shards (`2·w + u ≤ r`); otherwise the block is undecided, but for one case: when the holders
-    /// agree (`w = 0`) and the disputed copies alone fail the bound, the block gets neither verdict,
-    /// no file outvoted and nothing undecided. Fails above `limit` or without memory.
+    /// [`SetError::Inconsistent`]. A block held by fewer shards than the threshold gets no verdict:
+    /// no file is outvoted there and it is not counted as undecided; `short` of
+    /// [`FileSet::coverage`] counts such blocks. In every other block a word is accepted when the
+    /// dissenters fit within the spare shards (`2·w + u ≤ r`); otherwise the block is undecided,
+    /// but for one case: when the holders agree (`w = 0`) and the disputed copies alone fail the
+    /// bound, it gets no verdict either. Fails above `limit` or without memory.
     pub fn vote(&self, limit: Option<u128>) -> Result<Vote, SetError> {
         crate::cleared(|| {
             let needed = self.vote_work()?;
@@ -224,7 +226,7 @@ struct Poll<'s, 'a> {
     /// The most bytes a block of the set can have: the block length, or the whole shard when
     /// that is shorter. What a header allows beyond it is never in a file.
     block: usize,
-    /// The search for the holders of the block before, kept while the holders stay the same.
+    /// The search for the holders of the block before, kept while their number stays the same.
     finder: Option<Finder>,
     /// The indexes of the holders the search was made for.
     voters: Vec<u16>,

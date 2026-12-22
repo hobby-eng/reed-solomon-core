@@ -74,8 +74,9 @@ pub enum Plan {
     /// was made for. Whether the result is the original data is for a digest or an
     /// authentication to say. The list wipes itself when it is dropped.
     Changes(Changes),
-    /// In `columns` symbol columns the spare shards cannot put the column right: more wrong and
-    /// marked symbols than `2e + s ≤ m − k` allows, or more marks than spare shards.
+    /// In `columns` symbol columns the spare shards cannot put the column right: more wrong, marked
+    /// and lost symbols than `2e + s ≤ m − k` allows, with `parity` in place of `m − k` for the
+    /// cyclic code, or more marked and lost ones than spare shards.
     Unresolved {
         /// How many symbol columns could not be put right.
         columns: usize,

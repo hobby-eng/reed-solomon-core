@@ -39,9 +39,11 @@ pub enum Correction {
     /// of its symbols were changed. Whether the result is the original data is for a digest or
     /// an authentication to say.
     Corrected(Vec<usize>),
-    /// In `columns` symbol columns the shards disagree in a way the spare shards cannot resolve:
-    /// more symbols of the column are wrong than half the number of spare shards, `(m − k) / 2`
-    /// rounded down. Nothing was changed.
+    /// In `columns` symbol columns no result could be established. For [`Code::correct`], more
+    /// symbols of the column are wrong than half the number of spare shards, `(m − k) / 2` rounded
+    /// down. For the cyclic code, `e` wrong symbols and `s` lost shards exceed the bound `2e + s ≤
+    /// parity`; more lost shards than `parity` do so with no wrong symbol at all. Nothing was
+    /// changed.
     Unresolved {
         /// How many symbol columns could not be put right.
         columns: usize,

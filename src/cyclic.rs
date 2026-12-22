@@ -1,5 +1,6 @@
-//! The cyclic code: a shortened systematic Reed–Solomon code whose shards after the data are the
-//! remainder of the data divided by a generator, as QR codes and printed repair words make them.
+//! The cyclic code: a shortened systematic Reed–Solomon code whose `parity` shards after the data
+//! are the remainder of data(x) · x^parity divided by a generator, as QR codes and printed repair
+//! words make them.
 //! A word of the code is one symbol of each shard, at the same place. [`CyclicWords`] works in
 //! memory the caller gives, without an allocator; `CyclicCode` holds its own.
 
@@ -14,7 +15,9 @@ pub use words::CyclicWords;
 
 use crate::field::Field;
 
-/// `base` to the power `exponent`, by squares. Exponents here are public: places and roots.
+/// `base` to the power `exponent`, by squares. An exponent here is a root or a place in the word.
+/// The places of wrong symbols follow from the data, and the time here from them, as the time of
+/// the search does.
 pub(crate) fn power(field: Field, base: u16, exponent: usize) -> u16 {
     let (mut result, mut square, mut rest) = (1, base, exponent);
     while rest > 0 {

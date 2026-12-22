@@ -1,6 +1,6 @@
-//! Shamir's sharing as the code with the secret at point 0: the shares of the field of AES that
-//! `vsss-rs` makes give the secret and further shares, shares made here give it back from any `k`,
-//! a digest refuses `k` shares that give another secret, wrong shares are named, a secret is
+//! Shamir's sharing as the code with the secret at point 0: shares of the field of AES in the form
+//! `vsss-rs` writes give the secret and further shares, shares made here give it back from `k` of
+//! them, a digest refuses `k` shares that give another secret, wrong shares are named, a secret is
 //! shared anew without leaving the crate, and a share numbered 0 is refused.
 
 use crate::support::{bytes, plain};
@@ -48,7 +48,7 @@ fn random(seed: u64) -> impl FnOnce(&mut [u8]) {
 }
 
 #[test]
-fn the_shares_of_vsss_rs_give_its_secret_and_its_further_shares() {
+fn shares_in_the_form_of_vsss_rs_give_their_secret_and_further_shares() {
     let sharing = Sharing::new(aes(), 3, ShareCheck::None).unwrap();
     assert_eq!((sharing.threshold(), sharing.field()), (3, aes()));
     for picked in [[0, 1, 2], [4, 1, 3], [6, 0, 5]] {
@@ -239,6 +239,33 @@ fn wrong_shares_are_named_where_the_shares_tell() {
     shares[4][31] ^= 2;
     let read = given(&numbers, &shares, &[0, 1, 2, 3, 4, 5]);
     assert_eq!(sharing.report(&read), Ok(ShareReport::Wrong(vec![0, 4])));
+}
+
+/// Two holders add the values of one polynomial to their shares, zero where the shares left alone
+/// must still fit: the rest agree without a share nobody touched, and that one is named. With a
+/// digest the polynomial is zero at 0 too, so the secret and its digest stay as they were.
+#[test]
+fn holders_who_change_their_shares_together_can_have_a_right_share_named() {
+    let secret = bytes(71, 16);
+    for (check, count, changes, named, opens) in [
+        // x·(x − 1) at 3 and 4.
+        (ShareCheck::Digest, 4, [(2, 0x06), (3, 0x14)], 1, true),
+        // (x − 1)·(x − 2) at 4 and 5.
+        (ShareCheck::None, 5, [(3, 0x1E), (4, 0x1C)], 2, false),
+    ] {
+        let numbers: Vec<u16> = (1..=count).collect();
+        let sharing = Sharing::new(aes(), 3, check).unwrap();
+        let mut shares = plain(sharing.share(&secret, random(72), &numbers).unwrap());
+        for (place, added) in changes {
+            shares[place].iter_mut().for_each(|byte| *byte ^= added);
+        }
+        let mut picked: Vec<usize> = (0..shares.len()).collect();
+        let report = sharing.report(&given(&numbers, &shares, &picked));
+        assert_eq!(report, Ok(ShareReport::Wrong(vec![named])), "{check:?}");
+        picked.remove(named);
+        let opened = sharing.secret(&given(&numbers, &shares, &picked)).unwrap();
+        assert_eq!(opened.as_slice() == secret, opens, "{check:?}");
+    }
 }
 
 /// With two spare shares or more the code names the wrong shares by itself: leaving out one share
@@ -443,7 +470,7 @@ fn a_share_numbered_0_or_a_secret_of_no_whole_symbols_is_refused() {
 }
 
 #[test]
-fn the_cyclic_codes_refuse_a_field_x_does_not_generate() {
+fn the_cyclic_codes_refuse_a_field_the_element_2_does_not_generate() {
     assert_eq!(
         CyclicCode::new(aes(), 3, 2, 0, 1).err(),
         Some(CodeError::Shape)
@@ -453,6 +480,12 @@ fn the_cyclic_codes_refuse_a_field_x_does_not_generate() {
         CyclicCode::new(field, 2, 2, 0, 1).err(),
         Some(CodeError::Shape)
     );
+    // Two fields of 65,536 elements: in the composite one 2 is a byte, in the other it is x.
+    assert_eq!(
+        CyclicCode::new(Field::Gf65536, 3, 2, 0, 1).err(),
+        Some(CodeError::Shape)
+    );
+    assert!(CyclicCode::new(Field::binary(16, None).unwrap(), 3, 2, 0, 1).is_ok());
     assert!(CyclicCode::new(Field::binary(8, Some(0x187)).unwrap(), 3, 2, 0, 1).is_ok());
 }
 

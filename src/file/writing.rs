@@ -42,10 +42,11 @@ impl SetFacts {
     }
 
     /// The files of [`SetFacts::files`] written into `outs`, one for each index and each exactly
-    /// [`SetFacts::file_len`] bytes long. The crate holds a block of each data shard the data ends
-    /// in and the block it makes, so `data` and the outputs can be mappings of files. The outputs
-    /// are refused first; a refusal before the first frame is written, of them, the data, its
-    /// digest, an index or memory, leaves them as they were, and a later one fills them with zeros.
+    /// [`SetFacts::file_len`] bytes long. The crate holds a block of each data shard the data does
+    /// not fill and the block it makes, so `data` and the outputs can be mappings of files. The
+    /// outputs are refused first; a refusal before the first frame is written, of them, the data,
+    /// its digest, an index or memory, leaves them as they were, and a later one fills them with
+    /// zeros.
     pub fn files_into(
         &self,
         data: &[u8],

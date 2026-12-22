@@ -15,8 +15,8 @@ exclude = ["/docs/audits/", "/.github/", "/fuzz/", "/AGENTS.md"]
 
 [features]
 default = ["protect"]
-# Owned results: whole-shard helpers, error correction and the writing of shard files. Without it
-# the crate allocates nothing and works on the caller's buffers.
+# Owned results: whole-shard helpers, error correction of whole shards, Shamir's sharing and sets
+# of shard files. Without it the crate allocates nothing and works on the caller's buffers.
 alloc = ["zeroize/alloc"]
 # The owned results and the working buffers of bytes that follow from data lie in pages of their
 # own, between guard pages, which the system is asked to lock and to keep out of core dumps and
@@ -34,8 +34,9 @@ protect = ["alloc", "dep:secret-protection-core"]
 # repository on GitHub by the same tag, `v0.5.0`: from crates.io, a path, a branch or a `rev`, even
 # of the same commit, or of another 0.x line, it is a second copy, whose types this crate does not
 # take. `reed_solomon_core::protect` is always the copy this crate uses.
-# SHA-256 of the data: computed when a set is written and compared when it is rebuilt. RustCrypto,
-# without its default features: no allocation, no OID tables; its state is wiped when dropped.
+# SHA-256: of the data, computed when a set is written and compared when it is rebuilt; of a shared
+# secret; and of the shards a plan is made for. RustCrypto, without its default features: no
+# allocation, no OID tables; its state is wiped when dropped.
 sha2 = { version = "0.11.3", default-features = false, features = ["zeroize"] }
 # Wiping every buffer that held data or values that follow from it, and the wrapper the owned
 # results come in, which wipes itself when dropped.
@@ -49,7 +50,7 @@ zeroize = { version = "1.9.2", default-features = false }
 # workspace with audits of their own, and an exact pin would keep their fixes from every program
 # that uses this crate.
 # 0.5.0 is released on GitHub and not on crates.io yet: until it is, it comes from its signed tag,
-# and this crate cannot be published. Its release takes `git` and `tag` out.
+# and this crate cannot be published there. The release on crates.io takes `git` and `tag` out.
 secret-protection-core = { version = "0.5.0", git = "https://github.com/hobby-eng/secret-protection-core", tag = "v0.5.0", optional = true }
 
 # The suite and the measuring program take the owned calls: without an allocator `cargo test`

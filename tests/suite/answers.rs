@@ -1,8 +1,8 @@
-//! An answer of a type of this crate that can mean that nothing was corrected, compared or found
-//! is not let go unseen: the compiler warns when a program drops one, `?` or no `?`. Each statement
-//! below expects that warning, and an expectation it does not meet is an error. The calls that
-//! answer a plain `bool` or `Option`, `agrees` and `CyclicWords::correct_word`, give no warning
-//! after a `?`.
+//! A `Redundancy`, `Correction`, `Plan`, `ShareReport`, `GroupReport` or `Written`, which can mean
+//! that nothing was corrected, compared or found, is not let go unseen: the compiler warns when a
+//! program drops one, `?` or no `?`. Each statement below expects that warning, and an expectation
+//! it does not meet is an error. The calls that answer a plain `bool` or `Option`, `agrees` and
+//! `CyclicWords::correct_word`, give no warning after a `?`.
 #![deny(unfulfilled_lint_expectations)]
 
 use crate::support::plain;

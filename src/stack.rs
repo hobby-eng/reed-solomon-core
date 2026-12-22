@@ -18,12 +18,13 @@ std::thread_local! {
     static CLEARING: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Runs `work`, then overwrites `protect::CLEARED_STACK_BYTES` of the calling thread's stack
-/// below the caller's frame, as `protect::with_cleared_stack` does, also when a panic unwinds out
-/// of `work` (an aborting one ends the program first); a fixed window, best effort; once,
-/// for the outermost such call on the thread. Inside strict work of the protection crate it clears
-/// nothing here: that crate wipes the stack the work runs on after it, whole on Unix and, on
-/// Windows, down to the margin a clearing leaves above the stack's end.
+/// Runs `work`, then overwrites `protect::CLEARED_STACK_BYTES` of the calling thread's stack below
+/// the caller's frame, as `protect::with_cleared_stack` does, also when a panic unwinds out of
+/// `work` (an aborting one ends the program first); a fixed window, best effort; once, for the
+/// outermost such call on the thread. Inside strict work of the protection crate that requires a
+/// guarantee, as this crate's does, it clears nothing here: that crate wipes the stack the work
+/// runs on after it, whole on Unix and, on Windows, down to the margin a clearing leaves above the
+/// stack's end.
 pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
     if CLEARING.with(Cell::get) || in_strict_work() {
         return work();
@@ -34,7 +35,7 @@ pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
     })
 }
 
-/// Whether strict work of the protection crate runs on this thread.
+/// Whether strict work of the protection crate that requires a guarantee runs on this thread.
 fn in_strict_work() -> bool {
     !crate::protect::strict_required().is_empty()
 }

@@ -8,7 +8,7 @@ Rust 1.100.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-4
 
 What the figure leaves out:
 
-- The build without `protect`, whose buffers lie in the allocator's memory (`src/buffer/heap.rs`). The same tests pass on it at every push; its lines are not measured.
+- The build without `protect`, whose buffers lie in the allocator's memory (`src/buffer/heap.rs`). At every push the tests that both builds have pass on it: the suite of the public interface, except its one test of protected pages, and the unit tests that do not need `protect`. The tests of the strict mode and `tests/secret_pages.rs` need `protect` and run only with it. The lines of this build are not measured.
 - The systems other than Linux for x86-64. The tests run on Linux for AArch64, macOS and Windows at every push, without a measurement of their lines.
 - The large fields of the field proof, which run before a release with `--ignored`; doctests; files under `tests/`; and the fuzz targets.
 

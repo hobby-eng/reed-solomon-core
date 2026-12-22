@@ -1,5 +1,5 @@
 //! Wrong symbols at unknown places: found and corrected within the bound, never called clean
-//! beyond it.
+//! with one more than it.
 
 use crate::support::{FIELDS, bytes, data, data_in, plain, set, symbols};
 use reed_solomon_core::{Code, CodeError, Correction, Field, Redundancy};
@@ -215,28 +215,32 @@ fn nothing_changes_unless_every_column_is_put_right() {
     let code = Code::new(Field::Gf256, 2).unwrap();
     let indexes = [0, 1, 2, 3, 4];
     let whole = shards_at(&code, 2, 4, 8, &indexes);
-    let mut shards = whole.clone();
-    // Column 0: one wrong symbol, which three spare shards find. Column 2: two, which they do not.
-    damage(Field::Gf256, &mut shards, 1, 0);
-    damage(Field::Gf256, &mut shards, 0, 2);
-    damage(Field::Gf256, &mut shards, 3, 2);
-    let received = shards.clone();
-    let found = correct(&code, &indexes, &mut shards);
-    if found == (Correction::Unresolved { columns: 1 }) {
-        assert_eq!(shards, received);
-    } else {
-        // Two wrong symbols of five may also sit one symbol from another code word.
-        assert!(matches!(found, Correction::Corrected(_)), "{found:?}");
+    for one in 0..5 {
+        for other in one + 1..5 {
+            let mut shards = whole.clone();
+            // Column 0: one wrong symbol, which three spare shards find. Column 2: two, which they
+            // do not. Two code words of five symbols with two data symbols differ in four at
+            // least, so no other code word is within one symbol of this column either.
+            damage(Field::Gf256, &mut shards, 1, 0);
+            damage(Field::Gf256, &mut shards, one, 2);
+            damage(Field::Gf256, &mut shards, other, 2);
+            let received = shards.clone();
+            assert_eq!(
+                correct(&code, &indexes, &mut shards),
+                Correction::Unresolved { columns: 1 },
+                "{one} {other}"
+            );
+            assert_eq!(shards, received, "{one} {other}");
+            // With the second column clean again, the first is corrected.
+            shards[one][2] = whole[one][2];
+            shards[other][2] = whole[other][2];
+            assert_eq!(
+                correct(&code, &indexes, &mut shards),
+                Correction::Corrected(vec![0, 1, 0, 0, 0])
+            );
+            assert_eq!(shards, whole);
+        }
     }
-    // With the second column clean again, the first is corrected.
-    let mut shards = received;
-    shards[0][2] = whole[0][2];
-    shards[3][2] = whole[3][2];
-    assert_eq!(
-        correct(&code, &indexes, &mut shards),
-        Correction::Corrected(vec![0, 1, 0, 0, 0])
-    );
-    assert_eq!(shards, whole);
 }
 
 #[test]

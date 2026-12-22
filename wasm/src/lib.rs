@@ -26,10 +26,10 @@ pub extern "C" fn known_answers() -> u32 {
     }
 }
 
-/// Six checks of a set of shards, two of them data: the parity shard, the data rebuilt from
-/// shards 1 and 2, a wrong shard refused, buffers that report no protection, as the browser gives
-/// none, and a wrong byte put right by a correction, whose decoder keeps its lists in the
-/// allocator's memory.
+/// Six checks of a set of shards, two of them data: the length of the parity shard, the data
+/// rebuilt from shards 1 and 2, a shard cut short refused, buffers that report no protection, as
+/// the browser gives none, and a wrong byte put right by a correction, whose decoder keeps its
+/// lists in the allocator's memory.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"
@@ -149,9 +149,10 @@ pub extern "C" fn pieces() -> u32 {
     passed + u32::from(code.join(&given, 6).err() == Some(CodeError::Length))
 }
 
-/// Four checks of Shamir's sharing in the field of AES: the secret of shares that `vsss-rs`
-/// wrote, a key shared with a digest and given back by two shares, a damaged share refused, and a
-/// share numbered 0 refused.
+/// Four checks of Shamir's sharing in the field of AES: the secret of three shares in the form
+/// `vsss-rs` writes, computed apart from it and from this crate (`HAND_SHARES` of
+/// tests/suite/shares.rs), a key shared with a digest and given back by two shares, a damaged share
+/// refused, and a share numbered 0 refused.
 #[expect(
     unsafe_code,
     reason = "Node finds the export by its name, which `no_mangle` keeps"

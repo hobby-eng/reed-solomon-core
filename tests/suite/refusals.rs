@@ -1,7 +1,7 @@
 //! Wrong requests are refused before anything is written.
 
 use crate::support::{FIELDS, data, data_in, pick, set};
-use reed_solomon_core::{COMPARED, Code, CodeError, Field, Redundancy};
+use reed_solomon_core::{COMPARED, Code, CodeError, Field, Redundancy, ShareCheck, Sharing};
 
 #[test]
 fn thresholds_outside_the_field_are_refused() {
@@ -13,6 +13,29 @@ fn thresholds_outside_the_field_are_refused() {
         Code::new(Field::Gf65536, 65_536).unwrap().field(),
         Field::Gf65536
     );
+}
+
+/// A code takes as many shards as the field has elements, a sharing one less, as the point 0 is
+/// the secret's: the text of the refusal says both.
+#[test]
+fn a_sharing_takes_one_shard_less_than_a_code() {
+    let code = |threshold| Code::new(Field::Gf256, threshold).err();
+    let sharing = |threshold| Sharing::new(Field::Gf256, threshold, ShareCheck::None).err();
+    let refused = Some(CodeError::Threshold);
+    assert_eq!(
+        [0, 1, 255, 256, 257].map(code),
+        [refused, None, None, None, refused]
+    );
+    assert_eq!(
+        [0, 1, 255, 256, 257].map(sharing),
+        [refused, None, None, refused, refused]
+    );
+    let text = CodeError::Threshold.to_string();
+    assert!(
+        text.contains("zero or above the field's number of shards"),
+        "{text}"
+    );
+    assert!(text.contains("less one for sharing"), "{text}");
 }
 
 #[test]

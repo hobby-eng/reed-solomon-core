@@ -144,7 +144,9 @@ impl<'g> CyclicWords<'g> {
         }
     }
 
-    /// Whether every word of `shards`, all `length` of them in their order, is a word of the code.
+    /// Whether every word of `shards` is a word of the code: one shard for each of the `length()`
+    /// places, in their order. Each symbol offset across the shards is one word, so shards of L
+    /// bytes hold L / `symbol_bytes` words.
     /// `syndromes` is room for the syndromes of a stripe of words, at least `parity` symbols, and
     /// the more room, the fewer stripes; it is wiped before the call returns, unless the call is
     /// refused. It stops at the first stripe with a word that is not of the code. Fails as

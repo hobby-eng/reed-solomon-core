@@ -36,23 +36,29 @@ pub enum ShareCheck {
     Digest,
 }
 
-/// What a set of shares says of itself.
+/// What a set of shares says of itself: a diagnosis, so that shares that do not agree are an answer
+/// here, [`ShareReport::Wrong`] or [`ShareReport::Unknown`], where [`Sharing::secret`] refuses them
+/// with [`CodeError::Check`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[must_use = "it says whether a share is wrong, or that nothing was compared"]
 pub enum ShareReport {
     /// Exactly `k` shares without a digest: there is nothing to compare them with.
     Unchecked,
-    /// The shares agree, and so does the digest they carry.
+    /// The shares agree, and so does the digest where they carry one. Without a digest, spare
+    /// shares were there to compare.
     Agree,
-    /// The shares at these places of the slice, in rising order, are wrong: without them the rest
-    /// agree. A digest lets one spare share name one wrong share; without it, two spares do.
+    /// Without the shares at these places of the slice, in rising order, the rest agree. They
+    /// are the wrong ones while at most one share is wrong for every two spares, or one with a
+    /// digest and a single spare. Where more are, as when holders change their shares together, a
+    /// right share can be named, with a digest too: a report proves nothing against a holder.
     Wrong(Vec<usize>),
     /// Some share is wrong, and the shares given do not tell which.
     Unknown,
 }
 
 /// Shamir's sharing of secrets with threshold `k` in a field: any `k` shares give the secret back,
-/// fewer tell nothing of it, provided the random bytes are uniformly random and known to no one.
+/// fewer tell nothing of it but its length, provided the random bytes are uniformly random and
+/// known to no one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sharing {
     code: Code,
@@ -121,6 +127,8 @@ impl Sharing {
     /// the other data shards, `threshold − 1` shares long, into a buffer of the crate, wiped
     /// afterwards; its bytes must be uniformly random and known to no one, as those of a
     /// cryptographic generator, and the highest byte of each symbol keeps the bits of the field.
+    /// `random` cannot answer that its generator failed: let it panic then, or drop every share,
+    /// as bytes it did not write are zeros, from which the shares tell the secret.
     /// Fails with [`CodeError::Index`] for a share numbered 0, which would be the secret, or one
     /// the field does not have, with [`CodeError::Count`] for fewer shares than the threshold,
     /// which could never be opened, with [`CodeError::Repeated`] for a number given twice, with
@@ -161,7 +169,9 @@ impl Sharing {
     /// The secret from any `threshold` or more shares, given as `(number, bytes)`. Every share
     /// given must agree with the first `threshold`, and the digest, when they carry one, with the
     /// secret; [`CodeError::Check`] if not, as some share is then wrong or from another set, and
-    /// [`Sharing::report`] names it where the shares allow. Fails also as [`Code::rebuild`] does.
+    /// [`Sharing::report`] names it where the shares allow. Fails also as [`Code::rebuild`] does,
+    /// with [`CodeError::Index`] for a share numbered 0, and with [`CodeError::Length`] for shares
+    /// shorter than the digest.
     pub fn secret(&self, shares: &[(u16, &[u8])]) -> Result<Buffer, CodeError> {
         crate::cleared(|| {
             let whole = self.open(shares)?;
@@ -213,7 +223,8 @@ impl Sharing {
     /// The code names wrong shares with two spare shares for each; with a digest, one spare share
     /// names one wrong share, as the others alone give the digest of their secret. To find it,
     /// `threshold + 1` shares with a digest are opened once without each of them; with more spare
-    /// shares the work is that of [`Code::plan`]. Fails as [`Code::rebuild`] does, with
+    /// shares the work is that of [`Code::plan`]. [`ShareReport::Wrong`] says when a right share
+    /// can be named. Fails as [`Code::rebuild`] does, with
     /// [`CodeError::Index`] for a share numbered 0, and with [`CodeError::Length`] for shares
     /// shorter than the digest.
     pub fn report(&self, shares: &[(u16, &[u8])]) -> Result<ShareReport, CodeError> {

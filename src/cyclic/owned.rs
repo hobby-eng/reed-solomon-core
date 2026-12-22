@@ -13,9 +13,10 @@ use alloc::vec::Vec;
 use core::ops::Deref;
 use zeroize::Zeroizing;
 
-/// A shortened systematic cyclic Reed–Solomon code: `data` shards, then `parity` more that hold
-/// the remainder of the data divided by Π (x + β^(first_root + i)), β = α^root_step, α = x. Each
-/// word is put right while `2e + s ≤ parity`. Unlike [`crate::Code`]'s, its shards have fixed
+/// A shortened systematic cyclic Reed–Solomon code: `data` shards, then `parity` more that hold the
+/// remainder of data(x) · x^parity divided by Π (x + β^(first_root + i)), β = α^root_step. α is the
+/// element written as the number 2, which is x in every field but the composite [`Field::Gf65536`].
+/// Each word is put right while `2e + s ≤ parity`. Unlike [`crate::Code`]'s, its shards have fixed
 /// places: a lost one is filled where it stands, and none can be added later. docs/API.md says
 /// which to choose; [`CyclicWords`] is the same code without an allocator.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,10 +29,10 @@ pub struct CyclicCode {
 impl CyclicCode {
     /// The code of `data` shards and `parity` more over `field`, with the roots β^(first_root + i)
     /// for i below `parity` and β = α^root_step. Fails with [`CodeError::Shape`] for no data or no
-    /// parity, for [`Field::Gf65536`] and for a binary field whose polynomial is not primitive,
-    /// where x does not generate the field, and for words longer than the order of β, where roots
-    /// or places would repeat; with [`CodeError::Memory`] when
-    /// the generator gets no memory.
+    /// parity, for a field that α, the element 2, does not generate, and for words longer than the
+    /// order of β, where roots or places would repeat; with [`CodeError::Memory`] when the
+    /// generator gets no memory. The element 2 is x in a binary field and generates it when the
+    /// polynomial is primitive. In [`Field::Gf65536`] it lies in the subfield GF(2^8).
     pub fn new(
         field: Field,
         data: usize,
@@ -136,9 +137,11 @@ impl CyclicCode {
         })
     }
 
-    /// Whether every word of `shards`, all `length` of them in their order, is a word of the code:
-    /// it stops at the first stripe of words that holds one that is not. Fails on another number
-    /// of shards, unequal lengths, a symbol outside the field, or without memory.
+    /// Whether every word of `shards` is a word of the code: one shard for each of the `length()`
+    /// places, in their order. Each symbol offset across the shards is one word, so shards of L
+    /// bytes hold L / `symbol_bytes` words. It stops at the first stripe of words that holds one
+    /// that is not. Fails on another number of shards, unequal lengths, a symbol outside the field,
+    /// or without memory.
     pub fn agrees(&self, shards: &[&[u8]]) -> Result<bool, CodeError> {
         crate::cleared(|| {
             let length = self.words().measured(shards, self.length())?;
@@ -147,11 +150,13 @@ impl CyclicCode {
         })
     }
 
-    /// Corrects the words of `shards`, all `length` of them in their order, in place: the shards at
-    /// the places `lost` are written anew, and wrong symbols elsewhere put right, while `2e + s ≤
-    /// parity` with `s` the lost shards. Either every word is put right or nothing changes; neither
-    /// pass keeps a list. Fails on another number of shards, unequal lengths, a lost place outside
-    /// the word, a symbol of a shard not lost outside the field, or without memory.
+    /// Corrects the words of `shards` in place: one shard for each of the `length()` places, in
+    /// their order. Each symbol offset across the shards is one word, so shards of L bytes hold L /
+    /// `symbol_bytes` words. The shards at the places `lost` are written anew, and wrong symbols
+    /// elsewhere put right, while `2e + s ≤ parity` with `s` the lost shards. Either every word is
+    /// put right or nothing changes; neither pass keeps a list. Fails on another number of shards,
+    /// unequal lengths, a lost place outside the word, a symbol of a shard not lost outside the
+    /// field, or without memory.
     pub fn correct(
         &self,
         shards: &mut [&mut [u8]],

@@ -1,9 +1,10 @@
 //! Words of the cyclic code in every field it takes, any roots, symbols changed or marked and
 //! whole shards lost, whatever they hold. Within `2e + s ≤ parity` a plan and a correction give
-//! the word back; what they change is a word of the code, a refusal or a word beyond the bound
-//! changes nothing, and other bytes in lost shards give the same answers. The code in the caller's
-//! memory encodes and checks as the one that allocates, a word in numbers as its column in bytes
-//! and as one word of bytes of any length, and puts each word right as its plan does.
+//! the word back; what they change is a word of the code, a refusal, or a word with no word of the
+//! code within the bound, changes nothing, and other bytes in lost shards give the same answers.
+//! The code in the caller's memory encodes and checks as the one that allocates, a word in numbers
+//! as its column in bytes and as one word of bytes of any length, and puts each word right as its
+//! plan does.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
