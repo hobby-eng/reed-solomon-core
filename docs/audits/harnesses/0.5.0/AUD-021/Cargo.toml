@@ -1,0 +1,21 @@
+[package]
+name = "aud021"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+protect = ["reed-solomon-core/protect"]
+
+[dependencies]
+reed-solomon-core = { path = "../../../../..", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.11.3", default-features = false, features = ["zeroize"] }
+
+[profile.release]
+overflow-checks = true
+debug-assertions = true
+
+[workspace]

@@ -1,0 +1,11 @@
+import { readFileSync, writeSync } from "node:fs";
+const { instance } = await WebAssembly.instantiate(readFileSync(process.argv[2]), {});
+const { memory, room, say } = instance.exports;
+const input = readFileSync(0);
+const at = room(input.length), lenAt = room(4);
+new Uint8Array(memory.buffer).set(input, at);
+const text = say(at, input.length, lenAt);
+const length = new DataView(memory.buffer).getUint32(lenAt, true);
+const out = Buffer.from(memory.buffer, text, length);
+let done = 0;
+while (done < out.length) done += writeSync(1, out, done);
