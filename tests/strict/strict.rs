@@ -371,7 +371,8 @@ fn a_set_is_written_and_rebuilt_in_protected_memory() {
     assert_eq!(rebuilt.data.as_slice(), data.as_bytes());
     assert!(rebuilt.data.is_locked());
     let mut out = Secret::zeroed(data.as_bytes().len());
-    set.rebuild_into(&mut out, None).unwrap();
+    let written = set.rebuild_into(&mut out, None).unwrap();
+    assert_eq!((written.digest, written.bare), (rebuilt.digest, 0));
     assert_eq!(out.as_bytes(), data.as_bytes());
     let lost = set.repair(0, None).unwrap();
     assert_eq!(lost.as_slice(), files[0].as_slice());

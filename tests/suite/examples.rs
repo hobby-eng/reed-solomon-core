@@ -130,8 +130,10 @@ fn a_set_too_large_for_memory_is_rebuilt_into_outputs() -> Result<(), Box<dyn st
 
     // The data goes straight into the output, a block at a time.
     let mut out = vec![0; usize::try_from(facts.data_len())?];
-    set.rebuild_into(&mut out, None)?;
+    let written = set.rebuild_into(&mut out, None)?;
     assert_eq!(out, data);
+    // Three files are just enough: no further one was there to compare a block with.
+    assert_eq!(written.bare, facts.blocks());
 
     // Two lost files in one pass, each into an output of its own.
     let length = usize::try_from(facts.file_len())?;

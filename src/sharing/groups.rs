@@ -44,6 +44,7 @@ impl core::fmt::Debug for GroupShares<'_> {
 /// What the shares of groups say of themselves: the report of each group on its members, in the
 /// order given, which groups gave their share, and the report of those shares on each other.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use = "it says whether a member or a group is wrong, or that nothing was compared"]
 pub struct GroupReport {
     /// The report of each group, or why its members gave no share.
     pub groups: Vec<Result<ShareReport, CodeError>>,

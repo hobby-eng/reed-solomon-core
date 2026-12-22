@@ -62,6 +62,7 @@ pub(crate) struct Record {
 
 /// What [`Code::plan`] or [`crate::CyclicCode::plan`] found. Nothing was changed.
 #[derive(Debug, PartialEq, Eq)]
+#[must_use = "a plan changes nothing: `apply` makes its changes, and there may be none that fit"]
 pub enum Plan {
     /// Exactly `threshold` shards and no mark: there is nothing to compare them with, and nothing
     /// was checked.

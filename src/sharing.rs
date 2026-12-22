@@ -38,6 +38,7 @@ pub enum ShareCheck {
 
 /// What a set of shares says of itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use = "it says whether a share is wrong, or that nothing was compared"]
 pub enum ShareReport {
     /// Exactly `k` shares without a digest: there is nothing to compare them with.
     Unchecked,

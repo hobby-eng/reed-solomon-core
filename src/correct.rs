@@ -28,6 +28,7 @@ pub(crate) const SYNDROME_BYTES: usize = 1 << 22;
 /// What [`Code::correct`] found, and [`crate::CyclicCode::correct`] too, under `2e + s ≤ parity`;
 /// its `Corrected` counts every lost position it wrote.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use = "it says whether the shards were put right, left as they were or not checked"]
 pub enum Correction {
     /// Exactly `threshold` shards were given: there is nothing to compare them with, and nothing
     /// was checked.

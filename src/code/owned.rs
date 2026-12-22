@@ -19,6 +19,7 @@ fn zeroed(count: usize) -> Result<Vec<u16>, CodeError> {
 
 /// What the shards beyond the threshold say about a set.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[must_use = "it says whether the shards agree, or that nothing was compared"]
 pub enum Redundancy {
     /// Exactly `threshold` shards were given: any such shards form a set, so there is nothing to
     /// compare them with.

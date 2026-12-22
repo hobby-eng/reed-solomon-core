@@ -178,7 +178,8 @@ impl<'g> CyclicWords<'g> {
 
     /// Puts one word right in place: `word` holds its `length` symbols, and those at the places
     /// `erased`, in rising order, are unreadable and never read. Returns how many places it wrote,
-    /// or `None`, the word unchanged, when no word of the code lies within `2e + s ≤ parity`.
+    /// or `None`, the word unchanged, when no word of the code lies within `2e + s ≤ parity`: look
+    /// at the answer, as the compiler does not warn of a dropped `Option`.
     /// `room` holds at least [`CyclicWords::room`] elements and is wiped before the call returns.
     /// Lengths, then marks, then symbols are refused, before anything is written, the room too.
     pub fn correct_word(

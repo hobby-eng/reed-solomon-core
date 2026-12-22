@@ -44,8 +44,10 @@ pub enum CodeError {
     /// or a symbol past the end of the shards; for the cyclic codes also erasures not in rising
     /// order and lost places outside the word.
     Mark,
-    /// A change that does not fit the shards: a place outside them, a symbol that no longer holds
-    /// what the change says was there, or a new value that is not an element of the field.
+    /// A plan made for other shards, another order of them or another code, or shards that changed
+    /// since: the list is bound to what it was made for. Also a change that does not fit the
+    /// shards: a place outside them, a symbol that does not hold what the change says was there,
+    /// or a new value that is not an element of the field.
     Changes,
     /// The system gave no memory for a shard to return, for a search, for a list of changes or,
     /// with the `protect` feature, for the bytes [`Sources::agrees`] compares.

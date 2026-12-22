@@ -98,6 +98,7 @@ impl fmt::Debug for Rebuilt {
 
 /// What a rebuild into the program's own output found; the data is in that output.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[must_use = "it says whether the data was compared with a digest or a further shard"]
 pub struct Written {
     /// Whether the SHA-256 of the data was compared with the one the files state.
     pub digest: DigestCheck,

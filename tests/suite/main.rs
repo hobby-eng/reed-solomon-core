@@ -9,6 +9,7 @@
     reason = "test code: a failed unwrap or index fails the test, as it should"
 )]
 
+mod answers;
 mod correction;
 mod cyclic;
 mod cyclic_words;
