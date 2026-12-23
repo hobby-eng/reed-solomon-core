@@ -52,7 +52,7 @@ zeroize = { version = "1.9.2", default-features = false }
 # The commit is one after 0.5.0, whose clearing of the stack leaves no second copy of what the work
 # captured and returned. Until a release has it, it comes from GitHub, and this crate can be neither
 # released nor published on crates.io. A release takes `git` and `rev` out, or names a tag.
-secret-protection-core = { version = "0.5.0", git = "https://github.com/hobby-eng/secret-protection-core", rev = "fc2b2c5c29ccc5b1b17f61f277a23f66993bf4fb", optional = true }
+secret-protection-core = { version = "0.5.0", git = "https://github.com/hobby-eng/secret-protection-core", rev = "c5e40ec7b57e4345ea271fc229e149706845c9ff", optional = true }
 
 # The suite and the measuring program take the owned calls: without an allocator `cargo test`
 # runs the unit tests and the self-test alone.
