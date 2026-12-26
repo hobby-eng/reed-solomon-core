@@ -4,8 +4,9 @@
 //! header of any shard, with a file written from them. Nothing panics, a refusal leaves the outputs
 //! as they were, data cut and joined back is the data, any `k` shares give the secret, also once it
 //! is shared anew or in groups, a sharing that could never be opened is refused, shares of any
-//! numbers and bytes are read without a fault and one numbered 0 is refused, a word put right is a
-//! word of the code, and a file that is written reads back as the header that wrote it.
+//! numbers and bytes are read without a fault and one numbered 0 is refused, a word damaged within
+//! the bound comes back and any word put right is a word of the code, and a file that is written
+//! reads back as the header that wrote it.
 #![no_main]
 #![allow(
     clippy::unwrap_used,
@@ -16,8 +17,8 @@
 
 use libfuzzer_sys::fuzz_target;
 use reed_solomon_core::{
-    Buffer, COMPARED, Code, CodeError, CyclicWords, Field, Group, GroupShares, Header, SetFacts,
-    ShardFile, ShareCheck, ShareReport, Sharing,
+    Buffer, COMPARED, Code, CodeError, CyclicWords, Field, FileError, Group, GroupShares, Header,
+    SetFacts, ShardFile, ShareCheck, ShareReport, Sharing,
 };
 
 /// The shares numbered `numbers`, as the calls that read them take them.
@@ -95,6 +96,81 @@ fn shared_anew_and_in_groups(
         sharing.share_groups(secret, &groups[1..], fill),
         Err(CodeError::Count)
     );
+}
+
+/// Whether the shards of one symbol each that `word` stands for agree.
+fn is_a_word(words: &CyclicWords<'_>, word: &[u16]) -> bool {
+    let width = words.field().symbol_bytes();
+    let shards: Vec<[u8; 2]> = word.iter().map(|symbol| symbol.to_be_bytes()).collect();
+    let shards: Vec<&[u8]> = shards.iter().map(|shard| &shard[2 - width..]).collect();
+    let mut room = vec![0; words.parity() * width];
+    words.agrees(&shards, &mut room).unwrap()
+}
+
+/// A word of the code whose symbols `next` marks as unreadable or makes wrong: it comes back while
+/// `2e + s` is within the bound, and beyond it what is written is a word of the code all the same.
+fn damaged_and_put_right(words: &CyclicWords<'_>, next: &mut dyn FnMut() -> usize) {
+    let order = words.field().order();
+    let mut whole: Vec<u16> = (0..words.data())
+        .map(|_| ((next() << 8 | next()) % order) as u16)
+        .collect();
+    let mut parity = vec![0; words.parity()];
+    words.encode_word(&whole, &mut parity).unwrap();
+    whole.extend(parity);
+    assert!(is_a_word(words, &whole));
+    let (mut word, mut erased, mut errors) = (whole.clone(), Vec::new(), 0);
+    for (place, symbol) in word.iter_mut().enumerate() {
+        match next() % 8 {
+            // Never read, so it may lie outside the field.
+            1 => {
+                erased.push(place);
+                *symbol = 0xEEEE;
+            }
+            2 => {
+                errors += 1;
+                *symbol ^= (1 + next() % (order - 1)) as u16;
+            }
+            _ => {}
+        }
+    }
+    let mut room = vec![0xEEEE; CyclicWords::room(words.parity())];
+    let written = words.correct_word(&mut word, &erased, &mut room).unwrap();
+    if 2 * errors + erased.len() <= words.parity() {
+        assert!(written.is_some() && word == whole);
+    } else {
+        assert!(written.is_none() || is_a_word(words, &word));
+    }
+}
+
+/// The file `header` makes of `shard`, where it makes one, reads back as that header, and is the
+/// file `Header::file` gives.
+fn written_and_read_back(header: &Header, shard: &[u8], out: &mut [u8]) -> Result<(), FileError> {
+    header.file_into(shard, out)?;
+    let read = ShardFile::read(out).unwrap();
+    assert_eq!(read.header(), header);
+    assert_eq!(*header.file(shard).unwrap(), *out);
+    Ok(())
+}
+
+/// A small set of any threshold up to 8, block length and data, in a field that shard files have:
+/// each file is written, as its lengths are the ones the facts state.
+fn small_set_written(field: Field, next: &mut dyn FnMut() -> usize) {
+    let data_len = next() % 65;
+    let block_len = ((1 + next() % 16) * field.symbol_bytes()) as u32;
+    let digest = next().is_multiple_of(2).then(|| [next() as u8; 32]);
+    let facts = SetFacts::new(
+        field,
+        b"set",
+        1 + next() % 8,
+        data_len as u64,
+        block_len,
+        digest,
+    );
+    let header = Header::new(facts.unwrap(), next() as u16).unwrap();
+    let facts = header.set();
+    let shard: Vec<u8> = (0..facts.shard_len()).map(|_| next() as u8).collect();
+    let mut out = vec![0xEE; usize::try_from(facts.file_len()).unwrap()];
+    written_and_read_back(&header, &shard, &mut out).unwrap();
 }
 
 fuzz_target!(|bytes: &[u8]| {
@@ -246,8 +322,9 @@ fuzz_target!(|bytes: &[u8]| {
     }
 
     // The cyclic code over memory the caller gives, with any shape, lengths, places and bytes.
-    let mut generator = vec![0; next() % 12];
     let (data, parity) = (next() % 10, next() % 10);
+    // Mostly of the length the parity asks for: any other is refused.
+    let mut generator = vec![0; [next() % 12, parity + 1][(next() % 4).min(1)]];
     let (first, step) = ((next() << 8 | next()) as u32, (next() << 8 | next()) as u32);
     if let Ok(words) = CyclicWords::new(field, data, parity, first, step, &mut generator) {
         let shards: Vec<Vec<u8>> = (0..next() % 20).map(|_| list(&mut next, 16)).collect();
@@ -272,23 +349,22 @@ fuzz_target!(|bytes: &[u8]| {
             Ok(written) => {
                 assert!(room.iter().all(|&element| element == 0));
                 assert!(written.is_some() || word == before);
-                // What it leaves is a word of the code: shards of one symbol each agree.
-                let width = field.symbol_bytes();
-                let one = |&symbol: &u16| symbol.to_be_bytes()[2 - width..].to_vec();
-                let shards: Vec<Vec<u8>> = word.iter().map(one).collect();
-                let shards: Vec<&[u8]> = shards.iter().map(Vec::as_slice).collect();
-                let mut room = vec![0; parity * width];
-                let agrees = words.agrees(&shards, &mut room);
-                assert!(written.is_none() || agrees == Ok(true));
+                assert!(written.is_none() || is_a_word(&words, &word));
             }
             Err(_) => assert_eq!(word, before),
         }
+        damaged_and_put_right(&words, &mut next);
     }
 
-    // The facts of a set with any numbers, and the file of any shard written from them.
+    // The facts of a set with any numbers, and the file of any shard written from them; first of a
+    // small set, whose files are written.
+    if matches!(field, Field::Gf256 | Field::Gf65536) {
+        small_set_written(field, &mut next);
+    }
     let id = list(&mut next, 40);
-    let threshold = next() % 300;
-    let data_len = (next() << 16 | next() << 8 | next()) as u64;
+    // Thresholds past what either field allows, and data lengths of any size.
+    let threshold = (next() << 16 | next() << 8 | next()) >> (next() % 24);
+    let data_len = (0..8).fold(0, |length, _| length << 8 | next() as u64) >> (next() % 64);
     let block_len = (next() << 8 | next()) as u32 * width as u32;
     let digest = (next() % 2 == 0).then(|| [next() as u8; 32]);
     let Ok(facts) = SetFacts::new(field, &id, threshold, data_len, block_len, digest) else {
@@ -307,9 +383,5 @@ fuzz_target!(|bytes: &[u8]| {
     };
     let shard = list(&mut next, 255);
     let mut out = vec![0; next() % 512];
-    if header.file_into(&shard, &mut out).is_ok() {
-        let read = ShardFile::read(&out).unwrap();
-        assert_eq!(read.header(), &header);
-        assert_eq!(*header.file(&shard).unwrap(), *out);
-    }
+    let _ = written_and_read_back(&header, &shard, &mut out);
 });

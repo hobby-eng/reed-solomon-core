@@ -127,7 +127,7 @@ fn every_degree_rebuilds_corrects_and_plans_a_set() {
                 assert_eq!(back, data, "{degree} {first} {second}");
             }
         }
-        // One wrong symbol is found and put right; with a mark, a second gap costs one more.
+        // One wrong symbol is found and put right.
         let mut read = set.clone();
         read[n - 1][width] ^= 1;
         let mut given: Vec<(u16, &mut [u8])> = targets
@@ -141,21 +141,30 @@ fn every_degree_rebuilds_corrects_and_plans_a_set() {
             "{degree} {found:?}"
         );
         assert_eq!(read, set);
+        // A plan names a wrong symbol and a marked one, each with the value it takes: made, the
+        // changes give the set back.
+        read[n - 1][3 * width - 1] ^= 1;
+        read[0][2 * width - 1] ^= 1;
         let shards: Vec<(u16, &[u8])> = targets
             .iter()
             .copied()
-            .zip(set.iter().map(|shard| shard.as_slice()))
+            .zip(read.iter().map(|shard| shard.as_slice()))
             .collect();
-        let plan = code
-            .plan(
-                &shards,
-                &[Mark {
-                    shard: 0,
-                    symbol: 1,
-                }],
-            )
-            .unwrap();
-        assert!(matches!(plan, Plan::Changes(ref changes) if changes.len() == 1));
+        let mark = Mark {
+            shard: 0,
+            symbol: 1,
+        };
+        let Plan::Changes(changes) = code.plan(&shards, &[mark]).unwrap() else {
+            panic!("degree {degree}: one error in one column, one mark in another")
+        };
+        assert_eq!(changes.len(), 2, "{degree}");
+        let mut given: Vec<(u16, &mut [u8])> = targets
+            .iter()
+            .copied()
+            .zip(read.iter_mut().map(|shard| shard.as_mut_slice()))
+            .collect();
+        code.apply(&mut given, &changes).unwrap();
+        assert_eq!(read, set, "{degree}");
     }
 }
 
