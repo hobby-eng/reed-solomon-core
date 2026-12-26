@@ -49,10 +49,11 @@ zeroize = { version = "1.9.2", default-features = false }
 # The strict mode rests on it, yet it is not pinned exactly: its patch releases come from the same
 # workspace with audits of their own, and an exact pin would keep their fixes from every program
 # that uses this crate.
-# The commit is one after 0.5.0, whose clearing of the stack leaves no second copy of what the work
-# captured and returned. Until a release has it, it comes from GitHub, and this crate can be neither
-# released nor published on crates.io. A release takes `git` and `rev` out, or names a tag.
-secret-protection-core = { version = "0.5.0", git = "https://github.com/hobby-eng/secret-protection-core", rev = "c5e40ec7b57e4345ea271fc229e149706845c9ff", optional = true }
+# 0.5.0 is released on GitHub and not on crates.io yet: until it is, it comes from its signed tag,
+# and this crate cannot be published there. The release on crates.io takes `git` and `tag` out.
+# The tag moved on 2026-12-26 from a first 0.5.0, which could take the memory of another thread on
+# Linux: the lockfiles have to name the commit b2abcd0.
+secret-protection-core = { version = "0.5.0", git = "https://github.com/hobby-eng/secret-protection-core", tag = "v0.5.0", optional = true }
 
 # The suite and the measuring program take the owned calls: without an allocator `cargo test`
 # runs the unit tests and the self-test alone.

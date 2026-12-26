@@ -188,7 +188,7 @@ dependencies = [
 [[package]]
 name = "secret-protection-core"
 version = "0.5.0"
-source = "git+https://github.com/hobby-eng/secret-protection-core?rev=c5e40ec7b57e4345ea271fc229e149706845c9ff#c5e40ec7b57e4345ea271fc229e149706845c9ff"
+source = "git+https://github.com/hobby-eng/secret-protection-core?tag=v0.5.0#b2abcd0d8373de7e061706266794f00471ec3678"
 dependencies = [
  "landlock",
  "libc",
