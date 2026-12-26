@@ -5,8 +5,8 @@
 use core::cell::Cell;
 
 std::thread_local! {
-    /// Whether a call that clears the stack is running on this thread: the calls it makes in turn
-    /// leave the clearing to it.
+    /// Whether the clearing of this thread's stack is left to a call further out: one that clears
+    /// it at its end, or a strict call, whose whole stack the protection crate wipes.
     #[cfg_attr(
         target_os = "android",
         allow(
@@ -21,19 +21,24 @@ std::thread_local! {
 /// Runs `work`, then overwrites `protect::CLEARED_STACK_BYTES` of the calling thread's stack below
 /// the caller's frame, as `protect::with_cleared_stack` does, also when a panic unwinds out of
 /// `work` (an aborting one ends the program first); a fixed window, best effort; once, for the
-/// outermost such call on the thread. Inside strict work of the protection crate that requires a
-/// guarantee, as this crate's does, it clears nothing here: that crate wipes the stack the work
-/// runs on after it, whole on Unix and, on Windows, down to the margin a clearing leaves above the
-/// stack's end.
+/// outermost such call on the thread, and not at all inside a strict call ([`left_to_the_end`]).
 #[inline(always)]
 pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
-    if CLEARING.with(Cell::get) || in_strict_work() {
+    if CLEARING.with(Cell::get) {
         return work();
     }
-    crate::protect::with_cleared_stack(|| {
-        let _inside = Inside::enter();
-        work()
-    })
+    crate::protect::with_cleared_stack(|| left_to_the_end(work))
+}
+
+/// Runs `work`, whose calls of this crate on this thread clear nothing: what called this clears
+/// the stack after it. For a strict call that is the protection crate, which wipes the stack it
+/// ran on, whole on Unix and, on Windows, down to the margin a clearing leaves above the stack's
+/// end. The mark is this crate's own, as asking that crate whether strict work runs
+/// (`protect::strict_required`) takes a list from the heap, and a full heap would end the program.
+#[inline(always)]
+pub(crate) fn left_to_the_end<T>(work: impl FnOnce() -> T) -> T {
+    let _inside = Inside::enter();
+    work()
 }
 
 /// Runs `work`, whose calls of this crate on this thread leave the clearing of the stack to its
@@ -46,31 +51,26 @@ pub(crate) fn cleared<T>(work: impl FnOnce() -> T) -> T {
 /// do elsewhere. What `work` captures by value and returns leaves no second copy in the frames of
 /// this call, in an optimized build, but the caller's own frames keep theirs, so capture secrets by
 /// reference and write results into a buffer.
-/// Inside strict work of the protection crate that requires a guarantee nothing is cleared here:
-/// that crate wipes the stack the work runs on after it, as it does for this crate's strict calls.
+/// A strict call in `work` clears nothing here: it runs on a stack of its own, wiped after each such
+/// call, or, inside a program's own strict work that asks as much, on the stack of that work.
 #[inline(always)]
 pub fn clear_stack_once<T>(work: impl FnOnce() -> T) -> T {
     cleared(work)
 }
 
-/// Whether strict work of the protection crate that requires a guarantee runs on this thread.
-fn in_strict_work() -> bool {
-    !crate::protect::strict_required().is_empty()
-}
-
-/// Marks the thread as clearing for as long as it lives, through a panic too.
-struct Inside;
+/// Marks the thread for as long as it lives, through a panic too, and gives back the mark that was
+/// there before: a strict call can run inside a scope on the same thread.
+struct Inside(bool);
 
 impl Inside {
     fn enter() -> Self {
-        CLEARING.with(|clearing| clearing.set(true));
-        Self
+        Self(CLEARING.with(|clearing| clearing.replace(true)))
     }
 }
 
 impl Drop for Inside {
     fn drop(&mut self) {
-        CLEARING.with(|clearing| clearing.set(false));
+        CLEARING.with(|clearing| clearing.set(self.0));
     }
 }
 
@@ -103,6 +103,41 @@ mod tests {
             assert!(CLEARING.with(Cell::get));
         });
         assert!(!CLEARING.with(Cell::get));
+    }
+
+    /// The calls inside a strict one leave the clearing to the stack it runs on, which is wiped
+    /// after it, and the mark goes with the strict call: a program's own strict work goes on
+    /// without it, and a scope around a strict call keeps its own.
+    #[cfg(any(unix, windows))]
+    #[test]
+    fn a_strict_call_leaves_the_clearing_to_its_stack() {
+        use crate::buffer::Shortfall;
+        use crate::protect::{Guarantee, StrictError, strict};
+        let marked = || CLEARING.with(Cell::get);
+        // A system that protects no such stack here refuses, and there is nothing to look at.
+        let given = |answer: Result<bool, Shortfall>| match answer {
+            Ok(inside) => assert!(inside),
+            Err(refused) => assert_eq!(refused, Shortfall::Unprotected),
+        };
+        given(crate::strict::run(marked));
+        assert!(!marked());
+        clear_stack_once(|| {
+            given(crate::strict::run(marked));
+            assert!(marked());
+        });
+        assert!(!marked());
+        // Strict work that asks as much as a strict call: the call runs where it is, on this thread.
+        let asked = [
+            Guarantee::Locked,
+            Guarantee::OutOfDumps,
+            Guarantee::OutOfChildren,
+        ];
+        let own = strict(&asked, 512 << 10, || {
+            assert!(!marked() && cleared(marked) && !marked());
+            given(crate::strict::run(marked));
+            assert!(!marked());
+        });
+        assert!(matches!(own, Ok(()) | Err(StrictError::NotGuaranteed(_))));
     }
 
     /// What the work left on the stack below the caller is gone after the call. Work left

@@ -76,6 +76,13 @@ path = "tests/secret_pages.rs"
 harness = false
 required-features = ["protect"]
 
+# Every strict call on a heap that refuses, by an allocator of the program's own.
+[[test]]
+name = "full_heap"
+path = "tests/full_heap.rs"
+harness = false
+required-features = ["protect"]
+
 [[example]]
 name = "measure"
 required-features = ["alloc"]
@@ -92,7 +99,8 @@ required-features = ["alloc"]
 reed-solomon-erasure = { version = "=6.0.0", default-features = false }
 
 [lints.rust]
-unsafe_code = "forbid"
+# The library forbids it in src/lib.rs; the allocator of tests/full_heap alone allows it.
+unsafe_code = "deny"
 missing_docs = "deny"
 unreachable_pub = "deny"
 

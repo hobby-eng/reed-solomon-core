@@ -48,7 +48,7 @@ pub(crate) fn run<R: Send>(work: impl FnOnce() -> R + Send) -> Result<R, Shortfa
     #[cfg(any(unix, windows))]
     {
         use crate::protect::{StackError, StrictError, strict};
-        match strict(REQUIRED, STACK, work) {
+        match strict(REQUIRED, STACK, || crate::stack::left_to_the_end(work)) {
             Ok(value) => Ok(value),
             Err(StrictError::Stack(StackError::System(_) | StackError::Size)) => {
                 Err(Shortfall::Memory)

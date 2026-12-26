@@ -55,7 +55,8 @@ files (`pile`, `set`, `writing`), with the vote that names the files that differ
 (`set/vote`); `tests/strict/` the strict mode, in a test process of its own whose lock limit
 no other test uses up, with every strict call under a spent limit in `lock_limit.rs`;
 `tests/shared/` the test data both test programs draw; `tests/secret_pages.rs` a program of one thread, with no test harness,
-whose buffers lie in Linux's secret memory; `tests/suite/` the tests against an independent implementation, over every choice
+whose buffers lie in Linux's secret memory; `tests/full_heap.rs` a program with an allocator that
+refuses, the one place of `unsafe`, where every strict call answers `Memory`; `tests/suite/` the tests against an independent implementation, over every choice
 of shards, of shard files written apart and damaged, and of sets put together from their files.
 Keep `docs/API.md` in sync with public Rust calls and their contracts. Update
 `docs/TECHNICAL.md` when the algorithms, file format or implementation guarantees change.
