@@ -4,7 +4,7 @@ On 2026-12-22 UTC the tests of version 0.5.0 covered **97.86%** of the source li
 
 ## Measurement
 
-Rust 1.100.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-48-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source, run with two test threads, is version 0.5.0 as committed in `64a27f5b3a04647e7c3b43f30b2bf0f7ab00bdd3`, but for comments and the text of one self-test name, which changed after the run; the SHA-256 fingerprint of the inputs measured is `fc3432c8d1908750110dd71943c4464d93cd28cfa3bbd8a23ee5f1b86dd7b4a9`. The commits after it change documents only.
+Rust 1.100.1 and cargo-llvm-cov 0.9.1 measured the Linux build on kernel 7.0.0-48-generic, x86-64, with the `protect` feature, which is the default: the buffers lie in protected pages. The measured source, run with two test threads, is version 0.5.0 as committed in `64a27f5b3a04647e7c3b43f30b2bf0f7ab00bdd3`, but for comments and the text of one self-test name, which changed after the run; the SHA-256 fingerprint of the inputs measured is `fc3432c8d1908750110dd71943c4464d93cd28cfa3bbd8a23ee5f1b86dd7b4a9`. The commits after it, up to the tag `v0.5.0`, change documents only; the code changed since is not measured.
 
 What the figure leaves out:
 

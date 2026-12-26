@@ -31,9 +31,9 @@ protect = ["alloc", "dep:secret-protection-core"]
 # patch releases of these crates and their fixes, with the versions its other dependencies need.
 # Cargo.lock holds the versions the tests ran with. A program shares one copy of
 # secret-protection-core with this crate only when it takes it from the same source, now that
-# repository on GitHub by the same `rev`, all 40 digits of it: from crates.io, a path, a branch, a
-# tag or a shorter `rev`, even of the same commit, or of another 0.x line, it is a second copy, whose
-# types this crate does not take. `reed_solomon_core::protect` is always the copy this crate uses.
+# repository on GitHub by the same tag: from crates.io, a path, a branch or a `rev`, even of the same
+# commit, or of another 0.x line, it is a second copy, whose types this crate does not take.
+# `reed_solomon_core::protect` is always the copy this crate uses.
 # SHA-256: of the data, computed when a set is written and compared when it is rebuilt; of a shared
 # secret; and of the shards a plan is made for. RustCrypto, without its default features: no
 # allocation, no OID tables; its state is wiped when dropped.
