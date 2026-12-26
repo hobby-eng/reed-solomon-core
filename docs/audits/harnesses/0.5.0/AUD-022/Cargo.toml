@@ -1,0 +1,29 @@
+[package]
+name = "aud022"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+protect = ["reed-solomon-core/protect", "dep:libc"]
+
+[dependencies]
+reed-solomon-core = { path = "../../../../..", default-features = false, features = ["alloc"] }
+libc = { version = "0.2.192", optional = true }
+
+[[bin]]
+name = "refused"
+required-features = ["protect"]
+
+[[bin]]
+name = "limit"
+required-features = ["protect"]
+
+[profile.release]
+overflow-checks = true
+debug-assertions = true
+
+[workspace]
