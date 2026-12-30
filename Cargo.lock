@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "reed-solomon-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "reed-solomon-erasure",
  "secret-protection-core",

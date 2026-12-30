@@ -20,11 +20,11 @@ The Rust examples use the default features. Each snippet can be run in a functio
 
 ## Add the dependency
 
-The crate uses Rust 2024 and requires Rust 1.100 or later. This guide describes version 0.5.0, which is released on GitHub and is not on crates.io yet, as secret-protection-core 0.5.0 is not there either: take it by its signed tag. crates.io has 0.4.0, whose own guide is in the [tag `v0.4.0`](https://github.com/hobby-eng/reed-solomon-core/blob/v0.4.0/docs/API.md). For a sibling checkout, use `{ path = "../reed-solomon-core" }`.
+The crate uses Rust 2024 and requires Rust 1.100 or later. This guide describes version 0.5.1, which is released on GitHub and is not on crates.io yet, as secret-protection-core 0.5.0 is not there either: take it by its signed tag. crates.io has 0.4.0, whose own guide is in the [tag `v0.4.0`](https://github.com/hobby-eng/reed-solomon-core/blob/v0.4.0/docs/API.md). For a sibling checkout, use `{ path = "../reed-solomon-core" }`.
 
 ```toml
 [dependencies]
-reed-solomon-core = { git = "https://github.com/hobby-eng/reed-solomon-core", tag = "v0.5.0" }
+reed-solomon-core = { git = "https://github.com/hobby-eng/reed-solomon-core", tag = "v0.5.1" }
 ```
 
 A program that already uses version 0.5.0 has to run `cargo update secret-protection-core` once as well. That dependency was released again on 2026-12-30 under the same version and tag; a `Cargo.lock` that names the earlier commit keeps it, and this version does not compile with it.
@@ -33,9 +33,9 @@ The default feature, `protect`, enables `alloc` and the standard library; with i
 
 ### Verify a release package
 
-Release 0.5.0 on GitHub is its signed tag, without a package: Cargo makes one only when crates.io has every dependency. In a clone, `git verify-tag v0.5.0` checks the tag, with the SSH key you trust for it in Git's `gpg.ssh.allowedSignersFile`.
+Releases 0.5.0 and 0.5.1 on GitHub are their signed tags, without a package: Cargo makes one only when crates.io has every dependency. In a clone, `git verify-tag v0.5.1` checks the tag, with the SSH key you trust for it in Git's `gpg.ssh.allowedSignersFile`.
 
-The releases before it ship with a detached OpenPGP signature on the crate and a signed checksum manifest. The packages on crates.io, which has them from 0.2.0 on, are the same files, with the same SHA-256. With the release signing key in your keyring, run `gpg --verify reed-solomon-core-<version>.crate.asc reed-solomon-core-<version>.crate` from the download directory. [Releases](https://github.com/hobby-eng/reed-solomon-core/releases).
+The releases before them ship with a detached OpenPGP signature on the crate and a signed checksum manifest. The packages on crates.io, which has them from 0.2.0 on, are the same files, with the same SHA-256. With the release signing key in your keyring, run `gpg --verify reed-solomon-core-<version>.crate.asc reed-solomon-core-<version>.crate` from the download directory. [Releases](https://github.com/hobby-eng/reed-solomon-core/releases).
 
 For tags built by the release provenance workflow, run the following in a checkout of this repository. Set `tag` to the release tag and `archive` to the exact `.crate` file you want to verify. To fetch the workflow's copy, use `gh run download "$run_id" -n release-package` with the run ID for that tag. GitHub checks the digest of that file against the attestation for the packaging workflow, tag and commit.
 
@@ -754,7 +754,7 @@ Requires `alloc`. Bytes of data the crate made, wiped when dropped: a shard, a s
 
 ### clear_stack_once
 
-Requires `protect`; not in the tag `v0.5.0`. Runs `work`, whose calls of this crate on this thread leave the clearing of the stack to its end: for many small calls, each of which would otherwise overwrite 128 KiB when it returns. Measured on three stripes of 32 bytes, each `Sources::build` takes about 8 µs on the main thread of the measuring machine and 6 µs on another thread, and about 0.4 µs in a scope on either.
+Requires `protect`; since 0.5.1. Runs `work`, whose calls of this crate on this thread leave the clearing of the stack to its end: for many small calls, each of which would otherwise overwrite 128 KiB when it returns. Measured on three stripes of 32 bytes, each `Sources::build` takes about 8 µs on the main thread of the measuring machine and 6 µs on another thread, and about 0.4 µs in a scope on either.
 
 `clear_stack_once<T>(work: impl FnOnce() -> T) -> T`
 

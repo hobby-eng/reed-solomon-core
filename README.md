@@ -76,7 +76,7 @@ The crate requires Rust 1.100 or later. The default `protect` feature requests O
 
 ## Verification
 
-Version 0.5.0 covered **97.86%** (6,685 of 6,831) of measured source lines on Linux x86-64 with default features, across unit, public-interface and strict-mode tests. The crate also includes a known-answer self-test. [Test coverage and measurement](docs/COVERAGE.md).
+Version 0.5.1 covered **98.22%** (6,746 of 6,868) of measured source lines on Linux x86-64 with default features, across unit, public-interface and strict-mode tests. The crate also includes a known-answer self-test. [Test coverage and measurement](docs/COVERAGE.md).
 
 ## License
 

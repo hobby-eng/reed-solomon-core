@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 — 2026-12-30
 
 - secret-protection-core 0.5.0 as released again on 2026-12-30, whose changes `reed_solomon_core::protect` passes on. That release replaces the 0.5.0 of 2026-12-22 and that of 2026-12-26 under the same version and the same signed tag, which now names the commit `ba299ff03e743a0192df339000dda043a4789e0e`. A program whose `Cargo.lock` has an earlier one keeps it until `cargo update secret-protection-core`, and this version does not compile with it. Until 0.5.0 is on crates.io it comes from that tag on GitHub, and this crate cannot be published there; a program that takes the protection crate too shares the copy only when it names the same repository and tag. The additions are for programs, such as `protect::StandardInput`, `protect::SaveOptions` and `protect::hibernation_possible`. These of its fixes change what this crate does with `protect`:
   - On Linux on x86-64 and AArch64, making a buffer could take away memory that the system had just given to another thread, so that the program crashed or lost data. It took a process whose buffers lie in the kernel's secret memory, more of them than the lock limit allows (`ulimit -l`) and another thread that asked for memory at the same moment. The versions 0.3.0 to 0.5.0 have this error with `protect`, and 0.5.0 loses it with that `cargo update`; the buffers of 0.1.0 and 0.2.0 never lay in that memory, while a `protect::Secret` that a program made did.

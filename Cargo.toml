@@ -1,6 +1,6 @@
 [package]
 name = "reed-solomon-core"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2024"
 rust-version = "1.100"
 description = "Reed-Solomon coding for sets of shards: any k of n rebuild the data; repair, extend, check and correct a set; Shamir's sharing of a secret"

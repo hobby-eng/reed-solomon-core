@@ -120,7 +120,7 @@ dependencies = [
 
 [[package]]
 name = "reed-solomon-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "secret-protection-core",
  "sha2",
