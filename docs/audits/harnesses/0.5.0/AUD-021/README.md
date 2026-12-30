@@ -27,4 +27,4 @@ wasm=target/aud021/wasm32-unknown-unknown/release/aud021.wasm
 | the same with `strict-` before each case but `leaky`, also `strict-panic` and `strict-reshare` | The same for strict calls | Exit 0 |
 | `target/aud021/release/residue leaky none share secret report files rebuild plan` | Finding DOC003: the same without `protect` | Exit 1: `secret` and `rebuild` leave the secret on the stack, and `files` a piece of it. The documents say so |
 
-`residue` starts itself as a child and reads the child's memory through `/proc`. With `threads-` before a case the child has a second thread, and its buffers lie in ordinary pages instead of the kernel's secret memory.
+`residue` starts itself as a child and reads the child's memory through `/proc`. With `threads-` before a case the child has a second thread, and its buffers lie in ordinary pages instead of the kernel's secret memory. The calls themselves run on the main thread. The program skips a mapping whole when it cannot read a page of it, as the guard page of a thread's stack, so it does not search the stack of any other thread; such mappings are counted as unreadable.

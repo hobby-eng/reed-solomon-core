@@ -1,0 +1,2994 @@
+{
+  "schemaVersion": 1,
+  "version": "0.5.1",
+  "releaseCommit": null,
+  "rounds": [
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-023",
+      "auditNumber": 23,
+      "date": "2026-12-30",
+      "title": "The unreleased tree with secret-protection-core 0.5.0 of 2026-12-30",
+      "reviewer": {
+        "name": "Claude",
+        "model": "claude-opus-5-6",
+        "reasoningEffort": null
+      },
+      "reviewerPhases": [
+        {
+          "name": "Coordinator",
+          "model": "claude-opus-5-6",
+          "reasoningEffort": null,
+          "scope": "The snapshot, the runs, the repetition of each reader's finding and this record; wrote the change under review"
+        },
+        {
+          "name": "Reader A",
+          "model": "claude-opus-5-6",
+          "reasoningEffort": null,
+          "scope": "Arithmetic, codes, corrections, cyclic words and sharing"
+        },
+        {
+          "name": "Reader B",
+          "model": "claude-opus-5-6",
+          "reasoningEffort": null,
+          "scope": "Secrets in memory, the strict mode, the clearing, the use of secret-protection-core and the fix of AUD-022-API001"
+        },
+        {
+          "name": "Reader C",
+          "model": "claude-opus-5-6",
+          "reasoningEffort": null,
+          "scope": "Shard files, sets, the vote, hostile input and the fuzz targets"
+        },
+        {
+          "name": "Reader D",
+          "model": "claude-opus-5-6",
+          "reasoningEffort": null,
+          "scope": "Documents, records, manifests, lockfiles, workflows and the workspace's rules"
+        }
+      ],
+      "snapshot": {
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01",
+        "workingTree": {
+          "state": "17 changed files, not committed",
+          "diffSha256": "ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16"
+        },
+        "tree": "9e96c2e8e169ee5dbd6d5d0e006dbfbfe45da44d",
+        "sourceFingerprint": "843c337ede2c51a1bd2e1c083b26fce88483fc63d46341d263eef7f398adb9e1",
+        "tracked": 263,
+        "secretProtectionCore": "ba299ff03e743a0192df339000dda043a4789e0e"
+      },
+      "scope": "The whole tree by version 2 of the audit procedure, with the checks of timing, compiled code, secrets left in memory, refused allocations and mutation that AUD-021 took from version 3. New since AUD-022 are its fixes and secret-protection-core `ba299ff` in place of `b2abcd0`. Each reader worked alone, wrote programs of their own and none of the code; the coordinator repeated or read each finding before taking it. No coverage was measured.",
+      "checks": [
+        {
+          "checkId": "CHECK-SEC-001",
+          "category": "SEC",
+          "logicalGroup": "Threat model and secret ownership",
+          "outcome": "passed",
+          "evidence": "Secrets, their owners and the caller's part traced through buffers, lists, decoders, sharing and files. With `protect` and in strict calls no piece of a secret was found in the memory of the process after 35 kinds of calls, nor after 20 combinations of scopes, panics and living threads by a program of reader B; without `protect` a copy stays on the stack, as the documents say.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-002",
+          "category": "SEC",
+          "logicalGroup": "Secret Vault, CSP, sandbox, and transport",
+          "outcome": "not-applicable",
+          "evidence": "No vault, browser page or transport of secrets: a library.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-003",
+          "category": "SEC",
+          "logicalGroup": "Network egress and secret guards",
+          "outcome": "not-applicable",
+          "evidence": "The crate and its dependencies open no socket.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-004",
+          "category": "SEC",
+          "logicalGroup": "Randomness, encryption, and authentication",
+          "outcome": "passed",
+          "evidence": "The random bytes of sharing come from the caller, who must supply them uniformly random. The digest is domain-separated and has no key, as stated.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-005",
+          "category": "SEC",
+          "logicalGroup": "Secret lifecycle and exceptional paths",
+          "outcome": "passed",
+          "evidence": "Errors, panics and refused allocations followed to the wipe. Every allocation refused in turn, in ordinary and in strict calls: an error each time, and no output left half written.",
+          "findings": [
+            "AUD-023-ARC002"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-006",
+          "category": "SEC",
+          "logicalGroup": "Browser injection, persistence, and sensitive APIs",
+          "outcome": "not-applicable",
+          "evidence": "No browser surface; wasm/ is a test program.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-007",
+          "category": "SEC",
+          "logicalGroup": "Read-only guarantees and availability bounds",
+          "outcome": "passed",
+          "evidence": "`vote_work` was never exceeded in 200,000 hostile piles on x86-64 and 100,000 in WebAssembly; the slowest took 2.5 ms. A full heap no longer ends a strict call.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-008",
+          "category": "SEC",
+          "logicalGroup": "Grants and mechanisms",
+          "outcome": "passed",
+          "evidence": "The table of grants below.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-009",
+          "category": "SEC",
+          "logicalGroup": "Rust soundness on every target",
+          "outcome": "passed",
+          "evidence": "`forbid(unsafe_code)` holds in every configuration, so the unsafe ledger of the crate is empty. The code of secret-protection-core that this crate reaches was read where it changed between `b2abcd0` and `ba299ff`. Miri and AddressSanitizer report no memory error.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-010",
+          "category": "SEC",
+          "logicalGroup": "Processes, IPC and the same-user attacker",
+          "outcome": "not-applicable",
+          "evidence": "The crate starts no process and creates no endpoint.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-001",
+          "category": "FUN",
+          "logicalGroup": "BIP39, entropy, and seed interpretation",
+          "outcome": "not-applicable",
+          "evidence": "No BIP39 in the crate.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-002",
+          "category": "FUN",
+          "logicalGroup": "HD derivation and every coin/profile",
+          "outcome": "not-applicable",
+          "evidence": "No key derivation.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-003",
+          "category": "FUN",
+          "logicalGroup": "BIP85, BIP38, messages, and Silent Payments",
+          "outcome": "not-applicable",
+          "evidence": "No BIP85, BIP38, messages or payments.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-004",
+          "category": "FUN",
+          "logicalGroup": "Scripts, descriptors, Miniscript, and multisig",
+          "outcome": "not-applicable",
+          "evidence": "No scripts or descriptors.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-005",
+          "category": "FUN",
+          "logicalGroup": "Transactions, PSBT version context, and commitments",
+          "outcome": "not-applicable",
+          "evidence": "No transactions.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-006",
+          "category": "FUN",
+          "logicalGroup": "Recovery and backup formats",
+          "outcome": "passed",
+          "evidence": "Corrections against an exhaustive search for the nearest word: 15,246,984 cases of `Code` and 32,844,160 of `CyclicWords`. Eleven new probes of reader A with arithmetic of their own, eight of them in WebAssembly too. Shard files, sets and votes against four independent programs. No difference.",
+          "findings": [
+            "AUD-023-ARC001"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-007",
+          "category": "FUN",
+          "logicalGroup": "Discovery, providers, proofs, and accounting",
+          "outcome": "not-applicable",
+          "evidence": "No providers.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-001",
+          "category": "API",
+          "logicalGroup": "Actual dependency call contracts",
+          "outcome": "passed",
+          "evidence": "Each call to secret-protection-core read against its contract at `ba299ff`. The one that needed memory which cannot be refused, the cause of AUD-022-API001, is gone.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-002",
+          "category": "API",
+          "logicalGroup": "Async state, cancellation, and revisions",
+          "outcome": "not-applicable",
+          "evidence": "No asynchronous state.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-003",
+          "category": "API",
+          "logicalGroup": "Public export schema and monetary fidelity",
+          "outcome": "not-applicable",
+          "evidence": "No export of money or accounts.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-004",
+          "category": "API",
+          "logicalGroup": "Encoding and import/export interoperability",
+          "outcome": "passed",
+          "evidence": "The format in docs/TECHNICAL.md read field by field against the writer and the reader. 124,961 files made by hand, 4,000,000 joined from pairs of ends and 63,300 random piles: the crate and independent readers agree.",
+          "findings": [
+            "AUD-023-ARC002"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-005",
+          "category": "API",
+          "logicalGroup": "Platform fallbacks and boundary inputs",
+          "outcome": "passed",
+          "evidence": "9,683 sizes near `usize::MAX` against 128-bit arithmetic give one hash on x86-64 and wasm32. Miri on i686 and s390x.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-001",
+          "category": "BLD",
+          "logicalGroup": "Manifest, flags, and feature composition",
+          "outcome": "passed",
+          "evidence": "Three feature sets built, linted and tested; documentation builds.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-002",
+          "category": "BLD",
+          "logicalGroup": "Matrix depth and runtime sampling",
+          "outcome": "passed",
+          "evidence": "The rows of docs/audits/TARGETS.md agree with rust-toolchain.toml and the workflows.",
+          "findings": [
+            "AUD-023-DOC002"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-003",
+          "category": "BLD",
+          "logicalGroup": "Lockfiles, source provenance, and licenses",
+          "outcome": "passed",
+          "evidence": "Three lockfiles: no vulnerability, one allowed notice on a crate of the tests (RUSTSEC-2026-0253). All eight current lockfiles name `ba299ff`.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-004",
+          "category": "BLD",
+          "logicalGroup": "Canonical WASM and Docker bytes",
+          "outcome": "passed",
+          "evidence": "The WebAssembly test program built from the lockfile and run in Node.js; no artifact is published from it.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-005",
+          "category": "BLD",
+          "logicalGroup": "Artifacts, CI, and release workflows",
+          "outcome": "passed",
+          "evidence": "Workflows read: actions pinned, least permissions. An ordinary audit requires no release artifacts; a package cannot be made before secret-protection-core 0.5.0 is on crates.io.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-006",
+          "category": "BLD",
+          "logicalGroup": "Every target linked and run",
+          "outcome": "not-run",
+          "evidence": "Clippy passed on every target; link and run passed on x86-64 Linux and in WebAssembly. Link and run on ARM64 Linux, macOS and Windows are missing: hosted runners test only what is pushed.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-007",
+          "category": "BLD",
+          "logicalGroup": "Dynamic analysis minimum",
+          "outcome": "passed",
+          "evidence": "Miri in four configurations, AddressSanitizer, and each of the five fuzz targets for 5 minutes: no memory error and no crash.",
+          "findings": [
+            "AUD-023-ARC004"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-UI-001",
+          "category": "UI-",
+          "logicalGroup": "Real files and representative viewports",
+          "outcome": "not-applicable",
+          "evidence": "No user interface.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-UI-002",
+          "category": "UI-",
+          "logicalGroup": "Navigation, inputs, and state preservation",
+          "outcome": "not-applicable",
+          "evidence": "No user interface.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-UI-003",
+          "category": "UI-",
+          "logicalGroup": "Secret visibility, help, QR, and accessibility",
+          "outcome": "not-applicable",
+          "evidence": "No user interface.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-001",
+          "category": "ARC",
+          "logicalGroup": "Ownership, imports, and composition seams",
+          "outcome": "passed",
+          "evidence": "Module borders, visibility and the re-export of secret-protection-core.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-002",
+          "category": "ARC",
+          "logicalGroup": "Dead code, duplication, and false positives",
+          "outcome": "passed",
+          "evidence": "No dead code found in the library. `clear_stack_once` now only passes on a call of secret-protection-core; see the improvements.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-003",
+          "category": "ARC",
+          "logicalGroup": "Comments, tests, and production-path fidelity",
+          "outcome": "passed",
+          "evidence": "Tests read against what they claim, 55 faults planted by hand beside the mutants of src/stack.rs and src/strict.rs. The behaviour each finding's test should watch was shown right by a probe.",
+          "findings": [
+            "AUD-023-ARC001",
+            "AUD-023-ARC002",
+            "AUD-023-ARC003"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-004",
+          "category": "ARC",
+          "logicalGroup": "Workspace coding rules on the whole snapshot",
+          "outcome": "passed",
+          "evidence": "Lengths of files and functions, lints, layout, English, names and paths against the workspace's rules.",
+          "findings": [
+            "AUD-023-ARC004"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-001",
+          "category": "DOC",
+          "logicalGroup": "User-facing capability and safety descriptions",
+          "outcome": "passed",
+          "evidence": "1,975 statements of 17 documents against the code and secret-protection-core `ba299ff`.",
+          "findings": [
+            "AUD-023-DOC001",
+            "AUD-023-DOC003"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-002",
+          "category": "DOC",
+          "logicalGroup": "Commands, metadata, links, and legal materials",
+          "outcome": "passed",
+          "evidence": "346 rows of docs/API.md against Rustdoc's JSON of three feature sets, both ways: no difference. 226 relative links in 32 files resolve.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-003",
+          "category": "DOC",
+          "logicalGroup": "Audit records and evidence consistency",
+          "outcome": "passed",
+          "evidence": "The registers of 0.1.0 to 0.5.0, 170 findings, agree between Markdown and JSON. The fixes of AUD-022 hold in this tree.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-004",
+          "category": "DOC",
+          "logicalGroup": "Claims per target",
+          "outcome": "passed",
+          "evidence": "Claims per target against the matrix, CI and secret-protection-core `ba299ff`.",
+          "findings": [
+            "AUD-023-DOC001",
+            "AUD-023-DOC002",
+            "AUD-023-DOC003"
+          ],
+          "procedure": "version 2"
+        }
+      ],
+      "findings": [
+        {
+          "id": "AUD-023-ARC001",
+          "category": "ARC",
+          "kind": "finding",
+          "title": "Eight rules of the share report, the cyclic bound and the binding of a plan have no test that notices their loss",
+          "severity": "low",
+          "status": "open",
+          "origin": "existing",
+          "area": "tests",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: probes show the behaviour right, only its watch is missing.",
+          "evidence": "src/sharing.rs:272 · src/sharing/groups.rs:169 · src/cyclic/decode.rs:180 · src/cyclic/owned.rs:264-267 · src/correct/plan.rs:161,182",
+          "reproduction": "In a copy with a build folder of its own, leave out one of these and run the tests: (1) `Unknown` when either of two shares could be the wrong one; (2) the way back from the opened groups to the places of all groups; (3) the check of `2e + s ≤ parity` of a cyclic word; from the fingerprint of a cyclic plan (4) the first root, (5) β, (6) the parity; from that of a plan (7) the field, (8) the lengths of the shards.",
+          "expected": "A test fails for each.",
+          "observed": "Unit tests and suite pass with each alone. With the first seven at once all 275 tests with `protect` pass, twice, by reader A and by the coordinator. Probes with arithmetic of their own fail on every one.",
+          "impact": "The code is right today. A later slip here would pass the gates: the first two would accuse a holder or a group that did nothing wrong, the third would put another word in place of one that has to be given up, the others would let a plan be applied by a code it was not made for.",
+          "recommendedFix": "One assertion for each: two shares of two secrets with threshold 1; a report with an unopened group before the wrong one; the distance of a cyclic plan past the bound, in the test and the fuzz target; a plan given to a code of another field, first root, step and parity, and to shards of another cut.",
+          "requiredVerification": "Each of the eight changes makes a test fail.",
+          "relatedIds": [
+            "AUD-019-ARC007",
+            "AUD-022-ARC002"
+          ]
+        },
+        {
+          "id": "AUD-023-ARC002",
+          "category": "ARC",
+          "kind": "finding",
+          "title": "Six documented answers on files and sets are held by no test",
+          "severity": "low",
+          "status": "open",
+          "origin": "existing",
+          "area": "tests",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: probes show the behaviour right, only its watch is missing.",
+          "evidence": "src/file/set.rs:553,830 · src/file/set/shards.rs:179 · src/file/writing.rs:58-61 · src/file/reading.rs:69 · src/file/header.rs:367",
+          "reproduction": "In a copy with a build folder of its own: (1) after a late refusal `repairs_into` clears its first output alone; (2) `Dispute::files` names a file that is damaged in the disputed block; (3) `first_short` gives the start of the last short stretch; (4) `files_into` checks the length of the first output alone; (5) two intact blocks of different lengths compare equal; (6) the header at the end may have another length than the trailer names. Run every test.",
+          "expected": "A test fails for each.",
+          "observed": "With all six at once all 275 tests with `protect` pass, by reader C and by the coordinator. 31 other faults planted in these files were caught.",
+          "impact": "The code is right today. The first promise concerns data left in the caller's memory after an error. Fuzzing notices it, but does not run on a push.",
+          "recommendedFix": "One short test for each; for the first, `repairs_into` with two or three outputs and a disagreement in the second block.",
+          "requiredVerification": "Each of the six changes makes a test fail.",
+          "relatedIds": []
+        },
+        {
+          "id": "AUD-023-ARC003",
+          "category": "ARC",
+          "kind": "finding",
+          "title": "A unit test of the clearing in strict work passes, and says nothing, where every strict call is refused",
+          "severity": "low",
+          "status": "open",
+          "origin": "regression",
+          "area": "tests",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: other tests notice the same fault.",
+          "evidence": "src/stack.rs:98-101,124",
+          "reproduction": "In a copy let `strict::run` answer `Unprotected` at once and run `cargo test --lib stack::`.",
+          "expected": "CORE-32: a test leaves a part out only where the system, asked apart from the code under test, lacks what the part needs, and its output names the part.",
+          "observed": "4 of 4 pass without a word on a part left out. The coordinator repeated it.",
+          "impact": "Small: with the same change 14 of the 15 tests of `tests/strict` and `tests/full_heap` fail, so a strict mode that always refuses does not pass the suite.",
+          "recommendedFix": "Expect `Ok` here, as `tests/strict/strict.rs` does, or ask the system by itself first and print what is left out.",
+          "requiredVerification": "The changed `strict::run` makes this test fail or name what it left out.",
+          "relatedIds": [],
+          "originEvidence": "Commit 7287106, which brought the pattern into this file; the uncommitted change that takes secret-protection-core `ba299ff`, in the diff with SHA-256 `ff4510af…ce16`, rewrote the test and kept it."
+        },
+        {
+          "id": "AUD-023-ARC004",
+          "category": "ARC",
+          "kind": "finding",
+          "title": "The bodies of two fuzz targets are longer than the limit, and the gate cannot see it",
+          "severity": "low",
+          "status": "open",
+          "origin": "existing",
+          "area": "tests",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: the fuzz targets do not ship.",
+          "evidence": "fuzz/fuzz_targets/cyclic.rs:87 · fuzz/fuzz_targets/calls.rs:176 · fuzz/Cargo.toml:66",
+          "reproduction": "Put the five bodies into ordinary functions and run Clippy with the repository's clippy.toml; then into a `fuzz_target!` macro of another crate.",
+          "expected": "CORE-15: at most 150 lines of code, or a written exception at the place.",
+          "observed": "231 and 190 lines of code, without an exception. Inside the macro Clippy reports nothing, so `too_many_lines` in fuzz/Cargo.toml has no effect on any of the five; the other three are within the limit.",
+          "impact": "Readability, and a gate that promises more than it checks.",
+          "recommendedFix": "Move each body into named functions that the macro calls, which also brings them under the gate.",
+          "requiredVerification": "Clippy measures the five bodies, and none is over the limit.",
+          "relatedIds": []
+        },
+        {
+          "id": "AUD-023-DOC001",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The changelog names too few versions and calls that a full heap could end",
+          "severity": "low",
+          "status": "open",
+          "origin": "regression",
+          "area": "documentation",
+          "confirmation": "code-analysis",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: the texts describe an error that this tree no longer has.",
+          "evidence": "CHANGELOG.md:5,7,11 · Cargo.toml:54-56",
+          "reproduction": "Read line 11 against `git show v0.3.0:src/strict.rs`, line 18, and the same line in v0.1.0 and v0.2.0; read line 7 against the entry \"A full heap, once more\" in the changelog of secret-protection-core; count the fixes behind \"Five\" in line 5.",
+          "expected": "A reader finds every released version, system and kind of call that has the error.",
+          "observed": "A thread's first use of a thread-local value could end the program in strict calls of 0.1.0 to 0.3.0 too, on Android and Apple's systems, and in ordinary calls outside strict work on Android, Apple's systems and Windows with the GNU toolchain. Neither is said. Of the fixes that change what this crate does, a sixth is missing: after `Isolation::enter_for_window` the buffers of a program with several threads lie in the kernel's secret memory again.",
+          "impact": "A program on 0.1.0 to 0.3.0, or one that makes ordinary calls alone, reads that it is not concerned. The error ends the program and gives no secret away.",
+          "recommendedFix": "Name these versions, systems and calls in lines 7 and 11; name the sixth fix or drop the number; say in Cargo.toml which systems keep a thread's marks without the heap.",
+          "requiredVerification": "Read the entries against the tags and the changelog of secret-protection-core.",
+          "relatedIds": [
+            "AUD-022-DOC002"
+          ],
+          "originEvidence": "Rewritten by the uncommitted change that takes secret-protection-core `ba299ff`, in the diff with SHA-256 `ff4510af…ce16`. The missing fix for programs with a window was already missing in a735ca1.",
+          "confirmationReason": "The systems concerned, Android, Apple's and Windows with the GNU toolchain, are not at hand; the thread-local values stand in the sources of the tags, and the changelog of secret-protection-core `ba299ff` names the same calls and systems."
+        },
+        {
+          "id": "AUD-023-DOC002",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The target table says that Windows with the GNU toolchain runs the code of the rows above",
+          "severity": "low",
+          "status": "open",
+          "origin": "regression",
+          "area": "documentation",
+          "confirmation": "code-analysis",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: the target is not a supported one.",
+          "evidence": "docs/audits/TARGETS.md:17",
+          "reproduction": "Look for `target_env = \"gnu\"` in src/os/word.rs of secret-protection-core `ba299ff`.",
+          "expected": "The paragraph names each system not built whose code differs, as it does for 32-bit Linux.",
+          "observed": "On that target a thread's marks lie under keys of the system, with Microsoft's toolchain in thread-local values.",
+          "impact": "The paragraph is the reason given for not building the target.",
+          "recommendedFix": "Name the target beside 32-bit Linux; linting it in CI, as Android and iOS are, would be the stronger form.",
+          "requiredVerification": "Read the paragraph against the conditions in the dependency.",
+          "relatedIds": [],
+          "originEvidence": "Brought by the uncommitted change that takes secret-protection-core `ba299ff`, in the diff with SHA-256 `ff4510af…ce16`: `b2abcd0` has no such difference.",
+          "confirmationReason": "The target is not built by the project; the conditions stand in src/os/word.rs of secret-protection-core `ba299ff`, lines 21 to 78."
+        },
+        {
+          "id": "AUD-023-DOC003",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The cases in which a clearing clears nothing lack the new one",
+          "severity": "low",
+          "status": "open",
+          "origin": "regression",
+          "area": "documentation",
+          "confirmation": "code-analysis",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "Nothing is broken that the project gives its users: the clearing is stated as best effort.",
+          "evidence": "README.md:75 · docs/TECHNICAL.md:164 · docs/API.md:30,759",
+          "reproduction": "Read the three lists of cases against src/stack.rs:413 and src/os/word.rs of secret-protection-core `ba299ff`.",
+          "expected": "The lists have every case the dependency names.",
+          "observed": "Missing: on those systems a thread's first clearing does nothing where the system has no key left, and a call inside another then clears for itself.",
+          "impact": "Small: what a call left stays on the stack there and nothing tells the program. On Linux and with Microsoft's toolchain it cannot happen.",
+          "recommendedFix": "Add the case to the three texts and refer to it at docs/API.md:759.",
+          "requiredVerification": "Read the lists against the dependency.",
+          "relatedIds": [],
+          "originEvidence": "Brought by the uncommitted change that takes secret-protection-core `ba299ff`, in the diff with SHA-256 `ff4510af…ce16`, in which the case is new.",
+          "confirmationReason": "It needs a process on Android, Apple's systems or Windows with the GNU toolchain that has used up its thread keys; src/stack.rs:413 of secret-protection-core `ba299ff` leaves the clearing out there, and its own guide says so."
+        }
+      ],
+      "observations": [
+        {
+          "kind": "improvement",
+          "title": "`clear_stack_once` only passes on `protect::with_cleared_stack_once`",
+          "evidence": "It is in no release yet. A copy without it, and without the branch of `strict::run` for WebAssembly, which secret-protection-core answers itself, passes all 275 tests, the 40 checks in Node.js and Clippy for macOS."
+        },
+        {
+          "kind": "improvement",
+          "title": "Strict calls on Apple's systems could refuse while core dumps are on",
+          "evidence": "`protect::core_dumps_off()` tells it; today docs/TECHNICAL.md leaves the check to the program."
+        },
+        {
+          "kind": "improvement",
+          "title": "Say that a generator is lent to `random`, not moved into it",
+          "evidence": "32 bytes of state moved into the closure left copies on the caller's stack after a strict and after an ordinary call; lent and wiped, none. Written into the working tree after this snapshot."
+        },
+        {
+          "kind": "improvement",
+          "title": "Say that `work` of `clear_stack_once` must not switch stacks",
+          "evidence": "A coroutine that began a scope and was never resumed stopped every later clearing on its thread. Written into the working tree after this snapshot."
+        },
+        {
+          "kind": "improvement",
+          "title": "The program `residue` of AUD-021 does not search the stacks of other threads",
+          "evidence": "It skips a mapping whole when a page of it cannot be read. Its calls run on the main thread, so no earlier result depends on it; reader B's program reads page by page. Its guide says so in the working tree after this snapshot."
+        },
+        {
+          "kind": "improvement",
+          "title": "docs/TECHNICAL.md could say what a vote means when the wrong shards are many",
+          "evidence": "Once more than half the spare shards are wrong together, a vote can name right files. This follows from the documented rule."
+        },
+        {
+          "kind": "improvement",
+          "title": "The cost of two calls is not stated",
+          "evidence": "`CyclicCode::correct` took about 0.2 s a column with 256 lost shards at parity 256; `Vote::outvoted_blocks` asked for each of 40,000 files took 2.3 s."
+        },
+        {
+          "kind": "improvement",
+          "title": "docs/TECHNICAL.md:168 could carry the limit of tests/full_heap.rs",
+          "evidence": "The test refuses what Rust's code asks for, not what the system's libraries take; its own header says so."
+        },
+        {
+          "kind": "improvement",
+          "title": "release.yml could hash the package before a build runs on it",
+          "evidence": "`cargo package` runs the build scripts of the dependencies before the file is hashed and attested."
+        },
+        {
+          "kind": "improvement",
+          "title": "The comment at src/stack.rs:10-12 names Android alone",
+          "evidence": "Apple's systems and Windows with the GNU toolchain belong there too."
+        },
+        {
+          "kind": "improvement",
+          "title": "The target `sets` could hold the steps of rebuilds and votes against the stated work",
+          "evidence": "Planted faults in both counts passed it."
+        }
+      ],
+      "notes": [
+        "The fixes of AUD-022 were looked at again. API001: today's tests/full_heap.rs ends the reviewed commit of AUD-022 at its first call and passes here, 50 checks; 1,250 more runs with refused allocations gave `Memory` or the answer. On Windows, Android and Apple's systems this rests on reading. ARC001: in the corpus of `calls` a damaged word is put right 107 times and a written file read back 1,632 times. The others hold by reading.",
+        "`correct` takes a different time for different errors in GF(2^11) and GF(2^10), as docs/TECHNICAL.md allows. In GF(2^11) with `protect` |t| was 8.0 and 10.2 here, against 5.3 and 4.4 in AUD-022; the arithmetic has not changed since.",
+        "An ordinary `encode` under a limit on the address space ended the process at 4 of 400 limits, 2 of 400 in AUD-022: the clearing makes the main thread's stack grow where no address space is left. Known there, and a matter of the kernel; no strict call ended.",
+        "secret-protection-core, a hypothesis for its own record: on Apple's systems the standard library's `Once` may ask the heap when two threads make the process's first buffer at the same moment. Read in the sources of the library, not run.",
+        "The CI and fuzz runs of secret-protection-core on `ba299ff` ended well, runs 52800517379 and 52800574355. Its `main` has one commit more, which changes audit records only."
+      ],
+      "remediation": [
+        {
+          "id": "AUD-023-ARC001",
+          "status": "verified",
+          "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+          "verificationCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+          "evidence": "Each planted fault makes a named test fail."
+        },
+        {
+          "id": "AUD-023-ARC002",
+          "status": "verified",
+          "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+          "verificationCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+          "evidence": "Each planted fault makes a named test fail."
+        },
+        {
+          "id": "AUD-023-ARC003",
+          "status": "verified",
+          "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "evidence": "The test expects the strict call to run, and fails where it is refused."
+        },
+        {
+          "id": "AUD-023-ARC004",
+          "status": "verified",
+          "fixCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+          "evidence": "The bodies are functions that Clippy counts, and it passes."
+        },
+        {
+          "id": "AUD-023-DOC001",
+          "status": "verified",
+          "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "evidence": "The changelog's entry agrees with the tags and the dependency."
+        },
+        {
+          "id": "AUD-023-DOC002",
+          "status": "verified",
+          "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "evidence": "The row says what src/os/word.rs of the dependency does."
+        },
+        {
+          "id": "AUD-023-DOC003",
+          "status": "verified",
+          "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "evidence": "The texts name the case and what follows from it."
+        }
+      ],
+      "limitations": [
+        "The snapshot is a commit with an uncommitted change. No hosted runner has tested it; tests/full_heap.rs runs on Windows for the first time after a push.",
+        "The programs of the audit ran on x86-64 Linux, in WebAssembly and under Miri. Android and iOS have Clippy only.",
+        "After the snapshot was frozen, three improvements went into documents and comments of the working tree: README of AUD-021's programs, SECURITY.md, docs/API.md and the comments of src/sharing.rs and src/stack.rs. They are not part of this review.",
+        "The search of the memory covers no registers, no swap, no hibernation image and no real dump. What a thread that has ended left on its stack cannot be seen on glibc.",
+        "The faults were planted by hand; cargo-mutants ran on src/stack.rs and src/strict.rs alone.",
+        "One check of the coordinator first ran in a build folder shared by several copies, where Cargo can take the binary of another copy. It was repeated in a folder of its own with the same result.",
+        "The test `leaving_out_one_share_at_a_time_names_no_more_with_two_spare_shares` was left out under Miri, as in AUD-021.",
+        "Published times were not measured again: the machine was busy. Links to other sites were not opened.",
+        "The readers are of the same model as the coordinator, who also wrote the change under review; the readers did not. No person took part in the review.",
+        "No check of an audit shows that defects are absent."
+      ],
+      "procedureHashes": {
+        "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+        "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+        "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+        "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+        "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+        "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+        "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+        "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+        "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+      },
+      "verdict": "INCOMPLETE",
+      "decision": "Ordinary audit. No required check failed and no finding blocks a release; seven findings are open, all Low: four in tests, three in texts. No wrong result, no leak of a secret and no memory error was found in the crate. What is missing are the link and the tests on ARM64 Linux, macOS and Windows for this tree: the workflow ci.yml gives them once the change is pushed.",
+      "auditKind": "ordinary",
+      "releasePhase": null,
+      "tally": {
+        "missed": {
+          "count": 3,
+          "of": "AUD-023-ARC001, AUD-023-ARC002 and AUD-023-ARC004 stood in what AUD-019 to AUD-022 covered"
+        },
+        "regressions": {
+          "count": 4,
+          "of": "AUD-023-ARC003: the fix of AUD-022-API001, commit 7287106; AUD-023-DOC001 to AUD-023-DOC003: the uncommitted change that takes secret-protection-core `ba299ff`, in the diff with SHA-256 `ff4510af…ce16`"
+        },
+        "closedWrongly": {
+          "count": 0,
+          "of": null
+        },
+        "unfounded": {
+          "count": 0,
+          "of": null
+        }
+      },
+      "targetMatrix": [
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "Linux 7.0.0-56-generic, 4096-byte pages, rustc 1.100.1, LLVM 23.1.5",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "58 unit (1 left out), 198 suite, 15 strict, 1 of secret pages, 3 documentation, the full heap",
+          "evidence": "tests-debug"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "debug",
+          "features": "alloc",
+          "environment": "Linux 7.0.0-56-generic, 4096-byte pages, rustc 1.100.1, LLVM 23.1.5",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "53 unit (1 left out), 197 suite",
+          "evidence": "tests-debug"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "debug",
+          "features": "none",
+          "environment": "Linux 7.0.0-56-generic, 4096-byte pages, rustc 1.100.1, LLVM 23.1.5",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "33 unit (1 left out)",
+          "evidence": "tests-debug"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "protect",
+          "environment": "Linux 7.0.0-56-generic, 4096-byte pages, rustc 1.100.1, LLVM 23.1.5",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "58 unit (1 left out), 198 suite, 15 strict, 1 of secret pages, 3 documentation, the full heap",
+          "evidence": "tests-release"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "alloc",
+          "environment": "Linux 7.0.0-56-generic, 4096-byte pages, rustc 1.100.1, LLVM 23.1.5",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "53 unit (1 left out), 197 suite",
+          "evidence": "tests-release"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release",
+          "features": "none",
+          "environment": "Linux 7.0.0-56-generic, 4096-byte pages, rustc 1.100.1, LLVM 23.1.5",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "33 unit (1 left out)",
+          "evidence": "tests-release"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-unknown-linux-gnu",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "ARM64 Linux, hosted runner ubuntu-24.04-arm",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "runner": null,
+          "checks": "Clippy here; the tests wait for a push; the compiled code read",
+          "evidence": "clippy, machine-code"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-darwin",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "ARM64 macOS, hosted runner macos-latest",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "runner": null,
+          "checks": "Clippy here; the tests wait for a push; the compiled code read",
+          "evidence": "clippy, machine-code"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-pc-windows-msvc",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "x86-64 Windows, hosted runner windows-latest",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "runner": null,
+          "checks": "Clippy here; the tests wait for a push; the compiled code read",
+          "evidence": "clippy, machine-code"
+        },
+        {
+          "package": "wasm test program",
+          "target": "wasm32-unknown-unknown",
+          "profile": "release",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "40 of 40 checks; 11,805 piles of files, 124,961 single files and 100,000 hostile piles against the same answers",
+          "evidence": "wasm-node, shard-files-wasm32, hostile-wasm, piles-wasm"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "profile": "debug",
+          "features": "none",
+          "environment": "no operating system",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": null,
+          "checks": "Clippy, the whole of what TARGETS.md requires",
+          "evidence": "clippy"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "profile": "debug",
+          "features": "alloc",
+          "environment": "no operating system",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": null,
+          "checks": "Clippy, the whole of what TARGETS.md requires",
+          "evidence": "clippy"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-linux-android",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "no device",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "runner": null,
+          "checks": "Clippy",
+          "evidence": "clippy"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "no device",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "runner": null,
+          "checks": "Clippy",
+          "evidence": "clippy"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios-sim",
+          "profile": "debug",
+          "features": "protect",
+          "environment": "no simulator",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-run",
+          "run": "not-run",
+          "runner": null,
+          "checks": "Clippy",
+          "evidence": "clippy"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "i686-unknown-linux-gnu",
+          "profile": "debug",
+          "features": "alloc",
+          "environment": "Miri, nightly-2026-12-19",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "passed",
+          "runner": "Miri",
+          "checks": "Not in TARGETS.md. Parts of the library, the examples, vectors, sharing and refusals",
+          "evidence": "miri-i686"
+        },
+        {
+          "package": "reed-solomon-core-fuzz",
+          "target": "x86_64-unknown-linux-gnu",
+          "profile": "release, AddressSanitizer",
+          "features": "protect",
+          "environment": "nightly-2026-12-19, cargo-fuzz 0.13.2",
+          "required": true,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "five targets, 5 minutes each",
+          "evidence": "fuzz"
+        }
+      ],
+      "grants": [
+        {
+          "grant": "Strict calls take only `Buffer`, `Secret` and `WorkArea`",
+          "location": "src/strict.rs, sealed `Held` and `HeldMut`",
+          "purpose": "Only memory whose protection can be checked",
+          "admits": "Nothing found",
+          "narrowestForm": "As it is",
+          "order": "Check of the guards, then the strict stack, then the work. No window.",
+          "findingId": null
+        },
+        {
+          "grant": "Locked stack of 512 KiB for a strict call",
+          "location": "src/strict.rs, `strict::run`",
+          "purpose": "Temporaries stay off the caller's stack",
+          "admits": "The program's own closures run there too, and can use it up",
+          "narrowestForm": "As it is: they must write the secret where it lies",
+          "order": "Pages made, locked, excluded and checked; thread; join; wipe. No window.",
+          "findingId": null
+        },
+        {
+          "grant": "One clearing for many calls, now a mark of secret-protection-core",
+          "location": "`protect::with_cleared_stack_once`, `clear_stack_once`",
+          "purpose": "Speed of many small calls",
+          "admits": "What the calls left stays until the scope ends; a scope of the program's own stops this crate's clearings too, and one left open on a coroutine's stack stops them for good",
+          "narrowestForm": "As it is; documented",
+          "order": "Mark set, work, mark taken, stack cleared, on unwinding too.",
+          "findingId": null
+        },
+        {
+          "grant": "Keys of the system for a thread's marks",
+          "location": "secret-protection-core `ba299ff`, src/os/word.rs; Android, Apple's systems, Windows with the GNU toolchain",
+          "purpose": "Marks without the heap",
+          "admits": "One of a limited number for the life of the process; without one a clearing may not happen, and a strict call answers `Memory`",
+          "narrowestForm": "As it is",
+          "order": "Taken at the first use.",
+          "findingId": "AUD-023-DOC003"
+        },
+        {
+          "grant": "Clearing of 128 KiB of the stack",
+          "location": "src/stack.rs, `cleared`",
+          "purpose": "Less residue of ordinary calls",
+          "admits": "A fixed window; nothing without `protect` or when a build aborts on panic",
+          "narrowestForm": "The strict mode is the stronger form",
+          "order": "The outermost call clears after its work.",
+          "findingId": null
+        },
+        {
+          "grant": "Secret memory of Linux and its fork gate",
+          "location": "secret-protection-core `ba299ff`, `memfd_secret`",
+          "purpose": "Pages outside the map of the kernel",
+          "admits": "The machine cannot hibernate meanwhile; a `fork` waits",
+          "narrowestForm": "As it is; documented",
+          "order": "Reserved by a mapping of its own, then moved into place.",
+          "findingId": null
+        },
+        {
+          "grant": "Kept pages, at most 16",
+          "location": "secret-protection-core `ba299ff`",
+          "purpose": "Speed of the next buffer",
+          "admits": "Locked pages outlive the last buffer",
+          "narrowestForm": "`protect::lockable_bytes()` gives them back; documented",
+          "order": "Wiped whole, then kept.",
+          "findingId": null
+        },
+        {
+          "grant": "Soft lock limit raised to the hard one",
+          "location": "secret-protection-core `ba299ff`",
+          "purpose": "Room to lock secrets",
+          "admits": "The whole process and its later children may lock more",
+          "narrowestForm": "A raise by need would be narrower; documented",
+          "order": "Before the first secret.",
+          "findingId": null
+        },
+        {
+          "grant": "The caller's `random` closure",
+          "location": "src/sharing.rs",
+          "purpose": "Randomness",
+          "admits": "Weak or missing bytes reveal the secret; a state moved into it leaves copies on the caller's stack",
+          "narrowestForm": "As it is; the guide says what to do when a generator fails",
+          "order": "The secret is copied in first, then the closure is called on the other part of the buffer.",
+          "findingId": null
+        },
+        {
+          "grant": "secret-protection-core from a git tag",
+          "location": "Cargo.toml:57",
+          "purpose": "0.5.0 is not on crates.io yet",
+          "admits": "A tag can be moved, and this one was, twice; the eight lockfiles pin the commit, a program without one follows the tag",
+          "narrowestForm": "The version on crates.io, once it is there",
+          "order": "None.",
+          "findingId": null
+        },
+        {
+          "grant": "`contents: read`, runs on every push and pull request",
+          "location": "ci.yml, audit.yml, release.yml",
+          "purpose": "The gates",
+          "admits": "Unreviewed code of a fork runs with a token that can only read; no secret is named",
+          "narrowestForm": "As it is",
+          "order": "None.",
+          "findingId": null
+        },
+        {
+          "grant": "`id-token` and `attestations: write`",
+          "location": "release.yml, job `attest`",
+          "purpose": "Attests the package",
+          "admits": "Only a run a tag push starts holds them; whoever may write may tag",
+          "narrowestForm": "A rule for `v*` tags in the settings of the repository",
+          "order": "After the package is made and all checks passed.",
+          "findingId": null
+        }
+      ],
+      "commands": [
+        {
+          "name": "harness-build",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-019/Cargo.toml --target-dir $A/t-harness",
+          "start": "2026-12-30T17:26:53Z",
+          "end": "2026-12-30T17:27:06Z",
+          "exitCode": 0,
+          "logSha256": "9402ce71e9d88103ebe923563f1ae2a8d63f0ef60a7723f3a89acaacc2f6b568"
+        },
+        {
+          "name": "miri-tree-lib",
+          "command": "$A/heavy single 1300M 25m -- bash $A/miri.sh tree x86_64-unknown-linux-gnu -Zmiri-tree-borrows -Zmiri-strict-provenance --lib compare:: buffer:: correct::changes:: file::header file::facts file::crc32c field::lanes sharing --skip files_of_one_shard_cost",
+          "start": "2026-12-30T17:26:53Z",
+          "end": "2026-12-30T17:30:18Z",
+          "exitCode": 0,
+          "logSha256": "705eb80e770557e613a61da15baae675b386f9c1564bdd635f9695ae56804520"
+        },
+        {
+          "name": "tests-debug",
+          "command": "$A/heavy build 1600M 9m -- bash $A/t1.sh",
+          "start": "2026-12-30T17:26:53Z",
+          "end": "2026-12-30T17:33:49Z",
+          "exitCode": 0,
+          "logSha256": "beccee2545ea1e0b55728ce5bc7a466df4dab5cc2792e509ddb9312d3038c1bb"
+        },
+        {
+          "name": "miri-host-lib",
+          "command": "$A/heavy single 1300M 25m -- bash $A/miri.sh host x86_64-unknown-linux-gnu -Zmiri-strict-provenance --lib compare:: buffer:: correct::changes:: file::header file::facts file::crc32c field::lanes sharing --skip files_of_one_shard_cost",
+          "start": "2026-12-30T17:26:53Z",
+          "end": "2026-12-30T17:51:30Z",
+          "exitCode": 0,
+          "logSha256": "b990655df65a37f911ad6d95e6670e223b09ed4efc6dd115f424cf77586da889"
+        },
+        {
+          "name": "aud022-build",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-022/Cargo.toml --target-dir $A/t-harness-022",
+          "start": "2026-12-30T17:26:53Z",
+          "end": "2026-12-30T17:28:31Z",
+          "exitCode": 0,
+          "logSha256": "2b81f181fb9bae449c48350cc0584644d9c7e65f41838ee7fd620a3c23e3aed7"
+        },
+        {
+          "name": "fuzz-seeds",
+          "command": "$A/heavy single 3G 8m -- cargo +nightly-2026-12-19 run --locked --manifest-path fuzz/Cargo.toml --example seeds --target x86_64-unknown-linux-gnu -- $A/corpus/files",
+          "start": "2026-12-30T17:26:53Z",
+          "end": "2026-12-30T17:49:10Z",
+          "exitCode": 0,
+          "logSha256": "a03d7ad42a1f0c58634d2bdb32e3a0dfeb8333ee3c1f2bb588a1e4f1d44e7c22"
+        },
+        {
+          "name": "harness-build-protect",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-019/Cargo.toml --target-dir $A/t-harness-protect --features protect",
+          "start": "2026-12-30T17:27:06Z",
+          "end": "2026-12-30T17:30:38Z",
+          "exitCode": 0,
+          "logSha256": "0127b547e30464961f5646480268438a5320d759fcfff3ff831b7ac32bfde885"
+        },
+        {
+          "name": "aud022-build-wasm",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-022/Cargo.toml --target-dir $A/t-harness-022 --lib --target wasm32-unknown-unknown",
+          "start": "2026-12-30T17:28:31Z",
+          "end": "2026-12-30T17:29:44Z",
+          "exitCode": 0,
+          "logSha256": "968e14bc814612daa3fcb402d7bcc37c196df16937242b6b80986db7720f4f17"
+        },
+        {
+          "name": "aud022-build-protect",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-022/Cargo.toml --target-dir $A/t-harness-022-p --features protect --bin refused --bin limit",
+          "start": "2026-12-30T17:29:44Z",
+          "end": "2026-12-30T17:34:23Z",
+          "exitCode": 0,
+          "logSha256": "e8ac709e03a4f6c45a8717c1f207fac01af67acbd9f4c4623c87a9f610a195fd"
+        },
+        {
+          "name": "miri-tree-examples",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh tree x86_64-unknown-linux-gnu -Zmiri-tree-borrows -Zmiri-strict-provenance --test suite examples::",
+          "start": "2026-12-30T17:30:19Z",
+          "end": "2026-12-30T17:35:25Z",
+          "exitCode": 0,
+          "logSha256": "37a7213b07cf41af11990d12bfff2f3dfe6a2187f351342610f443b4700ae3e1"
+        },
+        {
+          "name": "aud021-build",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-021/Cargo.toml --target-dir $A/t-aud021",
+          "start": "2026-12-30T17:30:38Z",
+          "end": "2026-12-30T17:34:27Z",
+          "exitCode": 0,
+          "logSha256": "bc28cd5ebdd97c62dfee307ed6bf436dc2f7cdcac59b8ae202ac1be0956b0b17"
+        },
+        {
+          "name": "clippy",
+          "command": "$A/heavy build 2G 12m -- bash $A/clippy.sh",
+          "start": "2026-12-30T17:33:49Z",
+          "end": "2026-12-30T17:38:18Z",
+          "exitCode": 0,
+          "logSha256": "dfb21ad0c20b903c4e34e1cc41d1a37351053abb5e5a2639f1b519a6bd5a4440"
+        },
+        {
+          "name": "heap-refused",
+          "command": "$A/heavy single 1500M 9m -- $A/t-harness-022-p/release/refused",
+          "start": "2026-12-30T17:34:23Z",
+          "end": "2026-12-30T17:35:29Z",
+          "exitCode": 0,
+          "logSha256": "eae8b0130bfee88846c45b4fd893fd99a05c5aedec00974f86f585d5d9ddb654"
+        },
+        {
+          "name": "aud021-build-protect",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-021/Cargo.toml --target-dir $A/t-aud021-protect --features protect --bin residue",
+          "start": "2026-12-30T17:34:27Z",
+          "end": "2026-12-30T17:37:51Z",
+          "exitCode": 0,
+          "logSha256": "32e41d5cc84370543b2c6aab88adc38d16f6b3d782e6c7d3be2274e6853d1d39"
+        },
+        {
+          "name": "miri-tree-vectors",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh tree x86_64-unknown-linux-gnu -Zmiri-tree-borrows -Zmiri-strict-provenance --test suite sskr:: vectors::",
+          "start": "2026-12-30T17:35:25Z",
+          "end": "2026-12-30T17:38:34Z",
+          "exitCode": 0,
+          "logSha256": "11e4633973e330a2678277686f866fdc11d506c4da2a381db6d683e6b8afa6a1"
+        },
+        {
+          "name": "heap-limit",
+          "command": "$A/heavy single 1500M 15m -- $A/t-harness-022-p/release/limit",
+          "start": "2026-12-30T17:35:29Z",
+          "end": "2026-12-30T17:38:06Z",
+          "exitCode": 0,
+          "logSha256": "f93935bb552ef24a35aeb9ba6db82fd7692ac22bfcf819a3436935812484a403"
+        },
+        {
+          "name": "aud021-build-wasm",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --release --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-021/Cargo.toml --target-dir $A/t-aud021 --lib --target wasm32-unknown-unknown",
+          "start": "2026-12-30T17:37:51Z",
+          "end": "2026-12-30T17:40:04Z",
+          "exitCode": 0,
+          "logSha256": "02148f17f2411d6af035121ca57e440373890dd8e047cb933e5f47d373b1f17a"
+        },
+        {
+          "name": "piles",
+          "command": "$A/heavy single 900M 9m -- $A/t-harness-022/release/piles 100000 23",
+          "start": "2026-12-30T17:38:06Z",
+          "end": "2026-12-30T17:39:38Z",
+          "exitCode": 0,
+          "logSha256": "407345c736eb0e303c8c74fc7b5000adbf493f446c6c9757c6c27c33d25efc86"
+        },
+        {
+          "name": "tests-release",
+          "command": "$A/heavy build 1600M 9m -- bash $A/t2.sh",
+          "start": "2026-12-30T17:38:18Z",
+          "end": "2026-12-30T17:44:31Z",
+          "exitCode": 0,
+          "logSha256": "fb9f1481d426248f33b2785107e70575dd941eb335ae72c22d0385969f023b0a"
+        },
+        {
+          "name": "miri-tree-shares",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh tree x86_64-unknown-linux-gnu -Zmiri-tree-borrows -Zmiri-strict-provenance --test suite shares:: --skip leaving_out_one_share_at_a_time",
+          "start": "2026-12-30T17:38:34Z",
+          "end": "2026-12-30T17:43:30Z",
+          "exitCode": 0,
+          "logSha256": "1edf911cfca4655aa71d0b7310b3d2d3253624dfc8caa38c483d6f06d20ca0d0"
+        },
+        {
+          "name": "piles-7",
+          "command": "$A/heavy single 900M 9m -- $A/t-harness-022/release/piles 100000 7",
+          "start": "2026-12-30T17:39:38Z",
+          "end": "2026-12-30T17:42:20Z",
+          "exitCode": 0,
+          "logSha256": "a89530b5b01f2bb4fb1ca2d81707a49db47c612758d9f00717243027b5504282"
+        },
+        {
+          "name": "files-build",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-019/shard_files/Cargo.toml --target-dir $A/t-files --bins",
+          "start": "2026-12-30T17:40:04Z",
+          "end": "2026-12-30T17:43:10Z",
+          "exitCode": 0,
+          "logSha256": "47c0f337a68dc2213be5010f7ffcb36684b31b7ef3f00988909d7d1280928a49"
+        },
+        {
+          "name": "residue-protect",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021-protect/release/residue leaky none share secret report more encode correct plan word files rebuild",
+          "start": "2026-12-30T17:40:07Z",
+          "end": "2026-12-30T17:47:07Z",
+          "exitCode": 0,
+          "logSha256": "2d47eb673aa7904eac0b4dbff0a21a17187461cb76805bed8d3a318d15c77832"
+        },
+        {
+          "name": "piles-wasm",
+          "command": "$A/heavy single 900M 9m -- node $A/src/docs/audits/harnesses/0.5.0/AUD-022/run.mjs $A/t-harness-022/wasm32-unknown-unknown/release/aud022.wasm 100000 23",
+          "start": "2026-12-30T17:42:20Z",
+          "end": "2026-12-30T17:45:07Z",
+          "exitCode": 0,
+          "logSha256": "cc0fd664800beb0cade841fea4df023201c38f964b04e70268b1b9e756d9aa89"
+        },
+        {
+          "name": "files-build-wasm",
+          "command": "$A/heavy single 1500M 9m -- cargo build --locked --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-019/shard_files/Cargo.toml --target-dir $A/t-files --lib --target wasm32-unknown-unknown",
+          "start": "2026-12-30T17:43:10Z",
+          "end": "2026-12-30T17:44:23Z",
+          "exitCode": 0,
+          "logSha256": "7c2840b51d1a2b3d579465eda821729d9146790410dcd1fdf4b7119f7b80274f"
+        },
+        {
+          "name": "miri-tree-new",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh tree x86_64-unknown-linux-gnu -Zmiri-tree-borrows -Zmiri-strict-provenance --test suite refusals:: a_marked_symbol one_lost_shard nothing_changes_unless",
+          "start": "2026-12-30T17:43:30Z",
+          "end": "2026-12-30T17:50:53Z",
+          "exitCode": 0,
+          "logSha256": "ac9a05a0df0af900e7fd4fb5e06297b57ce7e160caf6d25f7cdc9f3fc5b7fdd3"
+        },
+        {
+          "name": "shard-files-x86-64",
+          "command": "$A/heavy single 900M 6m -- python3 -IB $A/src/docs/audits/harnesses/0.5.0/AUD-019/shard_files/reference.py $A/t-files/debug/said 1000 2201",
+          "start": "2026-12-30T17:44:23Z",
+          "end": "2026-12-30T17:45:51Z",
+          "exitCode": 0,
+          "logSha256": "b5eda623684a374add429316c3b6e5b9492e183a0a669c1a7d572e0ffd814b9e"
+        },
+        {
+          "name": "supply-chain",
+          "command": "$A/heavy build 1G 5m -- bash $A/supply.sh",
+          "start": "2026-12-30T17:44:31Z",
+          "end": "2026-12-30T17:46:06Z",
+          "exitCode": 0,
+          "logSha256": "1c5f3af0291fdbc30376eb186d62e446fc0453e78f4a4a5bafbd6134e919f4f1"
+        },
+        {
+          "name": "brute",
+          "command": "$A/heavy single 900M 15m -- $A/t-harness-022/release/brute",
+          "start": "2026-12-30T17:45:07Z",
+          "end": "2026-12-30T17:46:30Z",
+          "exitCode": 0,
+          "logSha256": "91a1b3e259f509ab773617d3bbdaeeee2c7d686785e7eb14e576582f54383d63"
+        },
+        {
+          "name": "shard-files-wasm32",
+          "command": "$A/heavy single 900M 6m -- python3 -IB $A/src/docs/audits/harnesses/0.5.0/AUD-019/shard_files/reference.py $A/src/docs/audits/harnesses/0.5.0/AUD-019/shard_files/said.mjs 1000 2202",
+          "start": "2026-12-30T17:45:51Z",
+          "end": "2026-12-30T17:47:34Z",
+          "exitCode": 0,
+          "logSha256": "4fa89bd593cd60b0b7fa7976de7d452b2a80c398029f63ddff11f1802d21dd84"
+        },
+        {
+          "name": "lockfiles",
+          "command": "$A/heavy build 1500M 5m -- bash $A/lockfiles.sh",
+          "start": "2026-12-30T17:46:06Z",
+          "end": "2026-12-30T17:47:15Z",
+          "exitCode": 0,
+          "logSha256": "11708b2f7a6a85c6e57a1cb45ef8fb97fb3cab05cfd49ea9ef88f8be525646d1"
+        },
+        {
+          "name": "residue-threads",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021-protect/release/residue threads-leaky threads-none threads-share threads-secret threads-report threads-more threads-encode threads-correct threads-plan threads-word threads-files threads-rebuild",
+          "start": "2026-12-30T17:47:07Z",
+          "end": "2026-12-30T17:47:40Z",
+          "exitCode": 0,
+          "logSha256": "4ee92a6a1ce3789f54d3ca2dd2cfafaa6bfccb75e3ee1e60ff06f0d70c593bad"
+        },
+        {
+          "name": "wasm-node",
+          "command": "$A/heavy build 1600M 9m -- bash $A/t4.sh",
+          "start": "2026-12-30T17:47:15Z",
+          "end": "2026-12-30T17:48:08Z",
+          "exitCode": 0,
+          "logSha256": "8c55b800d2568915c09f35ed1a2fc4c66adfd2dfb0e2fa00c1254196d1cf7bc8"
+        },
+        {
+          "name": "files-python",
+          "command": "$A/heavy single 900M 6m -- python3 -IB $A/src/docs/audits/harnesses/0.5.0/AUD-020/files.py $A/t-files/debug/said",
+          "start": "2026-12-30T17:47:34Z",
+          "end": "2026-12-30T17:48:06Z",
+          "exitCode": 0,
+          "logSha256": "b7edd34bef264a7e74dd803182f4a16e12b1851d8ccfd14c4970415167641b77"
+        },
+        {
+          "name": "residue-strict",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021-protect/release/residue leaky strict-none strict-share strict-secret strict-report strict-more strict-encode strict-correct strict-plan strict-word strict-files strict-rebuild strict-panic strict-reshare",
+          "start": "2026-12-30T17:47:40Z",
+          "end": "2026-12-30T17:49:08Z",
+          "exitCode": 0,
+          "logSha256": "8ae7c1e3755f3a5e113843ca808a125bf00ac203ba646b78ad28cf23dd657e3f"
+        },
+        {
+          "name": "shard-files-votes",
+          "command": "$A/heavy single 900M 6m -- $A/t-files/debug/hostile votes",
+          "start": "2026-12-30T17:48:06Z",
+          "end": "2026-12-30T17:48:59Z",
+          "exitCode": 0,
+          "logSha256": "651875dc4f5d5a963c036c93a1845bf3f828056fb83ca194208fb3bfb3f685c6"
+        },
+        {
+          "name": "semver",
+          "command": "$A/heavy build 2G 9m -- cargo semver-checks --baseline-rev v0.5.0 --release-type minor",
+          "start": "2026-12-30T17:48:08Z",
+          "end": "2026-12-30T17:49:11Z",
+          "exitCode": 0,
+          "logSha256": "f5038a059030f8e611c20809536d5f183747f7478c1e218b33bdeabc017a73c8"
+        },
+        {
+          "name": "contracts",
+          "command": "$A/heavy single 1500M 9m -- cargo test --locked --manifest-path $A/src/docs/audits/harnesses/0.5.0/AUD-020/Cargo.toml --target-dir $A/t-contracts",
+          "start": "2026-12-30T17:48:59Z",
+          "end": "2026-12-30T17:49:58Z",
+          "exitCode": 0,
+          "logSha256": "e0a837c01ad431f6bc1fb722f660ff440109ac66ce66ed815ee7df465a7d3929"
+        },
+        {
+          "name": "residue-heap",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021/release/residue leaky none share secret report files rebuild plan",
+          "start": "2026-12-30T17:49:08Z",
+          "end": "2026-12-30T17:49:18Z",
+          "exitCode": 1,
+          "logSha256": "31de0a1c7150b8ceec59c0d40540583d5edd1e322ee021aacf134a0850220f3f",
+          "explanation": "Exit 1, as expected without `protect`: `secret`, `files` and `rebuild` leave a copy on the stack, as the documents say"
+        },
+        {
+          "name": "fuzz-build",
+          "command": "$A/heavy single 3G 15m -- cargo +nightly-2026-12-19 fuzz build --fuzz-dir fuzz --target x86_64-unknown-linux-gnu",
+          "start": "2026-12-30T17:49:10Z",
+          "end": "2026-12-30T17:51:01Z",
+          "exitCode": 0,
+          "logSha256": "cf1a3e3ef98ba99eff530398e1c62c6e080f13daabd036969b9e15326e315cc2"
+        },
+        {
+          "name": "msrv",
+          "command": "$A/heavy build 1600M 9m -- bash $A/t3.sh",
+          "start": "2026-12-30T17:49:11Z",
+          "end": "2026-12-30T17:50:37Z",
+          "exitCode": 0,
+          "logSha256": "8252575f6a7618beb0d0e7aac16251fa5577f6f364029b9b120a1964f86a0dec"
+        },
+        {
+          "name": "share",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021/release/share",
+          "start": "2026-12-30T17:49:18Z",
+          "end": "2026-12-30T18:06:12Z",
+          "exitCode": 0,
+          "logSha256": "642969e3917818950e2f06b8d498c9bc6827d4d3392b4d1fce4553871d193aa8"
+        },
+        {
+          "name": "alloc-failure-heap",
+          "command": "$A/heavy single 800M 5m -- $A/t-harness/release/alloc_failure",
+          "start": "2026-12-30T17:49:58Z",
+          "end": "2026-12-30T17:49:59Z",
+          "exitCode": 0,
+          "logSha256": "da0ab6af03516bbcb1af78e6c126322212a73068a5b5db5f51b749c589bacd3a"
+        },
+        {
+          "name": "alloc-failure-protect",
+          "command": "$A/heavy single 800M 5m -- $A/t-harness-protect/release/alloc_failure",
+          "start": "2026-12-30T17:49:59Z",
+          "end": "2026-12-30T17:50:07Z",
+          "exitCode": 0,
+          "logSha256": "43302912aac6652e463f6cba2231217b4040424e6c0b4127ee874003616c3d51"
+        },
+        {
+          "name": "memcheck-heap",
+          "command": "$A/heavy single 1500M 8m -- bash $A/src/docs/audits/harnesses/0.5.0/AUD-019/memcheck.sh $A/t-harness/release/marks",
+          "start": "2026-12-30T17:50:08Z",
+          "end": "2026-12-30T18:00:04Z",
+          "exitCode": 0,
+          "logSha256": "bf4c82bdb2c69db3d04196ea5b5fcd85f1b7ea1d543ba4cc0c48e051412a9b3b"
+        },
+        {
+          "name": "asan",
+          "command": "$A/heavy build 2500M 15m -- bash $A/asan.sh",
+          "start": "2026-12-30T17:50:37Z",
+          "end": "2026-12-30T17:53:27Z",
+          "exitCode": 101,
+          "logSha256": "338897c79024ed0c576bafee03d4cda5a5b727d62c90ff622150b6d19b074e75",
+          "explanation": "Exit 101: one test of 198 fails, as the sanitizer turns `mlock` into nothing; no report of a memory error. As in AUD-022"
+        },
+        {
+          "name": "miri-s390x-lib",
+          "command": "$A/heavy single 1300M 25m -- bash $A/miri.sh s390x s390x-unknown-linux-gnu -Zmiri-strict-provenance --lib compare:: buffer:: correct::changes:: file::header file::facts file::crc32c field::lanes sharing --skip files_of_one_shard_cost",
+          "start": "2026-12-30T17:50:53Z",
+          "end": "2026-12-30T17:52:10Z",
+          "exitCode": 0,
+          "logSha256": "5fbc6900a7327884ae511f02c26fb17cbfbc569da056cbee42dba96326d10326"
+        },
+        {
+          "name": "fuzz-calls",
+          "command": "$A/heavy single 1700M 9m -- $A/t-fuzz/x86_64-unknown-linux-gnu/release/calls -artifact_prefix=$A/artifacts/calls/ -max_total_time=300 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $A/corpus/calls",
+          "start": "2026-12-30T17:51:01Z",
+          "end": "2026-12-30T18:05:27Z",
+          "exitCode": 0,
+          "logSha256": "cd08678255014866f982d14b8aac09eb896d646b94d22b55049d3b02f175462f"
+        },
+        {
+          "name": "fuzz-files",
+          "command": "$A/heavy single 1700M 9m -- $A/t-fuzz/x86_64-unknown-linux-gnu/release/files -artifact_prefix=$A/artifacts/files/ -max_total_time=300 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $A/corpus/files",
+          "start": "2026-12-30T17:51:01Z",
+          "end": "2026-12-30T17:56:03Z",
+          "exitCode": 0,
+          "logSha256": "3d6dd1577aa649682442a8a5efab6fb596e407676b736cd29d21b7762cb7ae0b"
+        },
+        {
+          "name": "miri-host-examples",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh host x86_64-unknown-linux-gnu -Zmiri-strict-provenance --test suite examples::",
+          "start": "2026-12-30T17:51:30Z",
+          "end": "2026-12-30T17:52:46Z",
+          "exitCode": 0,
+          "logSha256": "18feec89eaee7b44242ec19fe05e463743ea8c5e773e812ebde2e236f6f7e649"
+        },
+        {
+          "name": "miri-s390x-examples",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh s390x s390x-unknown-linux-gnu -Zmiri-strict-provenance --test suite examples::",
+          "start": "2026-12-30T17:52:10Z",
+          "end": "2026-12-30T17:53:13Z",
+          "exitCode": 0,
+          "logSha256": "cc34974b25a495a5660674c190918d47482df57fa4e8f5a5fe03bf9dbb4fe582"
+        },
+        {
+          "name": "miri-host-vectors",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh host x86_64-unknown-linux-gnu -Zmiri-strict-provenance --test suite sskr:: vectors::",
+          "start": "2026-12-30T17:52:46Z",
+          "end": "2026-12-30T17:53:06Z",
+          "exitCode": 0,
+          "logSha256": "4d3ca511eb9b280fabfede540cbe08bbafce440861cfb27fe0e2d2ba908c8fe0"
+        },
+        {
+          "name": "miri-host-shares",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh host x86_64-unknown-linux-gnu -Zmiri-strict-provenance --test suite shares:: --skip leaving_out_one_share_at_a_time",
+          "start": "2026-12-30T17:53:06Z",
+          "end": "2026-12-30T17:55:24Z",
+          "exitCode": 0,
+          "logSha256": "0090fdd0773f36abf00b59566719db7853535e0ed792ad213f4a62c243d68a79"
+        },
+        {
+          "name": "miri-s390x-vectors",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh s390x s390x-unknown-linux-gnu -Zmiri-strict-provenance --test suite sskr:: vectors::",
+          "start": "2026-12-30T17:53:13Z",
+          "end": "2026-12-30T17:53:30Z",
+          "exitCode": 0,
+          "logSha256": "a1574f361582e3c75ae4e94af56e774e349258f42c3c1148b5cfaa4ce06feeda"
+        },
+        {
+          "name": "panic-abort",
+          "command": "$A/heavy build 1500M 15m -- bash $A/abort.sh",
+          "start": "2026-12-30T17:53:27Z",
+          "end": "2026-12-30T17:54:25Z",
+          "exitCode": 101,
+          "logSha256": "fef98455c7bfea20c4d40f3782bb2d456553f4c8c090000f25ccdae44d1aceb9",
+          "explanation": "Exit 101: one unit test catches a panic on purpose, which cannot work under `panic = abort`; the suite passes, 198 of 198"
+        },
+        {
+          "name": "miri-s390x-shares",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh s390x s390x-unknown-linux-gnu -Zmiri-strict-provenance --test suite shares:: --skip leaving_out_one_share_at_a_time",
+          "start": "2026-12-30T17:53:30Z",
+          "end": "2026-12-30T17:55:57Z",
+          "exitCode": 0,
+          "logSha256": "fde5563c73a9b8647c5403fde898e0e0fb573560e43f408940554c9678ae7834"
+        },
+        {
+          "name": "extra-lints",
+          "command": "$A/heavy build 1500M 9m -- bash $A/lints.sh",
+          "start": "2026-12-30T17:54:25Z",
+          "end": "2026-12-30T17:54:33Z",
+          "exitCode": 0,
+          "logSha256": "7e7143b1fc26fb9741b4c0a3717be2e455b7019bde4ab917d69dced6557c3b83"
+        },
+        {
+          "name": "machine-code",
+          "command": "$A/heavy build 2G 14m -- bash $A/mc.sh",
+          "start": "2026-12-30T17:54:33Z",
+          "end": "2026-12-30T17:57:39Z",
+          "exitCode": 1,
+          "logSha256": "c974c520a91f6e1b4b88d623a09a5d1d881c9552b020786188741cfc64c239f0",
+          "explanation": "Exit 1: some functions are inlined and have no code of their own; they were read in their callers in AUD-021. The figures of the others on x86-64, ARM64 and wasm32 are those of AUD-022"
+        },
+        {
+          "name": "miri-host-new",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh host x86_64-unknown-linux-gnu -Zmiri-strict-provenance --test suite refusals:: a_marked_symbol one_lost_shard nothing_changes_unless",
+          "start": "2026-12-30T17:55:24Z",
+          "end": "2026-12-30T17:59:15Z",
+          "exitCode": 0,
+          "logSha256": "30124e8f69f21a716d0f051f4ac7a15b31f7d9941a0c1762f670241e38bc0e9f"
+        },
+        {
+          "name": "miri-s390x-new",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh s390x s390x-unknown-linux-gnu -Zmiri-strict-provenance --test suite refusals:: a_marked_symbol one_lost_shard nothing_changes_unless",
+          "start": "2026-12-30T17:55:57Z",
+          "end": "2026-12-30T17:59:51Z",
+          "exitCode": 0,
+          "logSha256": "9b266c281cd03cb0c30e43b46422daed35d7ccdddf2e3f621724e89c5a45f005"
+        },
+        {
+          "name": "fuzz-sets",
+          "command": "$A/heavy single 1700M 9m -- $A/t-fuzz/x86_64-unknown-linux-gnu/release/sets -artifact_prefix=$A/artifacts/sets/ -max_total_time=300 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $A/corpus/sets",
+          "start": "2026-12-30T17:56:03Z",
+          "end": "2026-12-30T18:01:05Z",
+          "exitCode": 0,
+          "logSha256": "3424a938823d6e0f8070cbf70aa4524d60acaf685f2dea90b47117f7d56c74b3"
+        },
+        {
+          "name": "mutants-stack",
+          "command": "$A/heavy mutants 2500M 30m -- bash $A/mut-stack.sh",
+          "start": "2026-12-30T17:57:39Z",
+          "end": "2026-12-30T18:01:37Z",
+          "exitCode": 0,
+          "logSha256": "31efb78b13f9ee1041fa847426819e90690f5c46291ca9eda5e3e65d4bc97a19"
+        },
+        {
+          "name": "miri-i686-lib",
+          "command": "$A/heavy single 1300M 25m -- bash $A/miri.sh i686 i686-unknown-linux-gnu -Zmiri-strict-provenance --lib compare:: buffer:: correct::changes:: file::header file::facts file::crc32c field::lanes sharing --skip files_of_one_shard_cost",
+          "start": "2026-12-30T17:59:15Z",
+          "end": "2026-12-30T18:00:19Z",
+          "exitCode": 0,
+          "logSha256": "d052d4eca1b1dc7cbdd584339d5aa7c45fe1ab5909a573fc3dc40a835fee250b"
+        },
+        {
+          "name": "memcheck-protect",
+          "command": "$A/heavy single 1500M 8m -- bash $A/src/docs/audits/harnesses/0.5.0/AUD-019/memcheck.sh $A/t-harness-protect/release/marks",
+          "start": "2026-12-30T18:00:04Z",
+          "end": "2026-12-30T18:00:20Z",
+          "exitCode": 0,
+          "logSha256": "0831a115eec1ce1589037de37fa56c9c9b12fc5a61abad05f4ea9666fb7add34"
+        },
+        {
+          "name": "miri-i686-examples",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh i686 i686-unknown-linux-gnu -Zmiri-strict-provenance --test suite examples::",
+          "start": "2026-12-30T18:00:19Z",
+          "end": "2026-12-30T18:01:16Z",
+          "exitCode": 0,
+          "logSha256": "8104df1d76d4ded70d6954d50950f86b2464c88029de9906590ee435b293667b"
+        },
+        {
+          "name": "fuzz-plans",
+          "command": "$A/heavy single 1700M 9m -- $A/t-fuzz/x86_64-unknown-linux-gnu/release/plans -artifact_prefix=$A/artifacts/plans/ -max_total_time=300 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $A/corpus/plans",
+          "start": "2026-12-30T18:01:05Z",
+          "end": "2026-12-30T18:06:11Z",
+          "exitCode": 0,
+          "logSha256": "7e7030c969a2aafd28a49b5313e3bba20f0e2fe35c5efb857b72421f5f329a51"
+        },
+        {
+          "name": "miri-i686-vectors",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh i686 i686-unknown-linux-gnu -Zmiri-strict-provenance --test suite sskr:: vectors::",
+          "start": "2026-12-30T18:01:16Z",
+          "end": "2026-12-30T18:01:36Z",
+          "exitCode": 0,
+          "logSha256": "963f4ff65f4890f00627119becd0c3b70015cb0b9d3b9f0679e6fa416ce408db"
+        },
+        {
+          "name": "miri-i686-shares",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh i686 i686-unknown-linux-gnu -Zmiri-strict-provenance --test suite shares:: --skip leaving_out_one_share_at_a_time",
+          "start": "2026-12-30T18:01:36Z",
+          "end": "2026-12-30T18:04:18Z",
+          "exitCode": 0,
+          "logSha256": "b3ac720cacb931b0f6638c18be7fe1ed5bfb98afc8a2d32e175daa00bb754b0a"
+        },
+        {
+          "name": "miri-i686-new",
+          "command": "$A/heavy single 1300M 20m -- bash $A/miri.sh i686 i686-unknown-linux-gnu -Zmiri-strict-provenance --test suite refusals:: a_marked_symbol one_lost_shard nothing_changes_unless",
+          "start": "2026-12-30T18:04:18Z",
+          "end": "2026-12-30T18:07:56Z",
+          "exitCode": 0,
+          "logSha256": "345ea259c3c281b2ec2a9bab269fdb8ec6700ecf530e5e2bf522ce1c1f8d4529"
+        },
+        {
+          "name": "fuzz-cyclic",
+          "command": "$A/heavy single 1700M 9m -- $A/t-fuzz/x86_64-unknown-linux-gnu/release/cyclic -artifact_prefix=$A/artifacts/cyclic/ -max_total_time=300 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $A/corpus/cyclic",
+          "start": "2026-12-30T18:05:27Z",
+          "end": "2026-12-30T18:10:29Z",
+          "exitCode": 0,
+          "logSha256": "d7d5e6f3f1eac605fdcaaddf2c41b2fc4b43721223de42db7a371296bede001b"
+        },
+        {
+          "name": "collude",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021/release/collude",
+          "start": "2026-12-30T18:06:12Z",
+          "end": "2026-12-30T18:06:18Z",
+          "exitCode": 0,
+          "logSha256": "cbf9961e83c438b948258912295ab804d6c935373fc682fa0adb0e6b9ead831c"
+        },
+        {
+          "name": "both",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021/release/both",
+          "start": "2026-12-30T18:06:19Z",
+          "end": "2026-12-30T18:06:25Z",
+          "exitCode": 0,
+          "logSha256": "8212f1a16e0f363666dcd152184b8e93e7927a9e3bf23637dcdd9978134132fa"
+        },
+        {
+          "name": "both-wasm",
+          "command": "$A/heavy single 900M 6m -- node $A/src/docs/audits/harnesses/0.5.0/AUD-021/both.mjs $A/t-aud021/wasm32-unknown-unknown/release/aud021.wasm",
+          "start": "2026-12-30T18:06:25Z",
+          "end": "2026-12-30T18:06:32Z",
+          "exitCode": 0,
+          "logSha256": "8212f1a16e0f363666dcd152184b8e93e7927a9e3bf23637dcdd9978134132fa"
+        },
+        {
+          "name": "hostile",
+          "command": "$A/heavy single 900M 9m -- python3 -IB $A/src/docs/audits/harnesses/0.5.0/AUD-021/hostile.py $A/t-aud021/release/say",
+          "start": "2026-12-30T18:06:32Z",
+          "end": "2026-12-30T18:06:43Z",
+          "exitCode": 0,
+          "logSha256": "4a956d647d6188931d488ddc6dafec9f76d3637351622af126123f814fafc62c"
+        },
+        {
+          "name": "hostile-wasm",
+          "command": "$A/heavy single 900M 9m -- python3 -IB $A/src/docs/audits/harnesses/0.5.0/AUD-021/hostile.py node $A/src/docs/audits/harnesses/0.5.0/AUD-021/say.mjs $A/t-aud021/wasm32-unknown-unknown/release/aud021.wasm",
+          "start": "2026-12-30T18:06:43Z",
+          "end": "2026-12-30T18:06:56Z",
+          "exitCode": 0,
+          "logSha256": "4a956d647d6188931d488ddc6dafec9f76d3637351622af126123f814fafc62c"
+        },
+        {
+          "name": "votes",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021/release/votes",
+          "start": "2026-12-30T18:06:56Z",
+          "end": "2026-12-30T18:07:05Z",
+          "exitCode": 0,
+          "logSha256": "8b54584379d4440cde0e91f9ba3218bc9a7af56159132e6cd7b30384698cb4bf"
+        },
+        {
+          "name": "refuse",
+          "command": "$A/heavy single 900M 6m -- $A/t-aud021/release/refuse",
+          "start": "2026-12-30T18:07:05Z",
+          "end": "2026-12-30T18:07:21Z",
+          "exitCode": 0,
+          "logSha256": "cb42b8beffd7ad3a3819f3da94137b50f478930a2d74a3da591bf4a32b52a99f"
+        },
+        {
+          "name": "costs",
+          "command": "$A/heavy single 1500M 6m -- $A/t-aud021/release/costs",
+          "start": "2026-12-30T18:07:21Z",
+          "end": "2026-12-30T18:08:31Z",
+          "exitCode": 0,
+          "logSha256": "705aa3f87f8040934554ab3a8a3c729b716a5ed8b15d27af0635090963989097"
+        },
+        {
+          "name": "near",
+          "command": "$A/heavy single 900M 9m -- $A/t-aud021/release/near",
+          "start": "2026-12-30T18:08:31Z",
+          "end": "2026-12-30T18:10:50Z",
+          "exitCode": 0,
+          "logSha256": "f6830ce19e0bd34ed21663669b65e80e838c7f3c2244f158c314750d05ae3b37"
+        },
+        {
+          "name": "dudect-heap",
+          "command": "$A/heavy single 600M 12m -- taskset -c 2 $A/t-harness/release/timing 1000000",
+          "start": "2026-12-30T18:10:50Z",
+          "end": "2026-12-30T18:11:31Z",
+          "exitCode": 1,
+          "logSha256": "b646ea429678baa66a99593e2f763c08ceecc1a59a4314547b1505a1748026a9",
+          "explanation": "Exit 1: `correct` in GF(2^11) and GF(2^10), whose time docs/TECHNICAL.md allows to tell about errors"
+        },
+        {
+          "name": "dudect-protect",
+          "command": "$A/heavy single 600M 12m -- taskset -c 2 $A/t-harness-protect/release/timing 1000000",
+          "start": "2026-12-30T18:11:31Z",
+          "end": "2026-12-30T18:13:35Z",
+          "exitCode": 1,
+          "logSha256": "cd65f160e598bbb68b43afe1db2da7bd51921d3900cbdfe3a5bdc884ff0a90df",
+          "explanation": "Exit 1: `correct` in GF(2^11), for the same reason; it stayed just under the limit in AUD-022"
+        }
+      ],
+      "results": [
+        {
+          "check": "Tests in debug and release, three sets of features",
+          "outcome": "passed",
+          "evidence": "with `protect` 58 unit, 198 suite, 15 strict, 1 of secret pages, 3 documentation and the full heap; with `alloc` 53 and 197; without an allocator 33. One unit test, a measurement, is left out in each; logs `tests-debug`, `tests-release`"
+        },
+        {
+          "check": "Clippy with warnings denied, all targets of the matrix; formatting; documentation",
+          "outcome": "passed",
+          "evidence": "no warning; log `clippy`"
+        },
+        {
+          "check": "Hosted run of this tree",
+          "outcome": "not-run",
+          "evidence": "it is not pushed"
+        },
+        {
+          "check": "Rust 1.100.0, the stated minimum",
+          "outcome": "passed",
+          "evidence": "58 unit tests; log `msrv`"
+        },
+        {
+          "check": "cargo-semver-checks against v0.5.0",
+          "outcome": "passed",
+          "evidence": "202 pass, 58 skipped by the tool; log `semver`"
+        },
+        {
+          "check": "cargo audit and cargo deny, three lockfiles",
+          "outcome": "passed",
+          "evidence": "one allowed notice, RUSTSEC-2026-0253; logs `supply-chain`, `lockfiles`"
+        },
+        {
+          "check": "WebAssembly in Node.js",
+          "outcome": "passed",
+          "evidence": "40 of 40 checks, module SHA-256 `7c4be15c66d38c16a71d6fd2f61de614bb305e69ead9b139f82b6bfa3d9ba584`; log `wasm-node`"
+        },
+        {
+          "check": "Fuzzing under AddressSanitizer, 5 minutes a target",
+          "outcome": "passed",
+          "evidence": "files 374,078 runs, sets 35,248, plans 412,240, calls 209,358, cyclic 157,924; no crash; logs `fuzz-*`"
+        },
+        {
+          "check": "Miri, nightly-2026-12-19",
+          "outcome": "passed",
+          "evidence": "61 tests in 5 runs for each of four configurations: the host under two models of aliasing, i686 and s390x; logs `miri-*`"
+        },
+        {
+          "check": "AddressSanitizer on the tests",
+          "outcome": "passed, with one failure of the environment",
+          "evidence": "197 of 198 in the suite; no memory error; log `asan`"
+        },
+        {
+          "check": "`panic = abort`",
+          "outcome": "passed, with one test that cannot work so",
+          "evidence": "198 of 198 in the suite, 57 of 58 unit tests; log `panic-abort`"
+        },
+        {
+          "check": "Dudect, a million samples",
+          "outcome": "passed for secrets",
+          "evidence": "comparison, sharing and opening show no difference, |t| at most 2.78 with `protect` and 2.55 without; the controls show 11,025 and 12,265. `correct` differs, see the observations; logs `dudect-*`"
+        },
+        {
+          "check": "Memcheck with secrets marked",
+          "outcome": "passed",
+          "evidence": "10 calls with `protect` and 10 without: only the check of symbols and the verdict on the digest branch on them; logs `memcheck-*`"
+        },
+        {
+          "check": "Compiled code of five targets",
+          "outcome": "read",
+          "evidence": "the same branches, divisions and calls as in AUD-022; log `machine-code`"
+        },
+        {
+          "check": "Refused allocations, ordinary calls",
+          "outcome": "passed",
+          "evidence": "397 with `alloc` alone and 326 with `protect`, all an error; logs `alloc-failure-*`"
+        },
+        {
+          "check": "Refused allocations, strict calls",
+          "outcome": "passed",
+          "evidence": "68 in 11 calls, from the n-th on, all `Memory`; tests/full_heap.rs 50 checks; reader B 1,250 more runs; log `heap-refused`"
+        },
+        {
+          "check": "Search of a process's memory",
+          "outcome": "passed with `protect` and in strict calls",
+          "evidence": "38 cases, the controls found each time; without `protect` the copies that the documents name; logs `residue-*`"
+        },
+        {
+          "check": "Shard files against two programs in Python",
+          "outcome": "passed",
+          "evidence": "10,680 systematic, 1,000 random and 125 wide piles on x86-64 and on wasm32; 280 writes and 560 reads; 124,961 hostile files on both. No difference; logs `shard-files-*`, `files-python`, `hostile*`"
+        },
+        {
+          "check": "Hostile piles",
+          "outcome": "passed",
+          "evidence": "200,000 on x86-64 and 100,000 in WebAssembly, one hash for the same start; logs `piles*`"
+        },
+        {
+          "check": "Shard files, reader C",
+          "outcome": "passed",
+          "evidence": "63,300 random piles, 61 sets that fill a field, 117,572 facts at the limits, 4,000,000 joined files, 440 piles by strict calls: no difference to a writer, a reader and an oracle of their own; the same hashes on wasm32"
+        },
+        {
+          "check": "Votes",
+          "outcome": "passed",
+          "evidence": "600 with 2,958 wrong files named and no right one, 6,000 more against a search; logs `shard-files-votes`, `votes`"
+        },
+        {
+          "check": "Corrections against a search for the nearest word",
+          "outcome": "passed",
+          "evidence": "15,246,984 cases of `Code`, 32,844,160 of `CyclicWords`; logs `near`, `brute`"
+        },
+        {
+          "check": "Arithmetic, reader A",
+          "outcome": "passed",
+          "evidence": "11 probes: stripe borders, foreign plans, cyclic codes of degree 3 to 16 up to 65,535 places, sharing in 17 fields, mixed groups with wrong and missing members"
+        },
+        {
+          "check": "Memory protection, reader B",
+          "outcome": "passed",
+          "evidence": "limits on locked memory, address space, threads and files in 2,592 processes: `Ok`, `Unprotected` or `Memory`, and no secret in unlocked pages; 20 cases of nested scopes, panics and living threads without a trace; 2,400 strict sharings after `Isolation::enter`"
+        },
+        {
+          "check": "Mutation of src/stack.rs and src/strict.rs",
+          "outcome": "passed",
+          "evidence": "62 changes: 45 do not compile, 17 caught; log `mutants-stack`"
+        },
+        {
+          "check": "Planted faults",
+          "outcome": "14 not noticed",
+          "evidence": "55 by hand in the arithmetic and the files; AUD-023-ARC001 and AUD-023-ARC002"
+        },
+        {
+          "check": "Contract tests of AUD-020",
+          "outcome": "passed",
+          "evidence": "two of two; log `contracts`"
+        },
+        {
+          "check": "Stricter lints of Clippy",
+          "outcome": "read",
+          "evidence": "no new kind of line; log `extra-lints`"
+        }
+      ],
+      "fixChecks": [
+        {
+          "id": "AUD-023-R1",
+          "date": "2026-12-30",
+          "reviewer": {
+            "name": "Claude",
+            "model": "claude-opus-5-6",
+            "reasoningEffort": null
+          },
+          "snapshot": {
+            "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01",
+            "workingTree": {
+              "state": "the candidate of 0.5.1, not committed",
+              "tree": "154bed3ee4fc1c920a00ceeda48128790da3ed9c"
+            }
+          },
+          "procedureHashes": {
+            "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+            "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+            "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+            "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+            "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+            "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+            "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+            "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+            "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+          },
+          "scope": "The seven findings of AUD-023, the changes that fix them, three notes added to the documents after the audit, the move of the version to 0.5.1, and every document of the release read against the code. The checks of the guide outside this scope were not repeated, but for the gates below.",
+          "verdict": "PASS",
+          "decision": "All seven fixes hold. Five new Low findings: twelve more rules without a test, and four about texts. None blocks a release.",
+          "head": "`a735ca1` + edits",
+          "tree": "`a735ca18b9480828dbbb4ca4d7e6573906ecab01` with uncommitted changes, git tree `154bed3ee4fc1c920a00ceeda48128790da3ed9c`.",
+          "who": "Claude, `claude-opus-5-6`, reasoning effort not recorded: one reader for the fixes and one for the documents, neither of whom wrote any of them. No person took part.",
+          "results": [
+            {
+              "id": "AUD-023-ARC001",
+              "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+              "before": "Each of the 8 faults passes the suite of the audited tree",
+              "after": "Each makes one new test fail",
+              "siblings": "Eight more rules of the same calls without a test: AUD-023-ARC005",
+              "neighbours": "80 further faults, 52 of them caught, 13 behind AUD-023-ARC005, 15 that change no answer",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "Each planted fault makes a named test fail."
+            },
+            {
+              "id": "AUD-023-ARC002",
+              "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+              "before": "Each of the 6 faults passes",
+              "after": "Each makes one test fail",
+              "siblings": "Four more rules on files and sets: AUD-023-ARC005",
+              "neighbours": "All outputs but the last cleared, the number of outputs, the length at the end, the last disputed block given as the first: each caught",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "Each planted fault makes a named test fail."
+            },
+            {
+              "id": "AUD-023-ARC003",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "With `strict::run` refusing at once the old test passes",
+              "after": "The new test fails, 58 of 59 pass with the old one beside it",
+              "siblings": "Every early return and `cfg` in the tests: no other one passes in silence",
+              "neighbours": "14 of the 16 strict tests fail with the same fault",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The test expects the strict call to run, and fails where it is refused."
+            },
+            {
+              "id": "AUD-023-ARC004",
+              "fixCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+              "before": "Clippy sees nothing inside the macro; as functions the bodies have 231 and 190 lines",
+              "after": "The functions are measured; the longest has 94 lines, the limit is 150",
+              "siblings": "No other macro of the crate holds a long body",
+              "neighbours": "Old and new targets compared function by function: the input is drawn in the same order and no assertion is gone",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The bodies are functions that Clippy counts, and it passes."
+            },
+            {
+              "id": "AUD-023-DOC001",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "The versions, systems and calls named were too few",
+              "after": "Right against the tags v0.1.0 to v0.5.0 and secret-protection-core `ba299ff`",
+              "siblings": "No further fix of the dependency that changes a call of this crate",
+              "neighbours": "The comment in Cargo.toml and the sentence on `cargo update`",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The changelog's entry agrees with the tags and the dependency."
+            },
+            {
+              "id": "AUD-023-DOC002",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "The table gave Windows with the GNU toolchain the code of the rows above",
+              "after": "The exception is named",
+              "siblings": "No other condition on that toolchain in the dependency",
+              "neighbours": "32-bit Linux, the other exception, still holds",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The row says what src/os/word.rs of the dependency does."
+            },
+            {
+              "id": "AUD-023-DOC003",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "The new case was missing",
+              "after": "README.md, docs/TECHNICAL.md and docs/API.md have it",
+              "siblings": "One of its two causes missing in one place: AUD-023-DOC004",
+              "neighbours": "Both consequences the texts give follow from the dependency's code",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The texts name the case and what follows from it."
+            }
+          ],
+          "findings": [
+            {
+              "id": "AUD-023-ARC005",
+              "category": "ARC",
+              "kind": "finding",
+              "title": "Twelve more documented rules of plans, reports and files have no test that notices their loss",
+              "severity": "low",
+              "status": "open",
+              "origin": "incomplete-fix",
+              "area": "tests",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "No mandatory requirement is broken: the code is right, and a probe for each rule passes on it.",
+              "evidence": "src/correct/plan.rs:181,246 · src/correct.rs:361 · src/code.rs:257 · src/sharing.rs:316 · src/sharing/groups.rs:103 · src/file/header.rs:372 · src/file/writing.rs:187 · src/file/set.rs:552,571 · src/file/set/shards.rs:194 · src/file/set/vote.rs:490",
+              "reproduction": "In a copy leave out one of these alone and run the unit tests, the suite, the strict tests and the full heap: the indexes in a plan's fingerprint; the bound of a plan without marks; a share numbered 0 that is not the first; the number of a group before its members; a mark outside the shards, a symbol outside the field and an index outside the field that are not the first; the order of `Dispute::files` and of `Vote::outvoted`; the length of an unread header at the end; the zeros that `files_into` leaves after a late refusal; the outputs that `repairs_into` leaves alone after an early one.",
+              "expected": "A test fails for each.",
+              "observed": "Every test passes for each. A probe written for it passes on the candidate and shows the loss.",
+              "impact": "None today. Without the bound 2,839 of 54,000 random small sets would get a plan that cannot be right; without the check of the number the secret itself would pass for a share.",
+              "recommendedFix": "One assertion for each.",
+              "requiredVerification": "Each of the twelve changes makes a test fail.",
+              "relatedIds": [
+                "AUD-023-ARC001",
+                "AUD-023-ARC002"
+              ],
+              "originEvidence": "AUD-023-ARC001 and AUD-023-ARC002, whose fixes hold the fourteen rules named there"
+            },
+            {
+              "id": "AUD-023-DOC004",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "The API guide leaves out the full heap on Windows among the cases without a first clearing",
+              "severity": "low",
+              "status": "open",
+              "origin": "incomplete-fix",
+              "area": "documentation",
+              "confirmation": "code-analysis",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "The clearing is stated as best effort, and docs/TECHNICAL.md has the whole.",
+              "evidence": "docs/API.md:30",
+              "reproduction": "Compare the sentence with README.md:75, docs/TECHNICAL.md:164 and the comment of `KeyWord::set` in src/os/word.rs of secret-protection-core `ba299ff`.",
+              "expected": "Both causes are named: no key left, or, on Windows with the GNU toolchain, a full heap.",
+              "observed": "Only the first is.",
+              "impact": "A reader of the API guide alone misses a rare cause on a target the project does not build.",
+              "recommendedFix": "Add the cause.",
+              "requiredVerification": "The three texts agree.",
+              "relatedIds": [
+                "AUD-023-DOC003"
+              ],
+              "originEvidence": "AUD-023-DOC003",
+              "confirmationReason": "The target is not at hand; the dependency's source names both causes."
+            },
+            {
+              "id": "AUD-023-DOC005",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "The doc comments of the strict types name one of the two refusals",
+              "severity": "low",
+              "status": "open",
+              "origin": "existing",
+              "area": "documentation",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "docs/API.md and the type of the error have both.",
+              "evidence": "src/strict/codes.rs:13 · src/strict/sharing.rs:9-10",
+              "reproduction": "Read the two comments against docs/API.md:798; tests/full_heap.rs gets the other answer from the strict calls.",
+              "expected": "A refusal is `Unprotected`, or `Memory` when the system has no room for the stack or the heap is full.",
+              "observed": "The comments give `Unprotected` alone.",
+              "impact": "Who reads the doc comments alone may take `Memory` for something else than a refusal. Nothing is written in either case.",
+              "recommendedFix": "The words of docs/API.md:798 in both comments.",
+              "requiredVerification": "Both comments name both.",
+              "relatedIds": []
+            },
+            {
+              "id": "AUD-023-DOC006",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "The install guide does not say that an upgrade needs `cargo update secret-protection-core`",
+              "severity": "low",
+              "status": "open",
+              "origin": "regression",
+              "area": "documentation",
+              "confirmation": "code-analysis",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "The changelog of the version has it, and the build stops with an error; nothing goes wrong in silence.",
+              "evidence": "docs/API.md:23-28",
+              "reproduction": "Follow the guide in a program whose `Cargo.lock` has the crate at v0.5.0.",
+              "expected": "The guide names the step without which the crate does not compile.",
+              "observed": "Only CHANGELOG.md has it.",
+              "impact": "The build of an upgraded program stops at a call that the earlier release of the dependency does not have.",
+              "recommendedFix": "Name the command where the dependency is added.",
+              "requiredVerification": "The guide has it.",
+              "relatedIds": [],
+              "originEvidence": "The uncommitted change that takes secret-protection-core `ba299ff`, whose `with_cleared_stack_once` the crate calls",
+              "confirmationReason": "Read in the sources and in how Cargo keeps a locked commit."
+            },
+            {
+              "id": "AUD-023-DOC007",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "Three sentences about the tests do not hold as written",
+              "severity": "low",
+              "status": "open",
+              "origin": "existing",
+              "area": "documentation",
+              "confirmation": "code-analysis",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "They describe tests, not the crate.",
+              "evidence": "docs/COVERAGE.md:11 · docs/TECHNICAL.md:168 · AGENTS.md:58-59",
+              "reproduction": "Compare them with tests/suite/examples.rs:27, tests/full_heap.rs:4 and wasm/src/lib.rs.",
+              "expected": "Every test that needs `protect` is named, the full-heap test is said to refuse what Rust code asks for, and `unsafe` stands in one place of the package.",
+              "observed": "The example of `clear_stack_once` and tests/full_heap.rs were not named, the test was said to refuse each allocation, and `unsafe` to stand in one place, though the WebAssembly checks beside the package have attributes with it.",
+              "impact": "None for a program.",
+              "recommendedFix": "Correct the three sentences.",
+              "requiredVerification": "They agree with the tests.",
+              "relatedIds": [],
+              "confirmationReason": "Read in the files named."
+            }
+          ],
+          "tally": {
+            "missed": {
+              "count": 2,
+              "of": "AUD-023-DOC005 and AUD-023-DOC007: AUD-019 to AUD-023, which covered the places"
+            },
+            "regressions": {
+              "count": 1,
+              "of": "AUD-023-DOC006: the uncommitted change that takes secret-protection-core `ba299ff`"
+            },
+            "closedWrongly": {
+              "count": 2,
+              "of": "AUD-023-ARC005: the fixes of AUD-023-ARC001 and AUD-023-ARC002; AUD-023-DOC004: the fix of AUD-023-DOC003"
+            },
+            "unfounded": {
+              "count": 0,
+              "of": null
+            }
+          },
+          "checks": [
+            {
+              "check": "Reproductions, 14 listed faults and 80 of the reader's own, one at a time",
+              "outcome": "passed",
+              "evidence": "52 of the 80 caught, 13 behind AUD-023-ARC005, 15 change no answer"
+            },
+            {
+              "check": "Tests in debug and release with `protect`, `alloc` and without an allocator",
+              "outcome": "passed",
+              "evidence": "with `protect` 58 unit tests (1 left out), 203 of the suite, 15 strict, the secret pages, the full heap, 3 of the documentation; with `alloc` 53 and 202; without an allocator 33"
+            },
+            {
+              "check": "Clippy with warnings denied for every target of the matrix, the fuzz targets and the WebAssembly checks; formatting; documentation",
+              "outcome": "passed",
+              "evidence": "no warning"
+            },
+            {
+              "check": "WebAssembly in Node.js",
+              "outcome": "passed",
+              "evidence": "40 of 40 checks"
+            },
+            {
+              "check": "Fuzz targets under AddressSanitizer, 90 seconds each after the seeds",
+              "outcome": "passed",
+              "evidence": "cyclic 8,498, calls 11,072, files 44,093, sets 1,725, plans 48,053 inputs, no fault; the inputs named slow take 1 to 8 ms, their time was that of pauses for the heat of the machine"
+            },
+            {
+              "check": "Timing of products, inverses and corrections",
+              "outcome": "passed",
+              "evidence": "seven ratios of 1.00"
+            },
+            {
+              "check": "Proof of the fields of 8192 to 65536 elements",
+              "outcome": "passed",
+              "evidence": "a first run was cut by its time limit while the machine paused for heat; the second ended in 342 seconds"
+            },
+            {
+              "check": "Public interface against v0.5.0",
+              "outcome": "passed",
+              "evidence": "202 checks, no change that needs a new major or minor number"
+            },
+            {
+              "check": "Dependencies of three lockfiles: RustSec, licences, sources",
+              "outcome": "passed",
+              "evidence": "no vulnerability; one allowed notice on a crate of the tests, RUSTSEC-2026-0253, as in AUD-023"
+            },
+            {
+              "check": "Every document of the release read against the code",
+              "outcome": "failed",
+              "evidence": "six places, in AUD-023-DOC004 to AUD-023-DOC007"
+            }
+          ],
+          "limitations": [
+            "Statements about Android, Apple's systems and Windows rest on the sources.",
+            "ARM64 Linux, macOS and Windows have Clippy only, until the hosted run on the release commit."
+          ],
+          "commands": [
+            {
+              "name": "tests-debug",
+              "command": "$A/heavy build 1600M 9m -- bash $C/t1.sh",
+              "start": "2026-12-30T19:35:13Z",
+              "end": "2026-12-30T19:39:42Z",
+              "exitCode": 0,
+              "logSha256": "c93f2285e1bdf923dc36ff3623c25f25ecc204b4fd28fc18ce17b2a170b59a92"
+            },
+            {
+              "name": "timing",
+              "command": "$A/heavy single 1500M 9m -- cargo run --locked --release --no-default-features --features alloc --example timing",
+              "start": "2026-12-30T19:35:13Z",
+              "end": "2026-12-30T19:35:44Z",
+              "exitCode": 0,
+              "logSha256": "7a4df7cd5c07a20e38e668e333560cb057e5ac87fd3a29bf98020027e1cfd381"
+            },
+            {
+              "name": "fuzz-seeds",
+              "command": "$A/heavy single 3G 8m -- cargo +nightly-2026-12-19 run --locked --manifest-path fuzz/Cargo.toml --example seeds --target x86_64-unknown-linux-gnu -- $C/corpus/files",
+              "start": "2026-12-30T19:35:13Z",
+              "end": "2026-12-30T19:37:07Z",
+              "exitCode": 0,
+              "logSha256": "24bdda051f1c1cf2fc620d245a50800f632f03e71b430b8fd9f544b1916a1eb3"
+            },
+            {
+              "name": "clippy",
+              "command": "$A/heavy single 2G 12m -- bash $C/clippy.sh",
+              "start": "2026-12-30T19:35:44Z",
+              "end": "2026-12-30T19:37:21Z",
+              "exitCode": 0,
+              "logSha256": "b1926e7e72984c3b56e69d54ef7f999d7ee0c8eb584664d2a90a57d791833248"
+            },
+            {
+              "name": "fuzz-build",
+              "command": "$A/heavy single 3G 15m -- cargo +nightly-2026-12-19 fuzz build --fuzz-dir fuzz --target x86_64-unknown-linux-gnu",
+              "start": "2026-12-30T19:37:07Z",
+              "end": "2026-12-30T19:42:43Z",
+              "exitCode": 0,
+              "logSha256": "ea2c45761bb9d1f7f2ccde4f4811528d6371afec0a73781bff9d5bd05bf4fe9f"
+            },
+            {
+              "name": "supply-chain",
+              "command": "$A/heavy single 1G 5m -- bash $C/supply.sh",
+              "start": "2026-12-30T19:37:21Z",
+              "end": "2026-12-30T19:41:13Z",
+              "exitCode": 0,
+              "logSha256": "ba1b8823220d375e1eb78fff5ca8aa0076e5770a98b8476cbc3e0c75592b083b"
+            },
+            {
+              "name": "tests-release",
+              "command": "$A/heavy build 1600M 9m -- bash $C/t2.sh",
+              "start": "2026-12-30T19:39:42Z",
+              "end": "2026-12-30T19:49:11Z",
+              "exitCode": 0,
+              "logSha256": "d0f42a92cc35a4f43d1f40fbd0d4a52aa68afd1b2ccd680e40083cae310e3e46"
+            },
+            {
+              "name": "field-proof",
+              "command": "$A/heavy single 1500M 15m -- cargo test --locked --release --lib field::proof -- --ignored",
+              "start": "2026-12-30T19:41:13Z",
+              "end": "2026-12-30T19:57:41Z",
+              "exitCode": 124,
+              "logSha256": "aa8e85b44d60a46465e625be4b3b05ba3123f9fd3fd9dff3df1d6d3d8a5fefc1",
+              "explanation": "cut by its time limit of 15 minutes, with 54 pauses for the heat of the machine; run again as field-proof-again"
+            },
+            {
+              "name": "planted-before",
+              "command": "$A/heavy probe 3G 25m -- python3 docs/audits/harnesses/0.5.1/AUD-023/planted.py",
+              "start": "2026-12-30T19:42:25Z",
+              "end": "2026-12-30T20:02:16Z",
+              "exitCode": 1,
+              "logSha256": "1d67462d41016546b245fe63bef9c08caf573d72d904396c0f1abe2c0fb89350",
+              "explanation": "the expected result: on the audited tree none of the faults is caught"
+            },
+            {
+              "name": "fuzz-cyclic",
+              "command": "$A/heavy single 1700M 5m -- $C/t-fuzz/x86_64-unknown-linux-gnu/release/cyclic -artifact_prefix=$C/artifacts/cyclic/ -max_total_time=90 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $C/corpus/cyclic",
+              "start": "2026-12-30T19:42:43Z",
+              "end": "2026-12-30T19:44:38Z",
+              "exitCode": 0,
+              "logSha256": "9a24a412cf6e08a75435ef85175273398e23a19b915b3333d40a006182d499d5"
+            },
+            {
+              "name": "fuzz-files",
+              "command": "$A/heavy single 1700M 5m -- $C/t-fuzz/x86_64-unknown-linux-gnu/release/files -artifact_prefix=$C/artifacts/files/ -max_total_time=90 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $C/corpus/files",
+              "start": "2026-12-30T19:42:44Z",
+              "end": "2026-12-30T19:47:15Z",
+              "exitCode": 0,
+              "logSha256": "c4532d754986cc70dbee4bd63ed4dce601ae5807f82b81d0e0f503093ff40f6a"
+            },
+            {
+              "name": "fuzz-calls",
+              "command": "$A/heavy single 1700M 5m -- $C/t-fuzz/x86_64-unknown-linux-gnu/release/calls -artifact_prefix=$C/artifacts/calls/ -max_total_time=90 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $C/corpus/calls",
+              "start": "2026-12-30T19:44:38Z",
+              "end": "2026-12-30T19:46:30Z",
+              "exitCode": 0,
+              "logSha256": "b109ad62d58ff61c151fee2b3bbcfc9d016382fa6adae073d34be946b90f3d13"
+            },
+            {
+              "name": "fuzz-sets",
+              "command": "$A/heavy single 1700M 5m -- $C/t-fuzz/x86_64-unknown-linux-gnu/release/sets -artifact_prefix=$C/artifacts/sets/ -max_total_time=90 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $C/corpus/sets",
+              "start": "2026-12-30T19:47:15Z",
+              "end": "2026-12-30T19:49:05Z",
+              "exitCode": 0,
+              "logSha256": "715264e78095fefcc3cab6cd003692d3dd5c13677c0f59aa08587fa579396512"
+            },
+            {
+              "name": "fuzz-plans",
+              "command": "$A/heavy single 1700M 5m -- $C/t-fuzz/x86_64-unknown-linux-gnu/release/plans -artifact_prefix=$C/artifacts/plans/ -max_total_time=90 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $C/corpus/plans",
+              "start": "2026-12-30T19:49:05Z",
+              "end": "2026-12-30T19:52:05Z",
+              "exitCode": 0,
+              "logSha256": "fe947c9756f03c368c2de20a7d3c404c5f8bf91718ac31c4cdd460853e5b8fa0"
+            },
+            {
+              "name": "wasm-node",
+              "command": "$A/heavy build 1600M 9m -- bash $C/t4.sh",
+              "start": "2026-12-30T19:49:12Z",
+              "end": "2026-12-30T19:51:35Z",
+              "exitCode": 0,
+              "logSha256": "1d4abc0cf9af0a7d52d3622477b2c24f63480c6506fbcecea6175f18ac8a79e5"
+            },
+            {
+              "name": "field-proof-again",
+              "command": "$A/heavy single 1500M 60m -- cargo test --locked --release --lib field::proof -- --ignored",
+              "start": "2026-12-30T19:57:55Z",
+              "end": "2026-12-30T20:03:53Z",
+              "exitCode": 0,
+              "logSha256": "088f5b82037250ec7434375b6c3bde15e9d2bf5ac70778b25993d805463655d0"
+            },
+            {
+              "name": "semver",
+              "command": "$A/heavy single 2G 9m -- cargo semver-checks --baseline-rev v0.5.0",
+              "start": "2026-12-30T19:58:03Z",
+              "end": "2026-12-30T19:58:47Z",
+              "exitCode": 0,
+              "logSha256": "13601f36b44d060e2ea7aae5308c07fa67d75daa509c38cfef4203e7e0a83aa5"
+            }
+          ]
+        },
+        {
+          "id": "AUD-023-R2",
+          "date": "2026-12-30",
+          "reviewer": {
+            "name": "Claude",
+            "model": "claude-opus-5-6",
+            "reasoningEffort": null
+          },
+          "snapshot": {
+            "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01",
+            "workingTree": {
+              "state": "the candidate of 0.5.1 with the fixes of AUD-023-R1's findings, not committed",
+              "tree": "ae6430c660d7a59223983ef294949850406cda12"
+            }
+          },
+          "procedureHashes": {
+            "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+            "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+            "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+            "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+            "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+            "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+            "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+            "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+            "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+          },
+          "scope": "The five findings of AUD-023-R1 and everything that differs between the tree it read and this one. The figures of docs/COVERAGE.md and of the line of README.md that repeats them were still to be measured and were left out.",
+          "verdict": "PASS",
+          "decision": "All five fixes hold. Two new Low findings: six more rules without a test, and a guide that named the wrong number of faults. Neither blocks a release.",
+          "head": "`a735ca1` + edits",
+          "tree": "`a735ca18b9480828dbbb4ca4d7e6573906ecab01` with uncommitted changes, git tree `ae6430c660d7a59223983ef294949850406cda12`.",
+          "who": "Claude, `claude-opus-5-6`, reasoning effort not recorded, in a context of its own; it wrote none of the fixes and took no part in AUD-023-R1. No person took part.",
+          "results": [
+            {
+              "id": "AUD-023-ARC005",
+              "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+              "before": "13 plants for the twelve rules pass every test of the tree before",
+              "after": "Each makes exactly one test fail",
+              "siblings": "Six more rules in the same sentences and calls: AUD-023-ARC006",
+              "neighbours": "26 further plants: 15 caught, seven behind AUD-023-ARC006, three improvements, one that changes no answer",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "Each planted fault makes a named test fail."
+            },
+            {
+              "id": "AUD-023-DOC004",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "The guide named one of the two causes",
+              "after": "It names both",
+              "siblings": "README.md and docs/TECHNICAL.md say the same",
+              "neighbours": "`KeyWord::set` of the dependency knows no third cause",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "docs/API.md agrees with the dependency's code."
+            },
+            {
+              "id": "AUD-023-DOC005",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "Both comments named `Unprotected` alone",
+              "after": "Both name `Memory` too",
+              "siblings": "No other doc comment of the strict mode says which error a refusal is",
+              "neighbours": "src/strict.rs answers `Memory` for a stack without room, and tests/full_heap.rs gets it",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "Both comments agree with the code."
+            },
+            {
+              "id": "AUD-023-DOC006",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "The guide did not name the command",
+              "after": "It does, where the dependency is added",
+              "siblings": "CHANGELOG.md says the same",
+              "neighbours": "Tried on small local repositories with a tag that moved: the old commit stays in `Cargo.lock` and the build fails, the command mends it, a program without a `Cargo.lock` builds at once",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The guide has the step."
+            },
+            {
+              "id": "AUD-023-DOC007",
+              "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+              "before": "Three sentences did not hold",
+              "after": "They hold",
+              "siblings": "The tests under `protect` counted one by one",
+              "neighbours": "The strict calls that the full-heap test leaves out ask for no memory",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The three sentences agree with the tests."
+            }
+          ],
+          "findings": [
+            {
+              "id": "AUD-023-ARC006",
+              "category": "ARC",
+              "kind": "finding",
+              "title": "Six more documented rules of groups, plans and corrections have no test that notices their loss",
+              "severity": "low",
+              "status": "open",
+              "origin": "incomplete-fix",
+              "area": "tests",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "No mandatory requirement is broken: the code is right, and a probe for each rule passes on it.",
+              "evidence": "src/sharing/groups.rs:102,103,131 · src/correct/plan.rs:181 · src/code.rs:336 · src/correct.rs:87 · src/cyclic/owned.rs:205",
+              "reproduction": "In a copy make one of these changes alone and run the unit tests, the suite, the strict tests and the full heap: `secret_groups`, or `report_groups`, refuses only the group number 0 and not one the field lacks; `secret_groups` looks at all numbers before the first group's members; a plan's fingerprint does not depend on the order of the shards; `Sources::agrees` does not look at the symbols of the stripes; `Code::correct`, or `CyclicCode::correct`, asks for memory once more after it has written.",
+              "expected": "A test fails for each.",
+              "observed": "Every test passes for each. A probe written for it passes on the candidate and shows the loss.",
+              "impact": "None today. Without the order in the fingerprint `apply` would accept the same shards in another order and change a right one.",
+              "recommendedFix": "One assertion for each.",
+              "requiredVerification": "Each of the changes makes a test fail, the last for both calls.",
+              "relatedIds": [
+                "AUD-023-ARC001",
+                "AUD-023-ARC005"
+              ],
+              "originEvidence": "AUD-023-ARC005, whose fix holds the twelve rules named there"
+            },
+            {
+              "id": "AUD-023-DOC008",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "The guide of the audit's program describes 16 faults, and the program plants 28",
+              "severity": "low",
+              "status": "open",
+              "origin": "regression",
+              "area": "documentation",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "The program and its result are right.",
+              "evidence": "docs/audits/harnesses/0.5.1/AUD-023/README.md:5,11",
+              "reproduction": "Compare the numbers of the guide with the list in planted.py, or with the lines it prints.",
+              "expected": "The guide names the faults, the findings and the test programs that run.",
+              "observed": "It names 16 faults and leaves out AUD-023-ARC005 and tests/full_heap.rs.",
+              "impact": "Who runs the program gets another output than the guide says.",
+              "recommendedFix": "Correct the guide.",
+              "requiredVerification": "The guide agrees with the program.",
+              "relatedIds": [
+                "AUD-023-ARC005"
+              ],
+              "originEvidence": "The fix of AUD-023-ARC005 added twelve faults and a test program to planted.py and left the guide as it was."
+            }
+          ],
+          "tally": {
+            "missed": {
+              "count": 0,
+              "of": null
+            },
+            "regressions": {
+              "count": 1,
+              "of": "AUD-023-DOC008: the fix of AUD-023-ARC005"
+            },
+            "closedWrongly": {
+              "count": 1,
+              "of": "AUD-023-ARC006: the fix of AUD-023-ARC005"
+            },
+            "unfounded": {
+              "count": 0,
+              "of": null
+            }
+          },
+          "checks": [
+            {
+              "check": "The reviewer's own plants, 39, one at a time",
+              "outcome": "passed",
+              "evidence": "all 13 of AUD-023-ARC005 caught; of the other 26 a test catches 15"
+            },
+            {
+              "check": "The audit's program with its 28 faults, on tree `3d4c121a`, which differs in two comments",
+              "outcome": "passed",
+              "evidence": "28 of 28 caught, and every test passes without a fault"
+            },
+            {
+              "check": "Tests with `alloc` alone; the full heap in release",
+              "outcome": "passed",
+              "evidence": "53 unit tests and 203 of the suite; every call of the full heap"
+            },
+            {
+              "check": "The fuzz target `plans`, whose assertion is new, 90 seconds after the seeds",
+              "outcome": "passed",
+              "evidence": "98,410 inputs, no fault"
+            },
+            {
+              "check": "The same assertion on 150,000 random inputs in an ordinary program",
+              "outcome": "passed",
+              "evidence": "it stops on none; with the bound left out of the crate it stops on 363"
+            }
+          ],
+          "limitations": [
+            "ARM64 Linux, macOS, Windows, Android and iOS were read in the sources only.",
+            "The verdict holds for the tree named, not for later changes."
+          ],
+          "commands": [
+            {
+              "name": "fuzz-build-again",
+              "command": "$A/heavy single 3G 15m -- cargo +nightly-2026-12-19 fuzz build --fuzz-dir fuzz --target x86_64-unknown-linux-gnu",
+              "start": "2026-12-30T20:39:55Z",
+              "end": "2026-12-30T20:40:20Z",
+              "exitCode": 0,
+              "logSha256": "24e3e300af92dd9076c812e9b083aeef23e2d1149e0b65d97951c6d58ea2f890"
+            },
+            {
+              "name": "planted-after-0",
+              "command": "$A/heavy probe 3G 40m -- python3 docs/audits/harnesses/0.5.1/AUD-023/planted.py 0 2",
+              "start": "2026-12-30T20:39:55Z",
+              "end": "2026-12-30T20:48:39Z",
+              "exitCode": 0,
+              "logSha256": "b1baf5e1bf8477db40d8efa6e00f62f64707cea5c155efc8ad3849896e57aa5a"
+            },
+            {
+              "name": "planted-after-1",
+              "command": "$A/heavy probe 3G 40m -- python3 docs/audits/harnesses/0.5.1/AUD-023/planted.py 1 2",
+              "start": "2026-12-30T20:39:55Z",
+              "end": "2026-12-30T20:49:43Z",
+              "exitCode": 0,
+              "logSha256": "67ded462bb8aa1772bbfedf9373d6d0d93eb5689ca52e33f2cb72f615ee4b94f"
+            },
+            {
+              "name": "fuzz-plans-again",
+              "command": "$A/heavy single 1700M 6m -- $C/t-fuzz/x86_64-unknown-linux-gnu/release/plans -artifact_prefix=$C/artifacts2/plans/ -max_total_time=90 -rss_limit_mb=1500 -max_len=4096 -print_final_stats=1 $C/corpus/plans",
+              "start": "2026-12-30T20:40:20Z",
+              "end": "2026-12-30T20:41:55Z",
+              "exitCode": 0,
+              "logSha256": "6db94fea6e07fc779c49bb9b18be3ae02897361963005b355f23a91de3bbdbff"
+            }
+          ]
+        },
+        {
+          "id": "AUD-023-R3",
+          "date": "2026-12-30",
+          "reviewer": {
+            "name": "Claude",
+            "model": "claude-opus-5-6",
+            "reasoningEffort": null
+          },
+          "snapshot": {
+            "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01",
+            "workingTree": {
+              "state": "the candidate of 0.5.1 with the fixes of AUD-023-R2's findings, not committed",
+              "tree": "922f48480f7064b9df5dff5a649d6ef00a164d91"
+            }
+          },
+          "procedureHashes": {
+            "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+            "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+            "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+            "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+            "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+            "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+            "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+            "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+            "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+          },
+          "scope": "The two findings of AUD-023-R2 and everything that differs between the tree it read and this one, not a new search of the whole crate for rules without a test. The figures of docs/COVERAGE.md and of the line of README.md that repeats them were being measured and were left out.",
+          "verdict": "PASS",
+          "decision": "Both fixes hold. No new finding, and nothing the changes touch got worse.",
+          "head": "`a735ca1` + edits",
+          "tree": "`a735ca18b9480828dbbb4ca4d7e6573906ecab01` with uncommitted changes, git tree `922f48480f7064b9df5dff5a649d6ef00a164d91`: the code that the four commits of the fixes hold together, with the version raised to 0.5.1.",
+          "who": "Claude, `claude-opus-5-6`, reasoning effort not recorded: the reviewer of AUD-023-R2, who wrote none of the fixes. No person took part.",
+          "results": [
+            {
+              "id": "AUD-023-ARC006",
+              "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+              "before": "Each of the seven changes passes every test of the tree before",
+              "after": "Each fails at the assertion made for it",
+              "siblings": "The two bad values that stood in one place only, a mark and an index, now stand in both",
+              "neighbours": "Twelve further plants: ten caught, one harmless and rightly passed, one in `CyclicCode::apply` that breaks no documented rule",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The reworked test of groups lost no assertion, and the new checks of tests/full_heap/calls.rs ask for no memory while the heap refuses."
+            },
+            {
+              "id": "AUD-023-DOC008",
+              "fixCommit": "with this record",
+              "before": "16 faults, three findings and two test programs",
+              "after": "35 faults, five findings and three test programs, as in planted.py",
+              "siblings": "The program's own description says the same",
+              "neighbours": "How the program takes Cargo's exit code, tried in eleven states on a small crate",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The guide agrees with the program and its output."
+            }
+          ],
+          "findings": [],
+          "tally": {
+            "missed": {
+              "count": 0,
+              "of": null
+            },
+            "regressions": {
+              "count": 0,
+              "of": null
+            },
+            "closedWrongly": {
+              "count": 0,
+              "of": null
+            },
+            "unfounded": {
+              "count": 0,
+              "of": null
+            }
+          },
+          "checks": [
+            {
+              "check": "The audit's program with its 35 faults",
+              "outcome": "passed",
+              "evidence": "35 of 35 caught, and every test passes without a fault"
+            },
+            {
+              "check": "Tests in debug and release with `protect`, `alloc` and without an allocator",
+              "outcome": "passed",
+              "evidence": "with `protect` 58 unit tests (1 left out), 205 of the suite, 15 strict, the secret pages, the full heap, 3 of the documentation; with `alloc` 53 and 204; without an allocator 33"
+            },
+            {
+              "check": "Clippy with warnings denied for every target of the matrix, the fuzz targets and the WebAssembly checks; formatting; documentation",
+              "outcome": "passed",
+              "evidence": "no warning"
+            },
+            {
+              "check": "WebAssembly in Node.js",
+              "outcome": "passed",
+              "evidence": "40 of 40 checks"
+            }
+          ],
+          "limitations": [
+            "ARM64 Linux, macOS and Windows have Clippy only, until the hosted run on the release commit."
+          ],
+          "commands": [
+            {
+              "name": "planted-final-1",
+              "command": "$A/heavy probe 3G 45m -- python3 docs/audits/harnesses/0.5.1/AUD-023/planted.py 1 2",
+              "start": "2026-12-30T21:20:16Z",
+              "end": "2026-12-30T21:32:52Z",
+              "exitCode": 0,
+              "logSha256": "66719d111728e475325392a71991da6767869974e1bb72c40911bc20316984e6"
+            },
+            {
+              "name": "clippy-final",
+              "command": "$A/heavy single 2G 12m -- bash $C/clippy.sh",
+              "start": "2026-12-30T21:20:16Z",
+              "end": "2026-12-30T21:20:34Z",
+              "exitCode": 0,
+              "logSha256": "debcce3c575bc07639f6777a98e360ba07b177c6f5fdfbc46842e2a39456c42a"
+            },
+            {
+              "name": "planted-final-0",
+              "command": "$A/heavy probe 3G 45m -- python3 docs/audits/harnesses/0.5.1/AUD-023/planted.py 0 2",
+              "start": "2026-12-30T21:20:16Z",
+              "end": "2026-12-30T21:33:12Z",
+              "exitCode": 0,
+              "logSha256": "a8cdd994863285882ce0ce844f8064926e3be031c2d466d4e01a7363cfdb43da"
+            },
+            {
+              "name": "tests-debug-final",
+              "command": "$A/heavy single 1600M 15m -- bash $C/t1.sh",
+              "start": "2026-12-30T21:20:34Z",
+              "end": "2026-12-30T21:23:06Z",
+              "exitCode": 0,
+              "logSha256": "39e7cc0901efffc55b955a2ed6479b311903f65badc4d4a590c57015a397b882"
+            },
+            {
+              "name": "wasm-node-final",
+              "command": "$A/heavy single 1600M 9m -- bash $C/t4.sh",
+              "start": "2026-12-30T21:23:06Z",
+              "end": "2026-12-30T21:23:17Z",
+              "exitCode": 0,
+              "logSha256": "65245c3806382404a4a6549bc432b161bb1dc6a354ffadaa6f18fc71d8da874e"
+            },
+            {
+              "name": "tests-release-final",
+              "command": "$A/heavy single 1600M 20m -- bash $C/t2.sh",
+              "start": "2026-12-30T21:23:17Z",
+              "end": "2026-12-30T21:25:16Z",
+              "exitCode": 0,
+              "logSha256": "e4fc610752ba791b5e43e16a5f7a53dab64a102374d1f40212071407fae7b6a3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "register": [
+    {
+      "id": "AUD-023-ARC001",
+      "severity": "low",
+      "status": "verified",
+      "title": "Eight rules of the share report, the cyclic bound and the binding of a plan have no test that notices their loss",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "13d2989ac34fb6082f17bbd66637b18cdc470ca3"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [
+        "AUD-019-ARC007",
+        "AUD-022-ARC002"
+      ],
+      "evidence": "src/sharing.rs:272 · src/sharing/groups.rs:169 · src/cyclic/decode.rs:180 · src/cyclic/owned.rs:264-267 · src/correct/plan.rs:161,182 · Fixed: Each planted fault makes a named test fail."
+    },
+    {
+      "id": "AUD-023-ARC002",
+      "severity": "low",
+      "status": "verified",
+      "title": "Six documented answers on files and sets are held by no test",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "13d2989ac34fb6082f17bbd66637b18cdc470ca3"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "src/file/set.rs:553,830 · src/file/set/shards.rs:179 · src/file/writing.rs:58-61 · src/file/reading.rs:69 · src/file/header.rs:367 · Fixed: Each planted fault makes a named test fail."
+    },
+    {
+      "id": "AUD-023-ARC003",
+      "severity": "low",
+      "status": "verified",
+      "title": "A unit test of the clearing in strict work passes, and says nothing, where every strict call is refused",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "src/stack.rs:98-101,124 · Fixed: The test expects the strict call to run, and fails where it is refused."
+    },
+    {
+      "id": "AUD-023-ARC004",
+      "severity": "low",
+      "status": "verified",
+      "title": "The bodies of two fuzz targets are longer than the limit, and the gate cannot see it",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "49273a401e07c9d96434315f74fe34380951e2e7"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "fuzz/fuzz_targets/cyclic.rs:87 · fuzz/fuzz_targets/calls.rs:176 · fuzz/Cargo.toml:66 · Fixed: The bodies are functions that Clippy counts, and it passes."
+    },
+    {
+      "id": "AUD-023-DOC001",
+      "severity": "low",
+      "status": "verified",
+      "title": "The changelog names too few versions and calls that a full heap could end",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [
+        "AUD-022-DOC002"
+      ],
+      "evidence": "CHANGELOG.md:5,7,11 · Cargo.toml:54-56 · Fixed: The changelog's entry agrees with the tags and the dependency."
+    },
+    {
+      "id": "AUD-023-DOC002",
+      "severity": "low",
+      "status": "verified",
+      "title": "The target table says that Windows with the GNU toolchain runs the code of the rows above",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "docs/audits/TARGETS.md:17 · Fixed: The row says what src/os/word.rs of the dependency does."
+    },
+    {
+      "id": "AUD-023-DOC003",
+      "severity": "low",
+      "status": "verified",
+      "title": "The cases in which a clearing clears nothing lack the new one",
+      "foundIn": {
+        "auditId": "AUD-023",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "README.md:75 · docs/TECHNICAL.md:164 · docs/API.md:30,759 · Fixed: The texts name the case and what follows from it."
+    },
+    {
+      "id": "AUD-023-ARC005",
+      "severity": "low",
+      "status": "verified",
+      "title": "Twelve more documented rules of plans, reports and files have no test that notices their loss",
+      "foundIn": {
+        "auditId": "AUD-023-R1",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "13d2989ac34fb6082f17bbd66637b18cdc470ca3"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [
+        "AUD-023-ARC001",
+        "AUD-023-ARC002"
+      ],
+      "evidence": "src/correct/plan.rs:181,246 · src/correct.rs:361 · src/code.rs:257 · src/sharing.rs:316 · src/sharing/groups.rs:103 · src/file/header.rs:372 · src/file/writing.rs:187 · src/file/set.rs:552,571 · src/file/set/shards.rs:194 · src/file/set/vote.rs:490 · Fixed: Each planted fault makes a named test fail."
+    },
+    {
+      "id": "AUD-023-DOC004",
+      "severity": "low",
+      "status": "verified",
+      "title": "The API guide leaves out the full heap on Windows among the cases without a first clearing",
+      "foundIn": {
+        "auditId": "AUD-023-R1",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [
+        "AUD-023-DOC003"
+      ],
+      "evidence": "docs/API.md:30 · Fixed: docs/API.md agrees with the dependency's code."
+    },
+    {
+      "id": "AUD-023-DOC005",
+      "severity": "low",
+      "status": "verified",
+      "title": "The doc comments of the strict types name one of the two refusals",
+      "foundIn": {
+        "auditId": "AUD-023-R1",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "src/strict/codes.rs:13 · src/strict/sharing.rs:9-10 · Fixed: Both comments agree with the code."
+    },
+    {
+      "id": "AUD-023-DOC006",
+      "severity": "low",
+      "status": "verified",
+      "title": "The install guide does not say that an upgrade needs `cargo update secret-protection-core`",
+      "foundIn": {
+        "auditId": "AUD-023-R1",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "docs/API.md:23-28 · Fixed: The guide has the step."
+    },
+    {
+      "id": "AUD-023-DOC007",
+      "severity": "low",
+      "status": "verified",
+      "title": "Three sentences about the tests do not hold as written",
+      "foundIn": {
+        "auditId": "AUD-023-R1",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "bc15da36170424d1666b782acf9ec2817d6da0e5"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [],
+      "evidence": "docs/COVERAGE.md:11 · docs/TECHNICAL.md:168 · AGENTS.md:58-59 · Fixed: The three sentences agree with the tests."
+    },
+    {
+      "id": "AUD-023-ARC006",
+      "severity": "low",
+      "status": "verified",
+      "title": "Six more documented rules of groups, plans and corrections have no test that notices their loss",
+      "foundIn": {
+        "auditId": "AUD-023-R2",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [
+        "13d2989ac34fb6082f17bbd66637b18cdc470ca3"
+      ],
+      "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
+      "relatedIds": [
+        "AUD-023-ARC001",
+        "AUD-023-ARC005"
+      ],
+      "evidence": "src/sharing/groups.rs:102,103,131 · src/correct/plan.rs:181 · src/code.rs:336 · src/correct.rs:87 · src/cyclic/owned.rs:205 · Fixed: The reworked test of groups lost no assertion, and the new checks of tests/full_heap/calls.rs ask for no memory while the heap refuses."
+    },
+    {
+      "id": "AUD-023-DOC008",
+      "severity": "low",
+      "status": "verified",
+      "title": "The guide of the audit's program describes 16 faults, and the program plants 28",
+      "foundIn": {
+        "auditId": "AUD-023-R2",
+        "commit": "a735ca18b9480828dbbb4ca4d7e6573906ecab01"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [
+        "AUD-023-ARC005"
+      ],
+      "evidence": "docs/audits/harnesses/0.5.1/AUD-023/README.md:5,11 · Fixed: The guide agrees with the program and its output. The fix is in the commit that brings this record."
+    }
+  ]
+}
