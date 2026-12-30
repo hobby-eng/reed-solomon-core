@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.5.1",
-  "releaseCommit": null,
+  "releaseCommit": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
   "rounds": [
     {
       "schemaVersion": 1,
@@ -666,7 +666,8 @@
         "`correct` takes a different time for different errors in GF(2^11) and GF(2^10), as docs/TECHNICAL.md allows. In GF(2^11) with `protect` |t| was 8.0 and 10.2 here, against 5.3 and 4.4 in AUD-022; the arithmetic has not changed since.",
         "An ordinary `encode` under a limit on the address space ended the process at 4 of 400 limits, 2 of 400 in AUD-022: the clearing makes the main thread's stack grow where no address space is left. Known there, and a matter of the kernel; no strict call ended.",
         "secret-protection-core, a hypothesis for its own record: on Apple's systems the standard library's `Once` may ask the heap when two threads make the process's first buffer at the same moment. Read in the sources of the library, not run.",
-        "The CI and fuzz runs of secret-protection-core on `ba299ff` ended well, runs 52800517379 and 52800574355. Its `main` has one commit more, which changes audit records only."
+        "The CI and fuzz runs of secret-protection-core on `ba299ff` ended well, runs 52800517379 and 52800574355. Its `main` has one commit more, which changes audit records only.",
+        "Version 0.5.1 was released on 2026-12-30 on GitHub only, from `8e15485`, the commit of the signed tag `v0.5.1`. Before the tag the release workflow ran by hand on that commit (GitHub Actions 52846178528). CI passed on Linux x86-64 and ARM64, macOS, Windows and in WebAssembly, which are the runs that AUD-023 had to leave out, and so did the RustSec audit, the timing check and 90 seconds of each fuzz target. On all four native systems every call of tests/full_heap.rs came back, on Windows for the first time. The run ended at the package, as crates.io has no secret-protection-core 0.5.0. So there is no package, no attestation and no publication on crates.io. The run the tag started would have ended at the same step and was cancelled."
       ],
       "remediation": [
         {
