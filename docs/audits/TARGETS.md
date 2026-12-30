@@ -14,7 +14,7 @@ What each target is for the crate, and how CI and an audit check it. A release a
 | `aarch64-apple-ios` | Checked and linted by Clippy, not built; no runner tests it yet | Optional until a runner exists | Clippy only | A signed test app on a device: the ordinary and strict paths. |
 | `aarch64-apple-ios-sim` | Checked and linted by Clippy, not built, for apps tested in the simulator; no runner tests it yet | Optional until a runner exists | Clippy only | The simulator, for the cases of the device row it can show. |
 
-Not built: Intel macOS, Windows with the GNU toolchain and 32-bit Linux, which the crate does not test; their code is that of the rows above, but for 32-bit Linux, where secret-protection-core gives no secret memory and every buffer lies in ordinary pages.
+Not built: Intel macOS, Windows with the GNU toolchain and 32-bit Linux, which the crate does not test; their code is that of the rows above, but for 32-bit Linux, where secret-protection-core gives no secret memory and every buffer lies in ordinary pages, and for Windows with the GNU toolchain, where that crate keeps a thread's own marks under keys of the system, as on Android and Apple's systems.
 
 ## Fuzzing
 

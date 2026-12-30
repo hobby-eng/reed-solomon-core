@@ -10,7 +10,9 @@ use alloc::vec::Vec;
 
 /// [`crate::Code`] in the strict mode: shards only in [`Held`] memory, results and every buffer
 /// of the work protected as the mode requires, checked before a byte is written, the work on a
-/// protected stack. A refusal is [`CodeError::Unprotected`]; nothing falls back to other memory.
+/// protected stack. A refusal is [`CodeError::Unprotected`], or [`CodeError::Memory`] when the
+/// system has no memory for that stack or a buffer, or the heap is full; nothing falls back to
+/// other memory.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Code(pub(super) crate::Code);
 

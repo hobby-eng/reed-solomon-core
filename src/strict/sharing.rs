@@ -7,7 +7,8 @@ use crate::{CodeError, Field, Group, GroupReport, ShareCheck, ShareReport};
 use alloc::vec::Vec;
 
 /// [`crate::Sharing`] in the strict mode, as [`super::Code`] is for the code: a refusal is
-/// [`CodeError::Unprotected`], and nothing falls back to other memory.
+/// [`CodeError::Unprotected`], or [`CodeError::Memory`] when the system has no memory for
+/// the stack or a buffer, or the heap is full, and nothing falls back to other memory.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sharing(crate::Sharing);
 

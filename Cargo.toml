@@ -51,8 +51,10 @@ zeroize = { version = "1.9.2", default-features = false }
 # that uses this crate.
 # 0.5.0 is released on GitHub and not on crates.io yet: until it is, it comes from its signed tag,
 # and this crate cannot be published there. The release on crates.io takes `git` and `tag` out.
-# The tag moved on 2026-12-26 from a first 0.5.0, which could take the memory of another thread on
-# Linux: the lockfiles have to name the commit b2abcd0.
+# The tag has moved since the first 0.5.0 of 2026-12-22, last to the commit ba299ff, which the
+# lockfiles have to name: only that one has the one clearing for many calls that src/stack.rs asks
+# for, the thread for strict work that Windows starts without the heap, and the marks of a
+# thread that Android, Apple's systems and Windows with the GNU toolchain keep without it.
 secret-protection-core = { version = "0.5.0", git = "https://github.com/hobby-eng/secret-protection-core", tag = "v0.5.0", optional = true }
 
 # The suite and the measuring program take the owned calls: without an allocator `cargo test`
