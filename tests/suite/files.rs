@@ -303,6 +303,19 @@ fn a_header_that_counts_billions_of_blocks_costs_a_short_file_no_work() {
     assert_eq!(read.block(u32::MAX), Some(Block::Missing));
 }
 
+/// Blocks of different lengths differ, also where one is the start of the other or holds nothing.
+#[test]
+fn intact_blocks_are_equal_only_byte_for_byte_and_at_one_length() {
+    let block = Block::Intact(&[1, 2, 3]);
+    assert_eq!(block, Block::Intact(&[1, 2, 3]));
+    for other in [&[1, 2][..], &[1, 2, 3, 0], &[], &[1, 2, 4], &[0, 2, 3]] {
+        assert_ne!(block, Block::Intact(other), "{other:?}");
+        assert_ne!(Block::Intact(other), block, "{other:?}");
+    }
+    assert_ne!(block, Block::Damaged);
+    assert_ne!(Block::Damaged, Block::Missing);
+}
+
 #[test]
 fn every_refusal_says_what_was_wrong() {
     let refusals = [

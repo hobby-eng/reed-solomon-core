@@ -1,13 +1,15 @@
-//! Every strict call, and calls made inside a program's own strict work, on a heap that refuses.
+//! Every strict call, calls made inside a program's own strict work, and the ordinary calls that
+//! write into the program's own memory, on a heap that refuses.
 //! The inputs are made while the heap still gives.
 
 use crate::heap::comes_back;
 use reed_solomon_core::protect::{Guarantee, Secret, strict as strict_work};
 use reed_solomon_core::strict::{self, Held, HeldMut};
 use reed_solomon_core::{
-    Buffer, Code, CodeError, DataDigest, Field, FileError, Group, Mark, Plan, SetError, ShareCheck,
-    Sharing, clear_stack_once,
+    Buffer, Code, CodeError, DataDigest, Field, FileError, Group, Mark, Pile, Plan, SetError,
+    SetFacts, ShareCheck, Sharing, clear_stack_once,
 };
+use std::fmt::Debug;
 
 const DATA: &[u8] = b"twenty-six bytes of a text";
 /// The data as its three shards, the last filled up with a zero.
@@ -99,14 +101,20 @@ fn calls_of_the_code() {
         strict::values(&changes, 0, |was, becomes| (was, becomes))
     });
     let mut writable = numbered(0, held_mut(&mut read));
+    let mut changed = 0;
     comes_back("strict::Code::correct", memory, || {
         writable[1].1.held_mut()[0] = 0xEE;
-        code.correct(&mut writable)
+        let answer = code.correct(&mut writable);
+        changed += usize::from(answer.is_err() && writable[1].1.held_mut()[0] != 0xEE);
+        answer
     });
     comes_back("strict::Code::apply", memory, || {
         writable[1].1.held_mut()[0] = 0xEE;
-        code.apply(&mut writable, &changes)
+        let answer = code.apply(&mut writable, &changes);
+        changed += usize::from(answer.is_err() && writable[1].1.held_mut()[0] != 0xEE);
+        answer
     });
+    assert_eq!(changed, 0, "refusals that changed a shard");
 }
 
 fn calls_of_the_cyclic_code() {
@@ -136,10 +144,14 @@ fn calls_of_the_cyclic_code() {
     comes_back("strict::CyclicCode::apply", memory, || {
         code.apply(&mut writable, &changes)
     });
+    let mut changed = 0;
     comes_back("strict::CyclicCode::correct", memory, || {
         writable[1].held_mut()[1] = 0xEE;
-        code.correct(&mut writable, &[])
+        let answer = code.correct(&mut writable, &[]);
+        changed += usize::from(answer.is_err() && writable[1].held_mut()[1] != 0xEE);
+        answer
     });
+    assert_eq!(changed, 0, "refusals that changed a word");
 }
 
 fn calls_of_the_sharing() {
@@ -257,6 +269,69 @@ fn calls_that_read_files() {
     comes_back("strict::FileSet::repairs_into", set(), || {
         files.repairs_into(&[0], &mut outs, None)
     });
+}
+
+/// Makes `call`, which writes into `count` outputs of `length` bytes, on a heap that refuses, and
+/// counts the refusals that left the outputs as they were and those that left zeros in them. There
+/// is no third kind: what was written before the refusal does not stay. A call that answers `Ok`
+/// although the heap refused it something has written what it writes on a heap that gives all.
+fn outputs_after<E: Debug + PartialEq>(
+    name: &str,
+    memory: E,
+    (length, count): (usize, usize),
+    mut call: impl FnMut(&mut [&mut [u8]]) -> Result<(), E>,
+) -> (usize, usize) {
+    const BEFORE: u8 = 0xEE;
+    let mut out = vec![vec![0; length]; count];
+    let mut outs: Vec<&mut [u8]> = out.iter_mut().map(Vec::as_mut_slice).collect();
+    call(&mut outs).unwrap();
+    let right: Vec<Vec<u8>> = outs.iter().map(|out| out.to_vec()).collect();
+    let (mut kept, mut zeros, mut written) = (0, 0, 0);
+    comes_back(name, memory, || {
+        outs.iter_mut().for_each(|out| out.fill(BEFORE));
+        let answer = call(&mut outs);
+        if answer.is_err() {
+            let all = |byte| outs.iter().all(|out| out.iter().all(|&held| held == byte));
+            match (all(BEFORE), all(0)) {
+                (true, _) => kept += 1,
+                (_, true) => zeros += 1,
+                _ => written += 1,
+            }
+        } else if outs.iter().zip(&right).any(|(out, right)| **out != **right) {
+            written += 1;
+        }
+        answer
+    });
+    assert_eq!(written, 0, "{name}: other bytes than there should be");
+    (kept, zeros)
+}
+
+/// The calls that write into the program's own memory, outside the strict mode, where the heap is
+/// all that refuses.
+pub(crate) fn outputs_hold_nothing_of_a_refused_call() {
+    let (file, set) = (FileError::Memory, SetError::Memory);
+    let facts = SetFacts::for_data(Field::Gf256, b"set", 3, DATA, 8, DataDigest::None).unwrap();
+    let length = usize::try_from(facts.file_len()).unwrap();
+    // The files are made block by block, each with lists of its own.
+    let (kept, zeros) = outputs_after("SetFacts::files_into", file, (length, 3), |outs| {
+        facts.files_into(DATA, &[0, 3, 4], outs)
+    });
+    assert!(kept > 0 && zeros > 0, "{kept} kept, {zeros} zeros");
+    // On files that agree these have every buffer and list before the first byte, so a full heap
+    // changes no output.
+    let made = facts.files(DATA, &[1, 2, 3]).unwrap();
+    let files: Vec<&[u8]> = made.iter().map(|file| file.as_slice()).collect();
+    let pile = Pile::new(&files).unwrap();
+    let files = &pile.sets()[0];
+    let refusal = set.clone();
+    let (kept, zeros) = outputs_after("FileSet::repairs_into", refusal, (length, 3), |outs| {
+        files.repairs_into(&[0, 4, 5], outs, None).map(drop)
+    });
+    assert!(kept > 0 && zeros == 0, "{kept} kept, {zeros} zeros");
+    let (kept, zeros) = outputs_after("FileSet::rebuild_into", set, (DATA.len(), 1), |outs| {
+        files.rebuild_into(outs[0], None).map(drop)
+    });
+    assert!(kept > 0 && zeros == 0, "{kept} kept, {zeros} zeros");
 }
 
 /// A program's own strict work takes ordinary calls, scopes of `clear_stack_once` and strict calls,

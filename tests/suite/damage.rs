@@ -183,6 +183,25 @@ fn the_copy_at_the_end_stands_in_for_a_lost_header() {
     let long = [&lost[..], &[0]].concat();
     assert_eq!(ShardFile::read(&long).err(), Some(FileError::Unrecognized));
 
+    // Nor does a header shorter than the trailer says, in a file of the right length: here it
+    // starts a byte early, and the trailer names one byte more.
+    let start = PIECES[4] - 1;
+    let early = [
+        &lost[..start],
+        header.as_bytes(),
+        &[0],
+        &trailer(HEADER + 1),
+    ]
+    .concat();
+    assert_eq!(early.len(), lost.len());
+    assert_eq!(ShardFile::read(&early).err(), Some(FileError::Damaged));
+    // The same with a header whose field this version does not know: it is not in its place either,
+    // so the file is damaged, not one that a later version could read.
+    let unknown = RawHeader { field: 3, ..raw(4) }.bytes();
+    let mut later = early;
+    later[start..start + HEADER].copy_from_slice(&unknown);
+    assert_eq!(ShardFile::read(&later).err(), Some(FileError::Damaged));
+
     // The mark of a trailer that does not hold is still a mark: a damaged shard file. Without
     // it nothing says that these bytes ever were one.
     let mut trailer_wrong = lost.clone();

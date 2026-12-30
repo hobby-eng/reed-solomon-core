@@ -57,6 +57,8 @@ fn a_number_the_field_lacks_and_the_limit_are_checked_before_any_work() {
     let found = one_set(&pile);
     assert_eq!(found.repairs(&[1, 300], None), Err(SetError::Index));
     assert_eq!(found.repairs_work(&[300]), Err(SetError::Index));
+    assert_eq!(found.repairs_work(&[1, 300]), Err(SetError::Index));
+    assert_eq!(found.repairs_work(&[300, 1]), Err(SetError::Index));
     let needed = 9 + 2 * 4 * 204;
     assert_eq!(
         found.repairs(&[4, 1, 3], Some(needed - 1)),

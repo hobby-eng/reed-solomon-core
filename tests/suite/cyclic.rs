@@ -344,7 +344,8 @@ fn long_shards_are_words_side_by_side() {
 }
 
 /// Random words and errata in several fields and roots: within 2e + s ≤ parity a plan gives the
-/// word back; beyond it the answer is unresolved or another word of the code, and nothing breaks.
+/// word back; beyond it the answer is unresolved or another word of the code, itself within the
+/// bound of what was read, and nothing breaks.
 #[test]
 fn within_the_bound_a_plan_gives_the_word_back() {
     let fields = [
@@ -389,7 +390,12 @@ fn within_the_bound_a_plan_gives_the_word_back() {
         let within = 2 * errors + unique.len() <= parity;
         match planned(&code, &read, &marks) {
             Some((back, _)) if within => assert_eq!(back, whole, "{field:?} round {round}"),
-            Some((back, _)) => assert!(code.agrees(&views(&shards(field, &back))).unwrap()),
+            Some((back, changed)) => {
+                assert!(code.agrees(&views(&shards(field, &back))).unwrap());
+                let replaced = |&&(_, kind): &&(usize, ChangeKind)| kind == ChangeKind::Replaced;
+                let spent = changed.len() + changed.iter().filter(replaced).count();
+                assert!(spent <= parity, "{field:?} round {round}: {changed:?}");
+            }
             None => assert!(
                 !within || errors + unique.len() == 0,
                 "{field:?} round {round}"
@@ -448,6 +454,34 @@ fn refusals_come_in_their_order_and_change_nothing() {
     let mut buffers: Vec<&mut [u8]> = read.iter_mut().map(Vec::as_mut_slice).collect();
     assert_eq!(code.apply(&mut buffers, &changes), Err(CodeError::Changes));
     assert_eq!(read, before);
+}
+
+/// The fingerprint of a plan names the whole code: one of another parity, first root, step or
+/// field, for words of the same length, refuses the plan and changes nothing.
+#[test]
+fn a_plan_is_refused_by_every_code_but_its_own() {
+    let code = |field, data, first, step| CyclicCode::new(field, data, 7 - data, first, step);
+    let own = code(Field::Gf256, 3, 1, 1).unwrap();
+    let whole = shards(Field::Gf256, &word(&own, &[1, 2, 3]));
+    let mut read = whole.clone();
+    read[1][0] ^= 1;
+    let Plan::Changes(changes) = own.plan(&views(&read), &[], &[]).unwrap() else {
+        panic!("one wrong word is within the bound");
+    };
+    let other = Field::binary(8, Some(0x12B)).unwrap();
+    for (name, code, expected) in [
+        ("parity", code(Field::Gf256, 4, 1, 1), &read),
+        ("first root", code(Field::Gf256, 3, 2, 1), &read),
+        ("step", code(Field::Gf256, 3, 1, 2), &read),
+        ("field", code(other, 3, 1, 1), &read),
+        ("none", code(Field::Gf256, 3, 1, 1), &whole),
+    ] {
+        let mut out = read.clone();
+        let mut buffers: Vec<&mut [u8]> = out.iter_mut().map(Vec::as_mut_slice).collect();
+        let applied = code.unwrap().apply(&mut buffers, &changes);
+        assert_eq!(applied.is_ok(), name == "none", "{name}: {applied:?}");
+        assert_eq!(&out, expected, "{name}");
+    }
 }
 
 /// A word whose errata, as found, would leave a syndrome is not put right. The error x + α² on the

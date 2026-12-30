@@ -453,6 +453,25 @@ fn beyond_the_bound_the_answer_is_unresolved_or_another_set() {
     }
 }
 
+/// One spare shard shows that something is wrong and never what: in a field of eight elements every
+/// column that does not agree is left alone, though a single changed symbol would always do.
+#[test]
+fn one_spare_shard_names_no_wrong_symbol() {
+    let code = Code::new(Field::binary(3, None).unwrap(), 2).unwrap();
+    let mut agree = 0;
+    for number in 0..512_u16 {
+        let read: Vec<Vec<u8>> = [number & 7, number >> 3 & 7, number >> 6]
+            .iter()
+            .map(|&symbol| symbol.to_be_bytes()[1..].to_vec())
+            .collect();
+        match code.plan(&given(&read), &[]).unwrap() {
+            Plan::Agrees => agree += 1,
+            plan => assert_eq!(plan, Plan::Unresolved { columns: 1 }, "{read:?}"),
+        }
+    }
+    assert_eq!(agree, 64);
+}
+
 #[test]
 fn shards_of_no_bytes_agree_and_hold_no_symbol_to_mark() {
     let code = Code::new(Field::Gf256, 2).unwrap();
@@ -498,6 +517,11 @@ fn marks_are_checked_after_the_lengths_and_before_the_symbols() {
     let set = set(&code, &data_in(Field::Gf2048, 2, 4, 3), 4);
     assert_eq!(code.plan(&given(&set), &[mark(4, 0)]), Err(CodeError::Mark));
     assert_eq!(code.plan(&given(&set), &[mark(0, 2)]), Err(CodeError::Mark));
+    for outside in [mark(4, 0), mark(0, 2)] {
+        for marks in [[mark(0, 0), outside], [outside, mark(0, 0)]] {
+            assert_eq!(code.plan(&given(&set), &marks), Err(CodeError::Mark));
+        }
+    }
     let mut uneven = set.clone();
     uneven[1].push(0);
     uneven[1].push(0);
@@ -543,4 +567,59 @@ fn apply_refuses_shards_other_than_those_the_plan_was_made_for() {
         assert_eq!(&out, shards);
     }
     assert_eq!(applied(&code, &read, &plan), set);
+}
+
+/// The same bytes under a code of another field with the same threshold, and the same bytes cut
+/// into other shards: neither is what the plan was made for.
+#[test]
+fn apply_refuses_another_field_and_shards_cut_elsewhere() {
+    // k = 1, so every shard is the same. Each index is two bytes, low byte first: the shards below
+    // and those of `cut`, written one after another with their indexes, are the same bytes.
+    let code = Code::new(Field::Gf256, 1).unwrap();
+    let read = [vec![8, 9, 1, 0], vec![7, 9, 1, 0], vec![7, 9, 1, 0]];
+    let cut = [vec![8, 9], vec![1, 0, 7, 9, 1, 0], vec![7, 9, 1, 0]];
+    let plan = code.plan(&given(&read), &[]).unwrap();
+    let Plan::Changes(changes) = &plan else {
+        panic!("{plan:?}")
+    };
+    let aes = Code::new(Field::binary(8, Some(0x11B)).unwrap(), 1).unwrap();
+    for (code, shards) in [(&aes, &read), (&code, &cut)] {
+        let mut out = shards.clone();
+        let mut buffers: Vec<(u16, &mut [u8])> = (0..)
+            .zip(out.iter_mut().map(|bytes| bytes.as_mut_slice()))
+            .collect();
+        assert_eq!(code.apply(&mut buffers, changes), Err(CodeError::Changes));
+        assert_eq!(&out, shards);
+    }
+    // Nor are the same bytes under other indexes, or under the same ones in another order.
+    for indexes in [[0, 1, 3], [1, 0, 2]] {
+        let mut out = read.clone();
+        let mut buffers: Vec<(u16, &mut [u8])> = indexes
+            .into_iter()
+            .zip(out.iter_mut().map(|bytes| bytes.as_mut_slice()))
+            .collect();
+        assert_eq!(code.apply(&mut buffers, changes), Err(CodeError::Changes));
+        assert_eq!(out, read);
+    }
+    assert_eq!(applied(&code, &read, &plan), [&read[1][..]; 3]);
+}
+
+/// The places of a plan are those of the list it was made for: with the same shards in another order,
+/// it would change a shard that is right.
+#[test]
+fn apply_refuses_the_same_shards_in_another_order() {
+    let code = Code::new(Field::Gf256, 2).unwrap();
+    let mut read = set(&code, &[vec![1], vec![2]], 4);
+    // Shard 0 is wrong and holds what shard 1 rightly holds.
+    read[0] = read[1].clone();
+    let Plan::Changes(changes) = code.plan(&given(&read), &[]).unwrap() else {
+        panic!("one wrong shard of four")
+    };
+    let mut out = read.clone();
+    let mut buffers: Vec<(u16, &mut [u8])> = (0..)
+        .zip(out.iter_mut().map(|bytes| bytes.as_mut_slice()))
+        .collect();
+    buffers.swap(0, 1);
+    assert_eq!(code.apply(&mut buffers, &changes), Err(CodeError::Changes));
+    assert_eq!(out, read);
 }

@@ -241,6 +241,21 @@ fn wrong_shares_are_named_where_the_shares_tell() {
     assert_eq!(sharing.report(&read), Ok(ShareReport::Wrong(vec![0, 4])));
 }
 
+/// Two shares that each open to a secret of their own, with its digest: either could be the wrong
+/// one, so neither is named.
+#[test]
+fn of_two_shares_that_open_to_different_secrets_neither_is_named() {
+    let sharing = Sharing::new(aes(), 1, ShareCheck::Digest).unwrap();
+    let share = |seed| plain(sharing.share(&bytes(seed, 16), random(seed), &[1]).unwrap());
+    let (one, other) = (share(12), share(13));
+    let both = [(1, one[0].as_slice()), (2, other[0].as_slice())];
+    for (alone, seed) in both.iter().zip([12, 13]) {
+        let secret = sharing.secret(&[*alone]).unwrap();
+        assert_eq!(secret.as_slice(), bytes(seed, 16));
+    }
+    assert_eq!(sharing.report(&both), Ok(ShareReport::Unknown));
+}
+
 /// Two holders add the values of one polynomial to their shares, zero where the shares left alone
 /// must still fit: the rest agree without a share nobody touched, and that one is named. With a
 /// digest the polynomial is zero at 0 too, so the secret and its digest stay as they were.
@@ -618,6 +633,34 @@ fn a_wrong_member_and_a_wrong_group_are_named() {
     assert_eq!(among.secret_groups(&shares).err(), Some(CodeError::Check));
 }
 
+/// A wrong group is named by its place among all the groups given, not among those that opened.
+#[test]
+fn a_wrong_group_after_one_that_opens_nothing_is_named_by_its_own_place() {
+    let among = Sharing::new(aes(), 2, ShareCheck::Digest).unwrap();
+    let sharing = Sharing::new(aes(), 1, ShareCheck::None).unwrap();
+    let mut made = plain(
+        among
+            .share(&bytes(41, 16), random(42), &[1, 2, 3, 4])
+            .unwrap(),
+    );
+    made[2][5] ^= 1;
+    // Groups of one member, whose share is the group's own; the first group brings none.
+    let members: Vec<_> = made.iter().map(|share| [(1, share.as_slice())]).collect();
+    let mut groups: Vec<GroupShares> = (1..)
+        .zip(&members)
+        .map(|(number, shares)| GroupShares {
+            number,
+            sharing,
+            shares,
+        })
+        .collect();
+    groups[0].shares = &[];
+    let report = among.report_groups(&groups).unwrap();
+    assert_eq!(report.groups[0], Err(CodeError::Count));
+    assert_eq!(report.opened, [1, 2, 3]);
+    assert_eq!(report.among, Ok(ShareReport::Wrong(vec![2])));
+}
+
 #[test]
 fn a_share_numbered_0_is_refused_wherever_shares_are_read() {
     for check in [ShareCheck::None, ShareCheck::Digest] {
@@ -637,6 +680,9 @@ fn a_share_numbered_0_is_refused_wherever_shares_are_read() {
             "{check:?}"
         );
         assert_eq!(sharing.report(&posing).err(), Some(CodeError::Index));
+        let later = [posing[1], posing[0]];
+        assert_eq!(sharing.secret(&later).err(), Some(CodeError::Index));
+        assert_eq!(sharing.report(&later).err(), Some(CodeError::Index));
         assert_eq!(
             sharing.more_shares(&posing, &[4]).err(),
             Some(CodeError::Index)
@@ -646,7 +692,7 @@ fn a_share_numbered_0_is_refused_wherever_shares_are_read() {
             sharing.reshare(&posing, &other, |_| (), &[1]).err(),
             Some(CodeError::Index)
         );
-        // In groups: a member numbered 0, and a group numbered 0.
+        // In groups: a member numbered 0, and a group numbered 0 or as no element of the field is.
         let one = Sharing::new(aes(), 1, ShareCheck::None).unwrap();
         let members = [(0, opened[0].as_slice())];
         let group = [GroupShares {
@@ -656,26 +702,33 @@ fn a_share_numbered_0_is_refused_wherever_shares_are_read() {
         }];
         assert_eq!(sharing.secret_groups(&group).err(), Some(CodeError::Index));
         let member = [(1, shares[0].as_slice())];
-        let groups = [
-            GroupShares {
-                number: 0,
+        for number in [0, 256] {
+            let groups = [number, 2].map(|number| GroupShares {
+                number,
                 sharing: one,
                 shares: &member,
-            },
-            GroupShares {
-                number: 2,
-                sharing: one,
-                shares: &member,
-            },
-        ];
-        assert_eq!(sharing.secret_groups(&groups).err(), Some(CodeError::Index));
-        // The group numbered 0 is named and opens nothing; one group is left, too few.
-        let report = sharing.report_groups(&groups).unwrap();
-        assert_eq!(report.groups[0], Err(CodeError::Index));
-        assert_eq!(
-            (report.opened, report.among),
-            (vec![1], Err(CodeError::Count))
-        );
+            });
+            assert_eq!(sharing.secret_groups(&groups).err(), Some(CodeError::Index));
+            // Before its members are read: it is the number that is refused, not that there are
+            // none. Of two groups that fail, the first is the answer.
+            let nobody = groups.map(|group| GroupShares {
+                shares: &[],
+                ..group
+            });
+            assert_eq!(sharing.secret_groups(&nobody).err(), Some(CodeError::Index));
+            let other_way = [nobody[1], nobody[0]];
+            assert_eq!(
+                sharing.secret_groups(&other_way).err(),
+                Some(CodeError::Count)
+            );
+            // The group is named and opens nothing; one group is left, too few.
+            let report = sharing.report_groups(&groups).unwrap();
+            assert_eq!(report.groups[0], Err(CodeError::Index));
+            assert_eq!(
+                (report.opened, report.among),
+                (vec![1], Err(CodeError::Count))
+            );
+        }
     }
 }
 

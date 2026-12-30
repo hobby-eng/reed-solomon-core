@@ -452,6 +452,12 @@ fn every_file_of_an_outvoted_shard_is_named() {
         vote.outvoted(),
         [row(1, 4, 2, 0), row(5, 4, 2, 0), row(6, 4, 1, 3)]
     );
+    // The order is that of the places also where a later file holds more: the first ends after its
+    // block 0.
+    let mut shorter = files.clone();
+    shorter[1].truncate(33 + 8);
+    let vote = vote_of(&shorter);
+    assert_eq!(vote.outvoted(), [row(1, 4, 1, 0), row(5, 4, 2, 0)]);
     let given = slices(&files);
     let pile = Pile::new(&given).unwrap();
     // Leaving one of the two out leaves the shard as wrong as before.

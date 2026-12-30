@@ -259,6 +259,16 @@ fn a_block_with_fewer_holders_than_the_threshold_stops_the_rebuild() {
     // Which parts can still be made: two blocks before the short one and two after it.
     assert_eq!(stretches(found), [(0, 2, 5), (2, 3, 2), (3, 5, 5)]);
 
+    // Short again further on: the first short block stays the one named.
+    for file in &mut set.files[..3] {
+        damage(file, 4);
+    }
+    let pile = Pile::new(&slices(&set.files)).unwrap();
+    let found = one_set(&pile);
+    assert_eq!(stretches(found)[2..], [(3, 4, 5), (4, 5, 2)]);
+    let short = SetError::Blocks { short: 2, first: 2 };
+    assert_eq!(found.rebuild(None), Err(short));
+
     // Every file cut after its second block: the three blocks no file reaches are one stretch.
     let set = written(Field::Gf256, 1, 3, 5, 60);
     let cut: Vec<&[u8]> = set.files.iter().map(|file| &file[..33 + 2 * 8]).collect();
@@ -373,6 +383,19 @@ fn files_of_one_shard_that_differ_are_not_used_for_the_block_they_differ_on() {
     assert_eq!(found.disputes(), core::slice::from_ref(&disputed));
     let rebuilt = found.rebuild(None).unwrap();
     assert_eq!((rebuilt.data.to_vec(), rebuilt.bare), (set.data.clone(), 1));
+    // A third file of shard 0, damaged in that block, shows nothing there and takes no part.
+    let mut third = set.files[0].clone();
+    damage(&mut third, 1);
+    let more = [&files[..], &[&third]].concat();
+    let pile = Pile::new(&more).unwrap();
+    assert_eq!(one_set(&pile).disputes(), core::slice::from_ref(&disputed));
+    // They come in the order of their places, also where a later file of the shard holds more: the
+    // one at place 1 ends after block 1 here.
+    let ended = &other[..33 + 2 * 8];
+    let mut shorter = files;
+    shorter[1] = ended;
+    let pile = Pile::new(&shorter).unwrap();
+    assert_eq!(one_set(&pile).disputes(), core::slice::from_ref(&disputed));
     // With two other shards the disputed block has two holders.
     let files: [&[u8]; 5] = [
         &set.files[1],

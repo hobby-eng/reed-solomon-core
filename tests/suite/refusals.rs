@@ -181,11 +181,15 @@ fn a_symbol_that_is_no_word_is_refused_wherever_it_is_given() {
     let mut out = [0xAA, 0xBB];
     assert_eq!(sources.build(2, &bad, &mut out), Err(CodeError::Symbol));
     assert_eq!(sources.build(0, &bad, &mut out), Err(CodeError::Symbol));
+    let later: [&[u8]; 2] = [&[0x00, 0x01], &[0x08, 0x00]];
+    assert_eq!(sources.build(2, &later, &mut out), Err(CodeError::Symbol));
     assert_eq!(out, [0xAA, 0xBB]);
     assert_eq!(
         sources.agrees(2, &good, &[0x08, 0x00]),
         Err(CodeError::Symbol)
     );
+    assert_eq!(sources.agrees(2, &bad, &set[2]), Err(CodeError::Symbol));
+    assert_eq!(sources.agrees(2, &later, &set[2]), Err(CodeError::Symbol));
     // What the output held before is not a symbol given: any bytes do.
     assert_eq!(sources.build(2, &good, &mut out), Ok(()));
     assert_eq!(out, set[2][..]);

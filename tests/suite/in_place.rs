@@ -87,14 +87,16 @@ fn a_refusal_during_the_work_leaves_zeros_in_the_output() {
     let mut out = [FILL; 16];
     assert_eq!(found.rebuild_into(&mut out, None), Err(refusal.clone()));
     assert_eq!(out, [0; 16]);
-    // Shard 3 is made in block 0 before block 1 refuses: its file holds zeros, frame and all.
+    // Shards 3 to 5 are made in block 0 before block 1 refuses: each of their files holds zeros,
+    // frame and all.
     let length = usize::try_from(found.facts().file_len()).unwrap();
-    let mut made = vec![FILL; length];
+    let mut made = vec![vec![FILL; length]; 3];
+    let mut views: Vec<&mut [u8]> = made.iter_mut().map(Vec::as_mut_slice).collect();
     assert_eq!(
-        found.repairs_into(&[3], &mut [made.as_mut_slice()], None),
+        found.repairs_into(&[3, 4, 5], &mut views, None),
         Err(refusal)
     );
-    assert_eq!(made, vec![0; length]);
+    assert_eq!(made, vec![vec![0; length]; 3]);
 
     // Padding that is not zero is found once the last block is written: in a shard a file
     // holds, and in one the code makes from the others.
@@ -287,6 +289,10 @@ fn outputs_for_the_files_of_a_set_are_checked_first() {
     let mut views: Vec<&mut [u8]> = outs.iter_mut().map(Vec::as_mut_slice).collect();
     let output = Err(FileError::Output { needed });
     assert_eq!(facts.files_into(b"short", &[0, 1, 2], &mut views), output);
+    // Two outputs of the right number, the second a byte short.
+    let (first, second) = views.split_at_mut(1);
+    let mut uneven = [&mut *first[0], &mut second[0][1..]];
+    assert_eq!(facts.files_into(data, &[0, 1], &mut uneven), output);
     assert_eq!(
         facts.files_into(&data[1..], &[0, 1], &mut views),
         Err(FileError::Data)
