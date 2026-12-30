@@ -94,8 +94,8 @@ impl Sharing {
     /// The secret from the shares of at least `threshold` groups, each of them with enough
     /// members: every group's share comes back as [`Sharing::secret`] gives it, then the secret
     /// from them. A group numbered 0, or with a number the field does not have, is refused with
-    /// [`CodeError::Index`] before its members are read. Fails on the first group that fails, as that call does, and then as it does on
-    /// the groups' shares.
+    /// [`CodeError::Index`] before its members are read. Fails on the first group that fails, as
+    /// that call does, and then as it does on the groups' shares.
     pub fn secret_groups(&self, groups: &[GroupShares<'_>]) -> Result<Buffer, CodeError> {
         crate::cleared(|| {
             let mut opened = roomy(groups.len()).map_err(CodeError::from)?;

@@ -128,7 +128,9 @@ impl Sharing {
     /// afterwards; its bytes must be uniformly random and known to no one, as those of a
     /// cryptographic generator, and the highest byte of each symbol keeps the bits of the field.
     /// `random` cannot answer that its generator failed: let it panic then, or drop every share,
-    /// as bytes it did not write are zeros, from which the shares tell the secret.
+    /// as bytes it did not write are zeros, from which the shares tell the secret. Let it borrow
+    /// the generator, and wipe the generator's state afterwards: a state moved into `random` leaves
+    /// copies on the caller's own stack, which no call of this crate clears.
     /// Fails with [`CodeError::Index`] for a share numbered 0, which would be the secret, or one
     /// the field does not have, with [`CodeError::Count`] for fewer shares than the threshold,
     /// which could never be opened, with [`CodeError::Repeated`] for a number given twice, with
