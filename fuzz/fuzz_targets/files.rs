@@ -16,7 +16,8 @@ use reed_solomon_core_fuzz::{rebuild_both, repairs_both};
 /// The steps a call may take: enough for every set a few kilobytes can hold.
 const LIMIT: Option<u128> = Some(1 << 22);
 
-fuzz_target!(|bytes: &[u8]| {
+/// One input, cut into at most four files, read, sorted into sets and rebuilt.
+fn any_files(bytes: &[u8]) {
     // The first byte says how many files the rest is cut into, at most four.
     let Some((&count, rest)) = bytes.split_first() else {
         return;
@@ -80,4 +81,7 @@ fuzz_target!(|bytes: &[u8]| {
             let _ = left.rebuild(LIMIT);
         }
     }
-});
+}
+
+// The work lies in a function, where Clippy counts its lines; inside the macro it sees nothing.
+fuzz_target!(|bytes: &[u8]| any_files(bytes));

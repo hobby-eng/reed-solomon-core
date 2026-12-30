@@ -18,7 +18,8 @@ fn given(shards: &[Vec<u8>]) -> Vec<(u16, &[u8])> {
     (0..).zip(shards.iter().map(Vec::as_slice)).collect()
 }
 
-fuzz_target!(|bytes: &[u8]| {
+/// One input: a set of shards, the damage done to it, and what a plan and a correction make of it.
+fn damaged_shards(bytes: &[u8]) {
     let mut input = bytes.iter().copied();
     let mut next = || usize::from(input.next().unwrap_or(0));
     let field = match next() % 5 {
@@ -79,6 +80,18 @@ fuzz_target!(|bytes: &[u8]| {
                     .iter()
                     .all(|mark| places.contains(&(mark.symbol, mark.shard)))
             );
+            // No column spends more than the spare shards: two for a symbol replaced, one for one
+            // filled.
+            for column in 0..symbols {
+                let of_column = changes.iter().filter(|change| change.symbol == column);
+                let spent: usize = of_column
+                    .map(|change| match change.kind {
+                        ChangeKind::Filled => 1,
+                        _ => 2,
+                    })
+                    .sum();
+                assert!(spent <= spare, "{changes:?} with {spare} spare shards");
+            }
             let mut out = read.clone();
             let mut buffers: Vec<(u16, &mut [u8])> =
                 (0..).zip(out.iter_mut().map(Vec::as_mut_slice)).collect();
@@ -120,4 +133,7 @@ fuzz_target!(|bytes: &[u8]| {
             assert!(!within(false));
         }
     }
-});
+}
+
+// The work lies in a function, where Clippy counts its lines; inside the macro it sees nothing.
+fuzz_target!(|bytes: &[u8]| damaged_shards(bytes));

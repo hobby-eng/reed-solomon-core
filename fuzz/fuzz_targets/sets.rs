@@ -70,7 +70,8 @@ fn vote_names_the_changed_files(set: &FileSet<'_>, files: &[&[u8]], written: &[V
     }
 }
 
-fuzz_target!(|bytes: &[u8]| {
+/// One input: a set of files, the damage done to them, and what is left of the set.
+fn damaged_set(bytes: &[u8]) {
     let mut input = bytes.iter().copied();
     let mut next = || usize::from(input.next().unwrap_or(0));
     let field = [Field::Gf256, Field::Gf65536][next() % 2];
@@ -152,4 +153,7 @@ fuzz_target!(|bytes: &[u8]| {
             let _ = left.rebuild(LIMIT);
         }
     }
-});
+}
+
+// The work lies in a function, where Clippy counts its lines; inside the macro it sees nothing.
+fuzz_target!(|bytes: &[u8]| damaged_set(bytes));
