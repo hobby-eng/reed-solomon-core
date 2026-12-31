@@ -177,8 +177,9 @@ impl Code {
     /// where they are missing, joined in one [`Buffer`]. The rest are only checked, as
     /// [`Code::rebuild`] checks them. Fails as [`Code::rebuild`] does, and with
     /// [`CodeError::Length`] when the shards are not [`Code::shard_len`] of `data_len` long or the
-    /// padding past `data_len` is not zeros: they hold data of another length. Zeros past the data
-    /// pass for padding, so the length the program kept is the exact one.
+    /// padding past `data_len` is not zeros: they hold data of another length, or one of them is
+    /// wrong. Zeros past the data pass for padding, so the length the program kept is the exact
+    /// one.
     pub fn join(&self, shards: &[(u16, &[u8])], data_len: usize) -> Result<Buffer, CodeError> {
         crate::cleared(|| {
             let chosen = self.chosen(shards)?;

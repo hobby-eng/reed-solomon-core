@@ -222,13 +222,13 @@ impl Sharing {
     }
 
     /// What `shares` say of themselves: whether they agree, and which are wrong where they tell.
-    /// The code names wrong shares with two spare shares for each; with a digest, one spare share
-    /// names one wrong share, as the others alone give the digest of their secret. To find it,
-    /// `threshold + 1` shares with a digest are opened once without each of them; with more spare
-    /// shares the work is that of [`Code::plan`]. [`ShareReport::Wrong`] says when a right share
-    /// can be named. Fails as [`Code::rebuild`] does, with
-    /// [`CodeError::Index`] for a share numbered 0, and with [`CodeError::Length`] for shares
-    /// shorter than the digest.
+    /// The code names wrong shares with two spare shares for each. With a digest and one spare,
+    /// where the `threshold + 1` shares do not open together, each is left out once. If the
+    /// others then open in only one of these cases, the share left out there is named; if in none
+    /// or in several, the report is [`ShareReport::Unknown`]. With more spare shares the work is
+    /// that of [`Code::plan`]. [`ShareReport::Wrong`] says when a right share can be named. Fails
+    /// as [`Code::rebuild`] does, with [`CodeError::Index`] for a share numbered 0, and with
+    /// [`CodeError::Length`] for shares shorter than the digest.
     pub fn report(&self, shares: &[(u16, &[u8])]) -> Result<ShareReport, CodeError> {
         crate::cleared(|| {
             match self.open(shares) {
@@ -263,7 +263,7 @@ impl Sharing {
                     return Ok(ShareReport::Wrong(core::mem::take(&mut *wrong)));
                 }
             }
-            // One share left out at a time: with a digest, one spare is enough to name it. With
+            // One share left out at a time: with a digest, one spare can name it. With
             // two spares or more the plan above has named it already: shares that agree without
             // one share have at most that one wrong symbol in a column, which two spares put right.
             // Without a digest any `threshold` shares agree, and so name none.

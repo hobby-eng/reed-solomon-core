@@ -139,8 +139,10 @@ impl fmt::Debug for ShardFile<'_> {
 impl<'a> ShardFile<'a> {
     /// Reads the shard file `bytes`, whole or what is left of it. The header at the start and the copy
     /// at the end are judged apart; one good copy is enough, and a file cut short keeps its whole
-    /// blocks. Fails when the two copies are good and differ ([`FileError::Conflict`]), when the file is
-    /// of an unsupported field, flag or version, or when it is damaged or not a shard file at all.
+    /// blocks. Fails when the two copies are good and differ, or one is good and the other, whose
+    /// checksum holds, names a field or a flag this version does not read ([`FileError::Conflict`]),
+    /// when the file is of an unsupported field, flag or version, or when it is damaged or not a
+    /// shard file at all.
     pub fn read(bytes: &'a [u8]) -> Result<Self, FileError> {
         crate::cleared(|| {
             let lead = Found::at_start(bytes);
@@ -271,7 +273,8 @@ fn frame(header: &Header, bytes: &[u8], lead: &Found) -> Result<Frame, FileError
     let there = from(bytes, tail_at);
     let tail = match Found::at_start(there) {
         Found::Sound(copy) if copy == *header => Condition::Intact,
-        // A second header whose checksum holds, in the place of the copy: not this file's.
+        // A second header, sound or of a field or a flag not read, in the place of the copy: not
+        // this file's.
         Found::Sound(_) | Found::Unsupported(_) => return Err(FileError::Conflict),
         Found::Version(_) | Found::Damaged | Found::Absent if there.len() < own.len() => {
             Condition::Missing

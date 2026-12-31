@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Documents: some texts said more of an answer than it tells; the code is unchanged.
+  - `SetError::Digest` does not mean that every file was changed, nor `SetError::Padding` that the set was written against the rules: where no file is spare, one changed file is enough for either. In the same way a wrong shard, not only data of another length, can leave the padding that `Code::join` refuses.
+  - `Sharing::report` with a digest and one spare share answers `Unknown` where the shares do not open together and do open without either of two.
+  - `FileError::Version` and `FileError::Conflict` do not follow from checksums alone: a header whose checksum holds still does not count where the format does not allow its values, such as a threshold of zero, or, at the end of a file, where it does not stand in its place.
+  - The example of `clear_stack_once` finds the first index that gives the bytes of a share, which need not be the index the share was written for.
+
 ## 0.5.1 — 2026-12-30
 
 - secret-protection-core 0.5.0 as released again on 2026-12-30, whose changes `reed_solomon_core::protect` passes on. That release replaces the 0.5.0 of 2026-12-22 and that of 2026-12-26 under the same version and the same signed tag, which now names the commit `ba299ff03e743a0192df339000dda043a4789e0e`. A program whose `Cargo.lock` has an earlier one keeps it until `cargo update secret-protection-core`, and this version does not compile with it. Until 0.5.0 is on crates.io it comes from that tag on GitHub, and this crate cannot be published there; a program that takes the protection crate too shares the copy only when it names the same repository and tag. The additions are for programs, such as `protect::StandardInput`, `protect::SaveOptions` and `protect::hibernation_possible`. These of its fixes change what this crate does with `protect`:

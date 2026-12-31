@@ -212,7 +212,7 @@ fn a_digest_refuses_k_shares_that_give_another_secret() {
 fn wrong_shares_are_named_where_the_shares_tell() {
     let secret = bytes(9, 32);
     let numbers: Vec<u16> = (1..=6).collect();
-    // A digest names one wrong share with one spare; the code alone needs two.
+    // With a digest one spare can name a wrong share; the code alone needs two.
     for (check, spares, named) in [
         (ShareCheck::Digest, 1, true),
         (ShareCheck::None, 1, false),

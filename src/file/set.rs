@@ -152,12 +152,14 @@ pub enum SetError {
         /// The shards that differ from what those make.
         differing: Vec<u16>,
     },
-    /// The bytes after the end of the rebuilt data are not zero: the set was not written by the
-    /// rules of the format.
+    /// The bytes after the end of the rebuilt data are not zero. What files hold was changed so
+    /// that the checksums still hold, or was not written by the rules of the format. Where no file
+    /// is spare, one such file is enough.
     Padding,
     /// The files agree on data whose SHA-256 is not the one they state. The data is not given
-    /// back. Either the data or the stated digest was changed after writing, in every file
-    /// alike, or the files were written for other data.
+    /// back. What files hold was changed so that the checksums still hold, or was written for
+    /// other data, or the digest that all of them state is wrong. Where no file is spare, one such
+    /// file is enough, and the error does not say which it is.
     Digest {
         /// The digest the files state.
         stated: [u8; 32],

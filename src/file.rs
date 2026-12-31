@@ -71,16 +71,21 @@ pub enum FileError {
         /// The bytes each output must have.
         needed: u64,
     },
-    /// No header's checksum holds, and one names this other version of the format: the mark and
-    /// the byte after it. Nothing else of such a file is checked: a later version may lay its
-    /// header out differently, and a file of this version whose version byte went wrong in the
-    /// one copy left reads the same way.
+    /// No header holds, none is [`Self::Unsupported`], and one at the start, or at the end where
+    /// the trailer puts it, names this other version of the format: the mark and the byte after
+    /// it. A header holds when its checksum does, its values are ones the format allows (one with
+    /// a threshold of zero counts as damaged) and it stands in its place: at the start, at the end
+    /// where the trailer and its own sizes put it, or where the copy of a header that holds at the
+    /// start belongs. Nothing else of a header of another version is checked: a later version may
+    /// lay its header out differently, and a file of this version whose version byte went wrong in
+    /// the one copy left reads the same way.
     Version(u8),
-    /// No header holds, and one whose checksum holds names a field or a flag this version does
-    /// not read.
+    /// No header holds, and one whose checksum holds, at the start or at the end where the trailer
+    /// puts it, names a field or a flag this version does not read.
     Unsupported,
-    /// Two headers hold, each in a place that is certain, and differ; or a second header whose
-    /// checksum holds sits where the copy of the first belongs. Neither is chosen.
+    /// Two headers hold and differ; or one holds and the other, at the start or in the place of
+    /// the copy, has a checksum that holds and names a field or a flag this version does not read.
+    /// Neither is chosen.
     Conflict,
 }
 
