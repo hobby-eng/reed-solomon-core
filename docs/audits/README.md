@@ -32,5 +32,9 @@ Reports keep the paths of the day they were written: an `AUD-NNN-<date>.md` repo
 | [AUD-023-R1](0.5.1.md#aud-023-r1) | [0.5.1](0.5.1.md) | 2026-12-30 | `a735ca1` + edits | PASS | 5 new, all fixed and verified |
 | [AUD-023-R2](0.5.1.md#aud-023-r2) | [0.5.1](0.5.1.md) | 2026-12-30 | `a735ca1` + edits | PASS | 2 new, both fixed and verified |
 | [AUD-023-R3](0.5.1.md#aud-023-r3) | [0.5.1](0.5.1.md) | 2026-12-30 | `a735ca1` + edits | PASS | No new finding |
+| [AUD-024](0.5.1.md#aud-024) | [0.5.1](0.5.1.md) | 2026-12-31 | `8e15485` | INCOMPLETE | All 8 fixed and verified |
+| [AUD-024-R1](0.5.1.md#aud-024-r1) | [0.5.1](0.5.1.md) | 2026-12-31 | `55ca5ef` + edits | PASS | 3 new, all fixed and verified |
+| [AUD-024-R2](0.5.1.md#aud-024-r2) | [0.5.1](0.5.1.md) | 2026-12-31 | `55ca5ef` + edits | PASS | No new finding |
+| [AUD-024-R3](0.5.1.md#aud-024-r3) | [0.5.1](0.5.1.md) | 2026-12-31 | `55ca5ef` + edits | PASS | No new finding |
 
 [Test coverage](../COVERAGE.md) holds the measurement of the latest release, made before it; an audit that measured coverage records it for the tree it reviewed. A report's own verdict describes the snapshot it reviewed; each record's register says where each finding stands now.

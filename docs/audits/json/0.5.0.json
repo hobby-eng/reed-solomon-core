@@ -1158,7 +1158,7 @@
           "package": "wasm test program",
           "target": "wasm32-unknown-unknown",
           "profile": "release",
-          "features": "alloc",
+          "features": "protect (includes alloc)",
           "environment": "Node.js 26.15.0",
           "required": true,
           "revision": "tree 69351c64b35f80d759a42d35b1e0b4ba2f590ccb",
@@ -1166,8 +1166,23 @@
           "link": "passed",
           "run": "passed",
           "runner": "Node.js",
-          "checks": "17 known answers, 6 codes, 3 words, 3 pieces, 4 sharing, 6 strict refusals; 1,000 random piles against the reference",
-          "evidence": "wasm-node, shard-files-wasm32"
+          "checks": "17 known answers, 6 codes, 3 words, 3 pieces, 4 sharing, 6 strict refusals",
+          "evidence": "wasm-node"
+        },
+        {
+          "package": "program of AUD-019 for shard files (harnesses/0.5.0)",
+          "target": "wasm32-unknown-unknown",
+          "profile": "debug, opt-level 2",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": false,
+          "revision": "tree 69351c64b35f80d759a42d35b1e0b4ba2f590ccb",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "Not in TARGETS.md. 1,000 random piles against the reference",
+          "evidence": "shard-files-wasm32"
         },
         {
           "package": "reed-solomon-core",
@@ -10566,7 +10581,7 @@
           "package": "wasm test program",
           "target": "wasm32-unknown-unknown",
           "profile": "release",
-          "features": "alloc",
+          "features": "protect (includes alloc)",
           "environment": "Node.js 26.15.0",
           "required": true,
           "revision": "tree 2f9d1bbc80237666c8a19d40d16aec6c3e7bd583",
@@ -10574,8 +10589,23 @@
           "link": "passed",
           "run": "passed",
           "runner": "Node.js",
-          "checks": "17 known answers, 6 codes, 3 words, 3 pieces, 4 sharing, 7 strict refusals; 11,805 piles of files against the reference",
-          "evidence": "wasm-node, shard-files-wasm32"
+          "checks": "17 known answers, 6 codes, 3 words, 3 pieces, 4 sharing, 7 strict refusals",
+          "evidence": "wasm-node"
+        },
+        {
+          "package": "program of AUD-019 for shard files (harnesses/0.5.0)",
+          "target": "wasm32-unknown-unknown",
+          "profile": "debug, opt-level 2",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": false,
+          "revision": "tree 2f9d1bbc80237666c8a19d40d16aec6c3e7bd583",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "Not in TARGETS.md. 11,805 piles of files against the reference",
+          "evidence": "files-build-wasm, shard-files-wasm32"
         },
         {
           "package": "reed-solomon-core",
@@ -12198,7 +12228,7 @@
           "package": "wasm test program",
           "target": "wasm32-unknown-unknown",
           "profile": "release",
-          "features": "alloc",
+          "features": "protect (includes alloc)",
           "environment": "Node.js 26.15.0",
           "required": true,
           "revision": "commit 2740342ad8f1a0a18ca3502ef39ac1b90f4a7836",
@@ -12206,8 +12236,38 @@
           "link": "passed",
           "run": "passed",
           "runner": "Node.js",
-          "checks": "40 of 40 checks; 11,805 piles of files, 124,961 single files and 400,000 hostile piles against the same answers",
-          "evidence": "wasm-node, shard-files-wasm32, hostile-wasm"
+          "checks": "40 of 40 checks",
+          "evidence": "wasm-node"
+        },
+        {
+          "package": "programs of AUD-021 and AUD-022 (harnesses/0.5.0)",
+          "target": "wasm32-unknown-unknown",
+          "profile": "release with overflow checks and debug assertions",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": false,
+          "revision": "commit 2740342ad8f1a0a18ca3502ef39ac1b90f4a7836",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "Not in TARGETS.md. 124,961 single files and 400,000 hostile piles against the same answers",
+          "evidence": "aud021-build-wasm, hostile-wasm; the piles ran in reader C's folder, without a log"
+        },
+        {
+          "package": "program of AUD-019 for shard files (harnesses/0.5.0)",
+          "target": "wasm32-unknown-unknown",
+          "profile": "debug, opt-level 2",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": false,
+          "revision": "commit 2740342ad8f1a0a18ca3502ef39ac1b90f4a7836",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "Not in TARGETS.md. 11,805 piles of files against the same answers",
+          "evidence": "files-build-wasm, shard-files-wasm32"
         },
         {
           "package": "reed-solomon-core",
@@ -13061,7 +13121,7 @@
         {
           "check": "Tests in debug and release, three sets of features",
           "outcome": "passed",
-          "evidence": "with `protect` 58 unit, 198 suite, 15 strict, secret pages and 3 documentation; with `alloc` 53 and 197; without an allocator 33. One unit test, a measurement, is left out in each; logs `tests-debug`, `tests-release`"
+          "evidence": "with `protect` 58 unit, 198 suite, 15 strict, secret pages and 3 documentation; with `alloc` 53 and 197; without an allocator 33. One unit test is left out in each: `field::proof::fields_of_8192_to_65536_elements_are_fields`, the proof for the largest fields, which takes minutes; logs `tests-debug`, `tests-release`"
         },
         {
           "check": "Clippy with warnings denied, all targets of the matrix; formatting; documentation",

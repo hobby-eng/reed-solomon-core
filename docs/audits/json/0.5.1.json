@@ -674,21 +674,21 @@
           "id": "AUD-023-ARC001",
           "status": "verified",
           "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
-          "verificationCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
           "evidence": "Each planted fault makes a named test fail."
         },
         {
           "id": "AUD-023-ARC002",
           "status": "verified",
           "fixCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
-          "verificationCommit": "13d2989ac34fb6082f17bbd66637b18cdc470ca3",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
           "evidence": "Each planted fault makes a named test fail."
         },
         {
           "id": "AUD-023-ARC003",
           "status": "verified",
           "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
-          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
           "evidence": "The test expects the strict call to run, and fails where it is refused."
         },
         {
@@ -702,21 +702,21 @@
           "id": "AUD-023-DOC001",
           "status": "verified",
           "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
-          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
           "evidence": "The changelog's entry agrees with the tags and the dependency."
         },
         {
           "id": "AUD-023-DOC002",
           "status": "verified",
           "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
-          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
           "evidence": "The row says what src/os/word.rs of the dependency does."
         },
         {
           "id": "AUD-023-DOC003",
           "status": "verified",
           "fixCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
-          "verificationCommit": "bc15da36170424d1666b782acf9ec2817d6da0e5",
+          "verificationCommit": "49273a401e07c9d96434315f74fe34380951e2e7",
           "evidence": "The texts name the case and what follows from it."
         }
       ],
@@ -905,7 +905,7 @@
           "package": "wasm test program",
           "target": "wasm32-unknown-unknown",
           "profile": "release",
-          "features": "alloc",
+          "features": "protect (includes alloc)",
           "environment": "Node.js 26.15.0",
           "required": true,
           "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
@@ -913,8 +913,38 @@
           "link": "passed",
           "run": "passed",
           "runner": "Node.js",
-          "checks": "40 of 40 checks; 11,805 piles of files, 124,961 single files and 100,000 hostile piles against the same answers",
-          "evidence": "wasm-node, shard-files-wasm32, hostile-wasm, piles-wasm"
+          "checks": "40 of 40 checks",
+          "evidence": "wasm-node"
+        },
+        {
+          "package": "programs of AUD-021 and AUD-022 (harnesses/0.5.0)",
+          "target": "wasm32-unknown-unknown",
+          "profile": "release with overflow checks and debug assertions",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "Not in TARGETS.md. 124,961 single files and 100,000 hostile piles against the same answers",
+          "evidence": "aud021-build-wasm, hostile-wasm, aud022-build-wasm, piles-wasm"
+        },
+        {
+          "package": "program of AUD-019 for shard files (harnesses/0.5.0)",
+          "target": "wasm32-unknown-unknown",
+          "profile": "debug, opt-level 2",
+          "features": "alloc",
+          "environment": "Node.js 26.15.0",
+          "required": false,
+          "revision": "commit a735ca18b9480828dbbb4ca4d7e6573906ecab01 with the uncommitted change of SHA-256 ff4510af5bfb5dec4f14db4d6a1080aa7c50b2be10f9503102e4ece23ef1ce16",
+          "clippy": "not-run",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "Not in TARGETS.md. 11,805 piles of files against the same answers",
+          "evidence": "files-build-wasm, shard-files-wasm32"
         },
         {
           "package": "reed-solomon-core",
@@ -1792,7 +1822,7 @@
         {
           "check": "Tests in debug and release, three sets of features",
           "outcome": "passed",
-          "evidence": "with `protect` 58 unit, 198 suite, 15 strict, 1 of secret pages, 3 documentation and the full heap; with `alloc` 53 and 197; without an allocator 33. One unit test, a measurement, is left out in each; logs `tests-debug`, `tests-release`"
+          "evidence": "with `protect` 58 unit, 198 suite, 15 strict, 1 of secret pages, 3 documentation and the full heap; with `alloc` 53 and 197; without an allocator 33. One unit test is left out in each: `field::proof::fields_of_8192_to_65536_elements_are_fields`, the proof for the largest fields, which takes minutes. It ran alone for AUD-023-R1 and passed; logs `tests-debug`, `tests-release`"
         },
         {
           "check": "Clippy with warnings denied, all targets of the matrix; formatting; documentation",
@@ -1955,7 +1985,7 @@
             "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
             "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
             "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
-            "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+            "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7"
           },
           "scope": "The seven findings of AUD-023, the changes that fix them, three notes added to the documents after the audit, the move of the version to 0.5.1, and every document of the release read against the code. The checks of the guide outside this scope were not repeated, but for the gates below.",
           "verdict": "PASS",
@@ -2212,7 +2242,7 @@
             {
               "check": "Proof of the fields of 8192 to 65536 elements",
               "outcome": "passed",
-              "evidence": "a first run was cut by its time limit while the machine paused for heat; the second ended in 342 seconds"
+              "evidence": "the test that the ordinary runs leave out: a first run was cut by its time limit while the machine paused for heat; the second passed in 342 seconds; logs `field-proof`, `field-proof-again`"
             },
             {
               "check": "Public interface against v0.5.0",
@@ -2399,7 +2429,7 @@
             "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
             "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
             "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
-            "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+            "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7"
           },
           "scope": "The five findings of AUD-023-R1 and everything that differs between the tree it read and this one. The figures of docs/COVERAGE.md and of the line of README.md that repeats them were still to be measured and were left out.",
           "verdict": "PASS",
@@ -2623,7 +2653,7 @@
             "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
             "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
             "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
-            "TARGETS.md": "e330858bc9d5f7fd894deebadb53817c890c6ec10e52a4d52c14ce2399538eff"
+            "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7"
           },
           "scope": "The two findings of AUD-023-R2 and everything that differs between the tree it read and this one, not a new search of the whole crate for rules without a test. The figures of docs/COVERAGE.md and of the line of README.md that repeats them were being measured and were left out.",
           "verdict": "PASS",
@@ -2747,6 +2777,2030 @@
               "end": "2026-12-30T21:25:16Z",
               "exitCode": 0,
               "logSha256": "e4fc610752ba791b5e43e16a5f7a53dab64a102374d1f40212071407fae7b6a3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "auditId": "AUD-024",
+      "auditNumber": 24,
+      "date": "2026-12-31",
+      "recordedUTC": "2026-12-31T01:23:45Z",
+      "title": "Functional review of the tagged 0.5.1 source",
+      "reviewer": {
+        "name": "Codex",
+        "model": null,
+        "reasoningEffort": null
+      },
+      "scope": "Whole repository at the 0.5.1 tag. Ordinary V2 check limited to functional correctness, interface contracts, build and existing evidence.",
+      "snapshot": {
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+        "tree": "fa892899c3074acac4f3e4051137a6faf8212fa7",
+        "sourceFingerprint": "b1787c2627d12b3d100258a87dce1037590ae759073cb488f59426e65081954c",
+        "tracked": 267,
+        "baseCheckout": "55ca5ef57b1d7af4e047e09d474b336b351812bc",
+        "checkoutDifferences": [
+          "docs/audits/0.5.0.md",
+          "docs/audits/0.5.1.md",
+          "docs/audits/json/0.5.0.json",
+          "docs/audits/json/0.5.1.json"
+        ],
+        "areas": {
+          "workflow": 3,
+          "build": 6,
+          "documentation": 13,
+          "historical-record": 18,
+          "target-policy": 1,
+          "historical-harness": 127,
+          "examples": 2,
+          "fuzz-workspace": 11,
+          "library": 44,
+          "regression": 37,
+          "wasm-workspace": 5
+        },
+        "declarations": {
+          "historical-harness": 388,
+          "examples": 20,
+          "fuzz-workspace": 44,
+          "library": 660,
+          "regression": 341,
+          "wasm-workspace": 7
+        },
+        "localLinks": 68,
+        "missingPaths": [],
+        "workingTree": "Clean at 55ca5ef before the review. Four audit-only differences from the tag. No product edits."
+      },
+      "verdict": "INCOMPLETE",
+      "auditKind": "ordinary",
+      "releasePhase": null,
+      "procedureHashes": {
+        "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+        "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+        "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+        "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+        "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+        "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+        "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7",
+        "audits.instructions.md": "904e68fb34d061e6b30295fe11b3c1e083ac7b5b34b6fcce3adf3f8631df178b"
+      },
+      "decision": "No new product defect confirmed. Eight open Low documentation and report findings. Some V2 requirements were not assessed.",
+      "checks": [
+        {
+          "checkId": "CHECK-SEC-001",
+          "category": "SEC",
+          "logicalGroup": "Threat model and secret ownership",
+          "outcome": "not-run",
+          "evidence": "The functional review does not establish this security requirement. Existing contract tests and the implementation inventory are recorded separately.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-002",
+          "category": "SEC",
+          "logicalGroup": "Secret Vault, CSP, sandbox, and transport",
+          "outcome": "not-applicable",
+          "evidence": "No browser vault or application sandbox.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-003",
+          "category": "SEC",
+          "logicalGroup": "Network egress and secret guards",
+          "outcome": "not-applicable",
+          "evidence": "The library has no network client.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-004",
+          "category": "SEC",
+          "logicalGroup": "Randomness, encryption, and authentication",
+          "outcome": "not-run",
+          "evidence": "The functional review does not establish this security requirement. Existing contract tests and the implementation inventory are recorded separately.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-005",
+          "category": "SEC",
+          "logicalGroup": "Secret lifecycle and exceptional paths",
+          "outcome": "not-run",
+          "evidence": "The functional review does not establish this security requirement. Existing contract tests and the implementation inventory are recorded separately.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-006",
+          "category": "SEC",
+          "logicalGroup": "Browser injection, persistence, and sensitive APIs",
+          "outcome": "not-applicable",
+          "evidence": "No DOM application or persistent web state.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-007",
+          "category": "SEC",
+          "logicalGroup": "Read-only guarantees and availability bounds",
+          "outcome": "not-run",
+          "evidence": "The functional review does not establish this security requirement. Existing contract tests and the implementation inventory are recorded separately.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-008",
+          "category": "SEC",
+          "logicalGroup": "Grants and mechanisms",
+          "outcome": "not-run",
+          "evidence": "The functional review does not establish this security requirement. Existing contract tests and the implementation inventory are recorded separately.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-009",
+          "category": "SEC",
+          "logicalGroup": "Rust soundness on every target",
+          "outcome": "not-run",
+          "evidence": "The functional review does not establish this security requirement. Existing contract tests and the implementation inventory are recorded separately.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-SEC-010",
+          "category": "SEC",
+          "logicalGroup": "Processes, IPC and the same-user attacker",
+          "outcome": "not-applicable",
+          "evidence": "No process or IPC service in the public API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-001",
+          "category": "FUN",
+          "logicalGroup": "BIP39, entropy, and seed interpretation",
+          "outcome": "not-applicable",
+          "evidence": "The crate supplies error correction and share operations. Wallet derivation, transactions and provider behaviour are outside its API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-002",
+          "category": "FUN",
+          "logicalGroup": "HD derivation and every coin/profile",
+          "outcome": "not-applicable",
+          "evidence": "The crate supplies error correction and share operations. Wallet derivation, transactions and provider behaviour are outside its API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-003",
+          "category": "FUN",
+          "logicalGroup": "BIP85, BIP38, messages, and Silent Payments",
+          "outcome": "not-applicable",
+          "evidence": "The crate supplies error correction and share operations. Wallet derivation, transactions and provider behaviour are outside its API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-004",
+          "category": "FUN",
+          "logicalGroup": "Scripts, descriptors, Miniscript, and multisig",
+          "outcome": "not-applicable",
+          "evidence": "The crate supplies error correction and share operations. Wallet derivation, transactions and provider behaviour are outside its API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-005",
+          "category": "FUN",
+          "logicalGroup": "Transactions, PSBT version context, and commitments",
+          "outcome": "not-applicable",
+          "evidence": "The crate supplies error correction and share operations. Wallet derivation, transactions and provider behaviour are outside its API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-006",
+          "category": "FUN",
+          "logicalGroup": "Recovery and backup formats",
+          "outcome": "passed",
+          "evidence": "Existing oracle, subset, vector, stripe, repair, word, share and grouped tests. The consumer probe also compares four published generators and all 20 caller shapes. No claim of exhaustive group selections.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-FUN-007",
+          "category": "FUN",
+          "logicalGroup": "Discovery, providers, proofs, and accounting",
+          "outcome": "not-applicable",
+          "evidence": "The crate supplies error correction and share operations. Wallet derivation, transactions and provider behaviour are outside its API.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-001",
+          "category": "API",
+          "logicalGroup": "Actual dependency call contracts",
+          "outcome": "passed",
+          "evidence": "Checked the three manifests and their lockfiles. The tagged dependency and the shared protection dependency match the exact sources in mhfe_core at 4d71a69. Public operations are indexed by owner and feature.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-002",
+          "category": "API",
+          "logicalGroup": "Async state, cancellation, and revisions",
+          "outcome": "not-applicable",
+          "evidence": "No asynchronous state or cancellation interface.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-003",
+          "category": "API",
+          "logicalGroup": "Public export schema and monetary fidelity",
+          "outcome": "not-applicable",
+          "evidence": "No monetary or wallet export schema.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-004",
+          "category": "API",
+          "logicalGroup": "Encoding and import/export interoperability",
+          "outcome": "passed",
+          "evidence": "Compared the file layout, checksum fixture, read precedence and digest replies with the tests and published examples.",
+          "findings": [
+            "AUD-024-DOC003",
+            "AUD-024-DOC004"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-API-005",
+          "category": "API",
+          "logicalGroup": "Platform fallbacks and boundary inputs",
+          "outcome": "passed",
+          "evidence": "Linux feature combinations, strict callbacks under allocation refusal, no-allocator build, fixed-size buffers and Wasm refusal cases. Native results are tied to the hosted commit.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-001",
+          "category": "BLD",
+          "logicalGroup": "Manifest, flags, and feature composition",
+          "outcome": "passed",
+          "evidence": "Locked builds of the three configurations. Core-only and allocator-only surfaces were checked separately from the default.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-002",
+          "category": "BLD",
+          "logicalGroup": "Matrix depth and runtime sampling",
+          "outcome": "passed",
+          "evidence": "Reviewed all nine target rows including both Thumb configurations and the three mobile lint-only entries.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-003",
+          "category": "BLD",
+          "logicalGroup": "Lockfiles, source provenance, and licenses",
+          "outcome": "passed",
+          "evidence": "Three active lockfiles, license and source comparison. The retained audit job completed. No new advisory scan or upstream license audit.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-004",
+          "category": "BLD",
+          "logicalGroup": "Canonical WASM and Docker bytes",
+          "outcome": "passed",
+          "evidence": "The Node runner checks its six groups independently. Hashes identify their particular binaries. No Docker artifact is specified.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-005",
+          "category": "BLD",
+          "logicalGroup": "Artifacts, CI, and release workflows",
+          "outcome": "passed",
+          "evidence": "Ordinary audit of a Git release. Verified the failed package step and skipped attestation against the stated release scope. No binary publication or reproducibility claim.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-006",
+          "category": "BLD",
+          "logicalGroup": "Every target linked and run",
+          "outcome": "passed",
+          "evidence": "Required native environments ran the tagged code in run 52846178528. Thumb only requires lint. Mobile execution is explicitly optional.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-BLD-007",
+          "category": "BLD",
+          "logicalGroup": "Dynamic analysis minimum",
+          "outcome": "not-run",
+          "evidence": "Partial. The release workflow exercised the five existing targets. Miri results are scoped to the selected public tests. The full dynamic analysis requirement was not repeated.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-UI-001",
+          "category": "UI",
+          "logicalGroup": "Real files and representative viewports",
+          "outcome": "not-applicable",
+          "evidence": "No user interface or browser page is shipped.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-UI-002",
+          "category": "UI",
+          "logicalGroup": "Navigation, inputs, and state preservation",
+          "outcome": "not-applicable",
+          "evidence": "No user interface or browser page is shipped.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-UI-003",
+          "category": "UI",
+          "logicalGroup": "Secret visibility, help, QR, and accessibility",
+          "outcome": "not-applicable",
+          "evidence": "No user interface or browser page is shipped.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-001",
+          "category": "ARC",
+          "logicalGroup": "Ownership, imports, and composition seams",
+          "outcome": "passed",
+          "evidence": "Traced ordinary and strict wrappers, shared computation routines, code and file ownership, feature boundaries, and the delegation to SPC.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-002",
+          "category": "ARC",
+          "logicalGroup": "Dead code, duplication, and false positives",
+          "outcome": "passed",
+          "evidence": "Reviewed duplication between checked-in examples, the Wasm runner and integration tests. No new behaviour change is indicated.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-003",
+          "category": "ARC",
+          "logicalGroup": "Comments, tests, and production-path fidelity",
+          "outcome": "passed",
+          "evidence": "Compared the current fixtures with earlier findings, including positive and refusal cases. Distinguish passing examples from what their comments imply.",
+          "findings": [
+            "AUD-024-DOC001",
+            "AUD-024-DOC002"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-ARC-004",
+          "category": "ARC",
+          "logicalGroup": "Workspace coding rules on the whole snapshot",
+          "outcome": "passed",
+          "evidence": "Formatting and Clippy with warnings denied. Reviewed length exceptions and the test allocator. src/correct.rs is within the file limit after excluding its test module per CORE-15.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-001",
+          "category": "DOC",
+          "logicalGroup": "User-facing capability and safety descriptions",
+          "outcome": "passed",
+          "evidence": "The examples and documented error replies were checked against their implementation. Four low-severity qualifications are listed.",
+          "findings": [
+            "AUD-024-DOC001",
+            "AUD-024-DOC002",
+            "AUD-024-DOC003",
+            "AUD-024-DOC004"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-002",
+          "category": "DOC",
+          "logicalGroup": "Commands, metadata, links, and legal materials",
+          "outcome": "passed",
+          "evidence": "Checked the manifest pins and local document targets. Executed the Rust snippets from the README and API guide, separately from the three compile-fail doctests.",
+          "findings": [],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-003",
+          "category": "DOC",
+          "logicalGroup": "Audit records and evidence consistency",
+          "outcome": "passed",
+          "evidence": "All 108 prior command hashes match. Four Low record discrepancies are preserved as findings. No earlier execution has been reassigned to the new revision.",
+          "findings": [
+            "AUD-024-DOC005",
+            "AUD-024-DOC006",
+            "AUD-024-DOC007",
+            "AUD-024-DOC008"
+          ],
+          "procedure": "version 2"
+        },
+        {
+          "checkId": "CHECK-DOC-004",
+          "category": "DOC",
+          "logicalGroup": "Claims per target",
+          "outcome": "passed",
+          "evidence": "Compared documented target support with the CI jobs, Cargo feature selection and the user-facing release description.",
+          "findings": [
+            "AUD-024-DOC005"
+          ],
+          "procedure": "version 2"
+        }
+      ],
+      "findings": [
+        {
+          "id": "AUD-024-DOC001",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The index example describes a first match as the original index",
+          "severity": "low",
+          "status": "open",
+          "area": "documentation",
+          "origin": "existing",
+          "originEvidence": "The same wording predates the release edits. See a735ca1 and the source manifest for AUD-023.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The public result agrees with the implementation and the checked fixture. This is a wording correction.",
+          "evidence": "docs/API.md:766–778 and tests/suite/examples.rs:30–42. AUD-024 checks.rs, the_first_matching_index_need_not_be_the_original_index.",
+          "reproduction": "Use the three constant data shards in the published example. Compare each candidate from 3 through 255 with the shard written at 77, then repeat with the shard written at 192.",
+          "expected": "The example should distinguish matching bytes from evidence of the index written.",
+          "observed": "Both searches find 77 and 192. The first match is 77 in either case. The assertion in the guide is true.",
+          "impact": "A reader could label a shard with an index that was never assigned to it.",
+          "recommendedFix": "Say that the loop finds the first index producing the same bytes. Keep the assigned index alongside the shard when it is needed.",
+          "requiredVerification": "Run the example and its companion with both original indexes. Check the two comments for the same qualification."
+        },
+        {
+          "id": "AUD-024-DOC002",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "One spare share can leave more than one explanation",
+          "severity": "low",
+          "status": "open",
+          "area": "documentation",
+          "origin": "existing",
+          "originEvidence": "The same wording predates the release edits. See a735ca1 and the source manifest for AUD-023.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The public result agrees with the implementation and the checked fixture. This is a wording correction.",
+          "evidence": "docs/API.md:181,209 and src/sharing.rs:225–228,266–282. tests/suite/shares.rs:244–256.",
+          "reproduction": "Run the existing test of_two_shares_that_open_to_different_secrets_neither_is_named with the default features.",
+          "expected": "The description of Sharing::report should state when the method returns Unknown.",
+          "observed": "With a digest and one extra share, removing either of two inputs can give a valid result. The public test correctly expects Unknown.",
+          "impact": "A caller reading the method description alone could expect a position whenever one extra input is available.",
+          "recommendedFix": "Say that one spare can identify a wrong share when exactly one omission succeeds. Refer to Unknown for ambiguous input.",
+          "requiredVerification": "Check the guide and the source comment against the existing unique and ambiguous report tests."
+        },
+        {
+          "id": "AUD-024-DOC003",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The Version and Conflict descriptions equate a valid checksum with a usable header",
+          "severity": "low",
+          "status": "open",
+          "area": "documentation",
+          "origin": "existing",
+          "originEvidence": "The same wording predates the release edits. See a735ca1 and the source manifest for AUD-023.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The public result agrees with the implementation and the checked fixture. This is a wording correction.",
+          "evidence": "src/file.rs:74–84, src/file/header.rs:335–342,381–392 and src/file/reading.rs:242–252,272–279. docs/TECHNICAL.md:112–122. AUD-024 checks.rs, a_checksum_alone_does_not_make_a_header_usable.",
+          "reproduction": "Use the existing RawHeader fixture. Compare a different valid duplicate with one carrying a zero threshold and a matching checksum. Also try a later format version at the front.",
+          "expected": "Version and Conflict should describe the complete header classification used by the reader.",
+          "observed": "The reader reports Conflict for the first pair. It marks the zero-threshold duplicate Damaged. A future-version lead with that duplicate yields Version(2).",
+          "impact": "The comments suggest that a checksum alone determines which copy is accepted.",
+          "recommendedFix": "Describe the two errors using the reader’s header states. Include the separate treatment of recognized but unsupported headers.",
+          "requiredVerification": "Match the Rust comments against the technical table and the three outcomes of the header fixture."
+        },
+        {
+          "id": "AUD-024-DOC004",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "A digest mismatch does not imply that every file changed",
+          "severity": "low",
+          "status": "open",
+          "area": "documentation",
+          "origin": "existing",
+          "originEvidence": "The same wording predates the release edits. See a735ca1 and the source manifest for AUD-023.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The public result agrees with the implementation and the checked fixture. This is a wording correction.",
+          "evidence": "docs/API.md:1069 and src/file/set.rs:158–160,430–442,769–793. AUD-024 checks.rs, one_changed_data_shard_can_give_a_digest_error.",
+          "reproduction": "Write the three data shards of abc with the original facts. Rebuild them, then replace the third file with a valid file for d under those facts.",
+          "expected": "The description should state only what the comparison establishes.",
+          "observed": "The original set reconstructs abc. One different file is enough for SetError::Digest when only the required number of files is present.",
+          "impact": "A reader might discard all files on the assumption that every file changed in the same way.",
+          "recommendedFix": "Say that the reconstructed data differs from the stated digest and that this error alone cannot identify a particular file.",
+          "requiredVerification": "Retain both arms of the three-file test and compare the error descriptions in the API guide and Rust source."
+        },
+        {
+          "id": "AUD-024-DOC005",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The AUD-023 WebAssembly row combines two different configurations",
+          "severity": "low",
+          "status": "open",
+          "area": "report",
+          "origin": "regression",
+          "originEvidence": "The entry was added in 9a79e4c when AUD-023 was recorded. The discrepancy belongs to the record.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The underlying results remain available independently of this metadata.",
+          "evidence": "docs/audits/0.5.1.md:267 and docs/audits/json/0.5.1.json:904–916,1329–1330. wasm/Cargo.toml:7–8 and docs/audits/harnesses/0.5.0/AUD-019/shard_files/Cargo.toml:18–27.",
+          "reproduction": "Compare the wasm-node and files-build-wasm commands with both manifests and their feature defaults.",
+          "expected": "Each result should identify the profile and feature set of the binary that ran.",
+          "observed": "The 40 Node checks use the default protect feature and release profile. The file harness selects alloc alone and a development build. The table calls the combined result release with alloc.",
+          "impact": "Readers cannot tell which checks ran against which build from that row.",
+          "recommendedFix": "Record separate rows and retain each original command, count and log reference.",
+          "requiredVerification": "Match every row to the corresponding manifest and logged build flags."
+        },
+        {
+          "id": "AUD-024-DOC006",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "The ordinary test summary names the wrong ignored test",
+          "severity": "low",
+          "status": "open",
+          "area": "report",
+          "origin": "regression",
+          "originEvidence": "The entry was added in 9a79e4c when AUD-023 was recorded. The discrepancy belongs to the record.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The underlying results remain available independently of this metadata.",
+          "evidence": "docs/audits/0.5.1.md:214,491, AUD-023 results in JSON, src/field/proof.rs:130–137 and the field-proof-again log.",
+          "reproduction": "Compare the ignored line in the unit test output with the description in the results table and the later dedicated run.",
+          "expected": "The table should name the omitted large-field check.",
+          "observed": "The summary calls it a measurement. The ignored test is fields_of_8192_to_65536_elements_are_fields. The follow-up ran this check separately in 341.87 seconds.",
+          "impact": "Readers can mistake an omitted functional test for a benchmark.",
+          "recommendedFix": "Name the large-field test and link the later run without changing the original result.",
+          "requiredVerification": "Check both formats against the ignored name and the single passing test in field-proof-again.log."
+        },
+        {
+          "id": "AUD-024-DOC007",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "Six fixes have two unexplained verification revisions",
+          "severity": "low",
+          "status": "open",
+          "area": "report",
+          "origin": "regression",
+          "originEvidence": "The entry was added in 9a79e4c when AUD-023 was recorded. The discrepancy belongs to the record.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The underlying results remain available independently of this metadata.",
+          "evidence": "docs/audits/json/0.5.1.json:673–718,2757–2869 and docs/audits/0.5.1.md:22–28. previous.json, mismatchedRevisions.",
+          "reproduction": "Join AUD-023 remediation to the version register by finding ID and compare the verificationCommit fields.",
+          "expected": "The reader can identify the check that established each status and distinguish it from the implementation commit.",
+          "observed": "ARC001–003 and DOC001–003 of AUD-023 use the corresponding fix commit in remediation and 49273a4 in the register. The Markdown register also gives 49273a4.",
+          "impact": "A reader cannot distinguish a first local check from verification of the combined change.",
+          "recommendedFix": "Give the same independently checked revision in both places or label the two runs with their separate evidence. Preserve the fix commits.",
+          "requiredVerification": "Join all seven original remediation rows again and require a matching verification revision or a documented distinction."
+        },
+        {
+          "id": "AUD-024-DOC008",
+          "category": "DOC",
+          "kind": "finding",
+          "title": "Three follow-ups repeat the earlier TARGETS.md hash",
+          "severity": "low",
+          "status": "open",
+          "area": "report",
+          "origin": "regression",
+          "originEvidence": "The entry was added in 9a79e4c when AUD-023 was recorded. The discrepancy belongs to the record.",
+          "confirmation": "reproduced",
+          "releaseBlocking": false,
+          "releaseBlockingReason": "The underlying results remain available independently of this metadata.",
+          "evidence": "docs/audits/json/0.5.1.json, procedureHashes for AUD-023-R1 through R3. docs/audits/TARGETS.md:17. previous.json records both hashes for each tree.",
+          "reproduction": "Hash TARGETS.md in each recorded Git tree, including 154bed3, ae6430c and 922f484.",
+          "expected": "The procedure manifest should identify the target contract actually used or explain why a historical copy was retained.",
+          "observed": "Each follow-up lists e330858b from the original review. All three reviewed trees contain 33287470 after the Windows GNU wording was corrected.",
+          "impact": "The provenance of the target matrix is ambiguous even though the tested targets did not change.",
+          "recommendedFix": "Keep the baseline digest. For each follow-up record the digest used and explain any deliberate difference from the reviewed tree.",
+          "requiredVerification": "Recompute the three target document hashes and compare them with the written provenance."
+        }
+      ],
+      "observations": [
+        {
+          "kind": "observation",
+          "title": "Probe linkage",
+          "evidence": "The first probe build omitted a dependency search path. The examples binary was therefore missing during the first attempt. The repeat build used all of Cargo’s artifact directories, including those for procedural macros. The four companion tests and all ten printed examples then passed. The two failed attempts remain in the command log."
+        },
+        {
+          "kind": "observation",
+          "title": "Miri profile",
+          "evidence": "Miri ignored the requested optimisation level on all three targets. These runs are interpreter checks only."
+        },
+        {
+          "kind": "observation",
+          "title": "Working tree",
+          "evidence": "The checkout at 55ca5ef differs from the tag in only four audit documents. The tagged blobs were used for the inventory. The local tests ran with identical code, tests, manifests, toolchain and locks."
+        },
+        {
+          "kind": "observation",
+          "title": "Fixture paths",
+          "evidence": "The first formatting attempt for checks.rs used the local evidence directory. Its relative fixture paths resolve from the harness directory. The file was placed there before compilation."
+        },
+        {
+          "kind": "observation",
+          "title": "Retained proof",
+          "evidence": "The earlier proof was run at a different tree. Its field module matches the tagged module. Its 341.87 s pass is retained evidence only."
+        },
+        {
+          "kind": "observation",
+          "title": "Rust examples",
+          "evidence": "The three compile-fail doctests check rejected strict calls. The ten printed examples were compiled and run separately."
+        },
+        {
+          "kind": "improvement",
+          "title": "Wasm error precision",
+          "evidence": "The Wasm smoke test accepts either Length or Buffer for one short input. The stricter native suite distinguishes the cases. This is an optional precision improvement."
+        }
+      ],
+      "grants": [
+        "The core-only interface borrows caller buffers and needs no operating system service for the coding operations. The alloc feature adds owned storage.",
+        "With default features, ordinary buffers request page properties through secret-protection-core at ba299ff. The strict wrappers check properties and require a suitable stack. The tests distinguish refusal from a normal result.",
+        "The public shard-file interface consumes and returns byte slices or buffers. It does not open paths. The application chooses storage and supplies the random-byte callback for sharing.",
+        "The command runner used temporary local storage and the workspace resource controller. GitHub access in this review was read-only. No CI job was dispatched."
+      ],
+      "limitations": [
+        "This ordinary V2 review covers functional conformance. Vulnerability discovery and cryptanalysis were excluded. No general assurance of security or readiness for publication follows.",
+        "CI evidence was read from run 52846178528. Android and both iOS targets were linted only. Thumb is lint-only with two feature configurations. No emulator or physical mobile device ran here.",
+        "Miri exercised selected portable examples and vectors. No new sanitizer campaign, local fuzzing, timing study, mutation campaign or coverage measurement was performed. The existing five hosted fuzz runs apply to the exact commit.",
+        "The 127 historical harness files were inventoried and their role in earlier evidence reviewed. They were not all executed again. The review of older reports focused on the 0.5.1 evidence and earlier related cases.",
+        "The 20 consumer configurations were checked through the public RSC API. The consumer program was not rebuilt and its protocol was outside scope.",
+        "The tag identifies a Git release. The hosted package step could not resolve SPC 0.5.0 at that time. No package or attestation was verified. A tag signature is present. No independent trust decision for its signer was made."
+      ],
+      "results": [
+        {
+          "check": "Snapshot",
+          "evidence": "267 tracked blobs, 44 library files, 37 test files and 223 distinct functions and trait methods defined here. Public surfaces by build are protect 223, alloc 129, bare 52. See inventory.json, public.json and manifest.sha256."
+        },
+        {
+          "check": "Local environment",
+          "evidence": "Ubuntu 26.04.1 LTS, Linux 7.0.0-56-generic x86-64. rustc 1.100.1, Cargo 1.100.1, Node 26.15.0, dprint 0.63.0. See context.log. Cargo used its offline cache, two build jobs and two test threads. The runner capped load and paused during heat peaks. The nightly toolchain produced the three rustdoc inventories and ran Miri."
+        },
+        {
+          "check": "Reader scopes",
+          "evidence": "Four separate readings covered the coding operations, files and sets, feature-dependent APIs, and the documents and build. A fifth reading checked evidence completeness. The coordinator compared candidates with the code and checked public examples."
+        },
+        {
+          "check": "Ordinary and strict calls",
+          "evidence": "Default builds passed 58 unit, 205 suite, 15 strict and 3 compile-fail tests, plus 53 heap-refusal cases and two Linux page checks. A nested one-test run is part of the strict suite. See tests.log and release.log."
+        },
+        {
+          "check": "Feature selection",
+          "evidence": "With alloc alone 53 unit and 204 suite tests passed. With neither feature 33 unit tests passed. Release results for those two builds come from the matching R3 inputs."
+        },
+        {
+          "check": "Public examples",
+          "evidence": "All ten Rust blocks from README.md and docs/API.md ran. Four companion tests check ambiguous indices, a changed file, header precedence and the consumer shapes. See snippets.log and probe.log."
+        },
+        {
+          "check": "Consumer compatibility",
+          "evidence": "The lock in mhfe_core at 4d71a69 selects this exact tag and the same SPC Git source as all three active locks. Twenty card shapes cover 12, 15, 18, 21 and 24 data symbols and 2, 4, 6 or 8 parity symbols. The generator arrays agree. All 810 synthetic round trips passed."
+        },
+        {
+          "check": "Miri",
+          "evidence": "Selected examples and vectors under nightly-2026-12-19. Passed counts by target are x86_64 11, i686 11, s390x 11. The old AUD-023 sweep is not counted here."
+        },
+        {
+          "check": "Hosted run",
+          "evidence": "Run 52846178528 checked the tagged code on Linux x86-64 and ARM64, Apple silicon and Windows x64. Each native job reports 53 completed heap-refusal cases. The Wasm program passed 40 checks. The package job failed and attestation was skipped."
+        },
+        {
+          "check": "Wasm artifacts",
+          "evidence": "Local module SHA-256 `bbaa4a2d802d99101e8a9563c5edf5819ea11545d99e48b4060b6d2135350dde` under Node 26.15.0. Hosted module SHA-256 `fb9ccbc4c4ac2ce0d25dd7a313523b93318daaf024d979118890d79a7a028dd6` under Node 26.15.1. Both passed 40 checks. This comparison establishes functional agreement on those cases only. See wasm.log and hosted-additional.json."
+        },
+        {
+          "check": "Fuzz evidence",
+          "evidence": "The hosted files, sets, plans, calls and cyclic runs finished their existing 90-second budgets. See hosted.json. No local fuzz time was used."
+        },
+        {
+          "check": "Prior results",
+          "evidence": "All 108 prior command hashes matched. The final prior test tree 922f484 and the tag differ only in seven documentation and report files. The 14 prior findings retain their recorded status. See previous.json."
+        },
+        {
+          "check": "Unsafe ledger",
+          "evidence": "No unsafe implementation in src. tests/full_heap/heap.rs:25–44 contains the test allocator, its two unsafe method definitions and the two calls to System. The harness either delegates the allocation or reports a simulated refusal."
+        },
+        {
+          "check": "Format and structure",
+          "evidence": "Rustfmt, dprint, Clippy, documentation and the package list were checked. All 68 relative links in the active documents and target policy resolve to paths. The previously measured line coverage was not measured again."
+        }
+      ],
+      "remediation": [
+        {
+          "id": "AUD-024-DOC001",
+          "status": "verified",
+          "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "evidence": "docs/API.md and tests/suite/examples.rs agree with the example's answer."
+        },
+        {
+          "id": "AUD-024-DOC002",
+          "status": "verified",
+          "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "evidence": "The rule in the texts gives the answers of `Sharing::report`."
+        },
+        {
+          "id": "AUD-024-DOC003",
+          "status": "verified",
+          "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "evidence": "The rule in the texts gives the reader's answer for all 2,304 files."
+        },
+        {
+          "id": "AUD-024-DOC004",
+          "status": "verified",
+          "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+          "evidence": "src/file/set.rs and docs/API.md agree with the answers."
+        },
+        {
+          "id": "AUD-024-DOC005",
+          "status": "verified",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": "The rows agree with the manifests and the logs. The fix is in the commit that brings this record."
+        },
+        {
+          "id": "AUD-024-DOC006",
+          "status": "verified",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": "The name agrees with the logs of all three sets of features. The fix is in the commit that brings this record."
+        },
+        {
+          "id": "AUD-024-DOC007",
+          "status": "verified",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": "Remediation and register agree for all seven findings. The fix is in the commit that brings this record."
+        },
+        {
+          "id": "AUD-024-DOC008",
+          "status": "verified",
+          "fixCommit": null,
+          "verificationCommit": null,
+          "evidence": "The three hashes are equal and are the one written. The fix is in the commit that brings this record."
+        }
+      ],
+      "tally": {
+        "missed": {
+          "count": 4,
+          "of": "DOC001 through DOC004 predate the fixes of AUD-023."
+        },
+        "regressions": {
+          "count": 4,
+          "of": "DOC005 through DOC008 first appear with the record in 9a79e4c."
+        },
+        "closedWrongly": {
+          "count": 0,
+          "of": null
+        },
+        "unfounded": {
+          "count": 0,
+          "of": null
+        }
+      },
+      "targetMatrix": [
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "environment": "Linux x86-64, rustc 1.100.1",
+          "features": "protect",
+          "profile": "debug",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "58 unit, 205 suite, 15 strict, 3 compile-fail examples, 53 allocator cases and two page checks. Large-field test ignored here and checked separately. Lint refers to dev profile.",
+          "evidence": "tests.log. Lint: lint.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "environment": "Linux x86-64, rustc 1.100.1",
+          "features": "protect",
+          "profile": "release",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "58 unit, 205 suite, 15 strict, 3 compile-fail examples, 53 allocator cases and two page checks. Large-field test ignored here and checked separately. Lint refers to dev profile.",
+          "evidence": "release.log. Lint: lint.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "environment": "Linux x86-64, rustc 1.100.1",
+          "features": "alloc",
+          "profile": "debug",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "53 unit and 204 suite. Large-field test ignored here and checked separately. Lint refers to dev profile.",
+          "evidence": "alloc.log. Lint: lint-alloc.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "environment": "Linux x86-64, rustc 1.100.1",
+          "features": "alloc",
+          "profile": "release",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native, retained result",
+          "checks": "53 unit and 204 suite. Large-field test ignored here and checked separately. Lint refers to dev profile.",
+          "evidence": "Retained tests-release-final.log at tree 922f484, with identical source, manifests, lockfiles and tests. See previous.json. Lint: lint-alloc.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "environment": "Linux x86-64, rustc 1.100.1",
+          "features": "none",
+          "profile": "debug",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native",
+          "checks": "33 unit. Large-field test ignored here and checked separately. Lint refers to dev profile.",
+          "evidence": "bare.log. Lint: lint-core.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-unknown-linux-gnu",
+          "environment": "Linux x86-64, rustc 1.100.1",
+          "features": "none",
+          "profile": "release",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native, retained result",
+          "checks": "33 unit. Large-field test ignored here and checked separately. Lint refers to dev profile.",
+          "evidence": "Retained tests-release-final.log at tree 922f484, with identical source, manifests, lockfiles and tests. See previous.json. Lint: lint-core.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-unknown-linux-gnu",
+          "environment": "ubuntu-24.04-arm, rustc 1.100.1",
+          "features": "protect",
+          "profile": "debug",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native, GitHub",
+          "checks": "58 unit, 205 suite, 15 strict, 3 compile-fail examples, 53 allocator cases and two page checks. One large-field test ignored.",
+          "evidence": "hosted.json, job 163591986026. Lint: lint-aarch64-unknown-linux-gnu.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-darwin",
+          "environment": "macos-26-arm64, rustc 1.100.1",
+          "features": "protect",
+          "profile": "debug",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native, GitHub",
+          "checks": "54 unit, 204 suite, 15 strict, 3 compile-fail examples, 53 allocator cases. One large-field test ignored.",
+          "evidence": "hosted.json, job 163591986086. Lint: lint-aarch64-apple-darwin.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "x86_64-pc-windows-msvc",
+          "environment": "windows-2025-vs2026, rustc 1.100.1",
+          "features": "protect",
+          "profile": "debug",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "native, GitHub",
+          "checks": "54 unit, 204 suite, 15 strict, 3 compile-fail examples, 53 allocator cases. One large-field test ignored.",
+          "evidence": "hosted.json, job 163591986137. Lint: lint-x86_64-pc-windows-msvc.log"
+        },
+        {
+          "package": "reed-solomon-core-wasm-checks",
+          "target": "wasm32-unknown-unknown",
+          "environment": "Node 26.15.0 locally and 26.15.1 hosted",
+          "features": "protect (includes alloc)",
+          "profile": "release",
+          "required": true,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "passed",
+          "run": "passed",
+          "runner": "Node.js",
+          "checks": "17 known answers, 6 code, 3 word, 3 piece, 4 sharing and 7 strict checks",
+          "evidence": "wasm.log, lint-wasm-test.log and hosted.json job 163591986014. Lint: lint-web.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "environment": "without an operating system",
+          "features": "none",
+          "profile": "dev",
+          "required": false,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": "none",
+          "checks": "Lint is the required check. No board execution.",
+          "evidence": "AGENTS.md and TARGETS.md. Lint: lint-thumb.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "thumbv7em-none-eabihf",
+          "environment": "without an operating system",
+          "features": "alloc",
+          "profile": "dev",
+          "required": false,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": "none",
+          "checks": "Lint is the required check. No board execution.",
+          "evidence": "AGENTS.md and TARGETS.md. Lint: lint-thumb-alloc.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-linux-android",
+          "environment": "cross-check from x86-64 Linux",
+          "features": "protect",
+          "profile": "dev",
+          "required": false,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": "none",
+          "checks": "All-targets Clippy only. No device, emulator or simulator run.",
+          "evidence": "AGENTS.md and TARGETS.md. Lint: lint-aarch64-linux-android.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios",
+          "environment": "cross-check from x86-64 Linux",
+          "features": "protect",
+          "profile": "dev",
+          "required": false,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": "none",
+          "checks": "All-targets Clippy only. No device, emulator or simulator run.",
+          "evidence": "AGENTS.md and TARGETS.md. Lint: lint-aarch64-apple-ios.log"
+        },
+        {
+          "package": "reed-solomon-core",
+          "target": "aarch64-apple-ios-sim",
+          "environment": "cross-check from x86-64 Linux",
+          "features": "protect",
+          "profile": "dev",
+          "required": false,
+          "revision": "8e1548590fa1f06bd8c10b761ac8521936ab2131",
+          "clippy": "passed",
+          "link": "not-applicable",
+          "run": "not-applicable",
+          "runner": "none",
+          "checks": "All-targets Clippy only. No device, emulator or simulator run.",
+          "evidence": "AGENTS.md and TARGETS.md. Lint: lint-aarch64-apple-ios-sim.log"
+        }
+      ],
+      "commands": [
+        {
+          "name": "context",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'date -u; uname -msr; rustc -Vv; cargo -V; node --version; dprint --version; rustup target list --installed; git rev-parse HEAD; git rev-parse '\"'\"'v0.5.1^{}'\"'\"''",
+          "startedUTC": "2026-12-31T01:02:37Z",
+          "endedUTC": "2026-12-31T01:02:37Z",
+          "exitCode": 0,
+          "logSha256": "8499d7bc558eaf30ea608fad4a70ad0fea2aae326baf3a06145cb75e5bf79d74"
+        },
+        {
+          "name": "formats",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo fmt --check && cargo fmt --manifest-path wasm/Cargo.toml --check && cargo fmt --manifest-path fuzz/Cargo.toml --check && dprint check'",
+          "startedUTC": "2026-12-31T01:02:37Z",
+          "endedUTC": "2026-12-31T01:02:38Z",
+          "exitCode": 0,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "tests",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo test --locked'",
+          "startedUTC": "2026-12-31T01:02:38Z",
+          "endedUTC": "2026-12-31T01:08:59Z",
+          "exitCode": 0,
+          "logSha256": "19454cc2a53095120fbeba952887b9249cfb53d2c99b0ebb16c29167794abe06"
+        },
+        {
+          "name": "alloc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo test --locked --no-default-features --features alloc'",
+          "startedUTC": "2026-12-31T01:10:26Z",
+          "endedUTC": "2026-12-31T01:13:56Z",
+          "exitCode": 0,
+          "logSha256": "d420385be5a42f72c78d150fb1f002e7421af16ab161ac4e89185b91ef94e608"
+        },
+        {
+          "name": "bare",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo test --locked --no-default-features'",
+          "startedUTC": "2026-12-31T01:13:56Z",
+          "endedUTC": "2026-12-31T01:16:22Z",
+          "exitCode": 0,
+          "logSha256": "08a20b9eb3583ef588ba62a5f77e51112185d77906445ae3ed6a99e35b0751ab"
+        },
+        {
+          "name": "release",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo test --locked --release'",
+          "startedUTC": "2026-12-31T01:16:22Z",
+          "endedUTC": "2026-12-31T01:17:27Z",
+          "exitCode": 0,
+          "logSha256": "01fdb67af068a8f4b4edd2f3ff6de1ca166a7ad45866a880807b3c3d0869c787"
+        },
+        {
+          "name": "lint",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:27Z",
+          "endedUTC": "2026-12-31T01:17:32Z",
+          "exitCode": 0,
+          "logSha256": "94a7cd770fadc32f9c592a047c2ef5366301ccd67da631f266fafa053cb52425"
+        },
+        {
+          "name": "lint-alloc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --no-default-features --features alloc --all-targets -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:32Z",
+          "endedUTC": "2026-12-31T01:17:35Z",
+          "exitCode": 0,
+          "logSha256": "88bb6d6d9bb4bb85e2c13117a85c30a7f8ea4482a33481d5fcf1c522e175afae"
+        },
+        {
+          "name": "lint-core",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --no-default-features -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:35Z",
+          "endedUTC": "2026-12-31T01:17:36Z",
+          "exitCode": 0,
+          "logSha256": "52bd50c05286a41ff89aa29e9087a50f4711a4d5c45b74e12c33b1e299a3fde0"
+        },
+        {
+          "name": "doc-alloc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo doc --locked --no-default-features --features alloc --no-deps'",
+          "startedUTC": "2026-12-31T01:17:36Z",
+          "endedUTC": "2026-12-31T01:17:37Z",
+          "exitCode": 0,
+          "logSha256": "52f0409a8fa4c5d47652f048a8ed7ffaaa365d7dd8e7c368c5ffa790dd5ec6f8"
+        },
+        {
+          "name": "doc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo doc --locked --no-deps'",
+          "startedUTC": "2026-12-31T01:17:36Z",
+          "endedUTC": "2026-12-31T01:17:36Z",
+          "exitCode": 0,
+          "logSha256": "d35b9955c91e242538cd6dab791d0345aa5bee954c656d4475c2129fe39daa48"
+        },
+        {
+          "name": "wasm-build",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo build --locked --release --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown'",
+          "startedUTC": "2026-12-31T01:17:37Z",
+          "endedUTC": "2026-12-31T01:17:44Z",
+          "exitCode": 0,
+          "logSha256": "6ea8d2255e710d13dd75f40ae94ecc8ad61a985da4fe4922f1d543dbc003b810"
+        },
+        {
+          "name": "doc-core",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo doc --locked --no-default-features --no-deps'",
+          "startedUTC": "2026-12-31T01:17:37Z",
+          "endedUTC": "2026-12-31T01:17:37Z",
+          "exitCode": 0,
+          "logSha256": "d34762350065c32aa9618a9169045967d9f3797f904e36bc642b6275f5d9ec50"
+        },
+        {
+          "name": "lint-wasm-test",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:44Z",
+          "endedUTC": "2026-12-31T01:17:46Z",
+          "exitCode": 0,
+          "logSha256": "af348092b43fb4c78d27503d3468c5d54a921814a37705e91693178702816e9a"
+        },
+        {
+          "name": "wasm",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'node wasm/run.mjs wasm/target/wasm32-unknown-unknown/release/reed_solomon_core_wasm_checks.wasm'",
+          "startedUTC": "2026-12-31T01:17:44Z",
+          "endedUTC": "2026-12-31T01:17:44Z",
+          "exitCode": 0,
+          "logSha256": "9beb77342a3afd2581efb9f63fd916b053e3c299da3fa01b29a4c90090d89d52"
+        },
+        {
+          "name": "lint-harness",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --manifest-path fuzz/Cargo.toml --all-targets -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:46Z",
+          "endedUTC": "2026-12-31T01:17:47Z",
+          "exitCode": 0,
+          "logSha256": "2badd9c667fc110abad8c207b52cd4e8490522d1dbf52303894b4c2a58018e36"
+        },
+        {
+          "name": "lint-thumb-alloc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --no-default-features --features alloc --target thumbv7em-none-eabihf -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:48Z",
+          "endedUTC": "2026-12-31T01:17:49Z",
+          "exitCode": 0,
+          "logSha256": "cae1f0ff2c7273a8cf9eec4b1b6aac471eb554bc00d8407dbe4abaf6cd4c8407"
+        },
+        {
+          "name": "lint-thumb",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --no-default-features --target thumbv7em-none-eabihf -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:49Z",
+          "endedUTC": "2026-12-31T01:17:50Z",
+          "exitCode": 0,
+          "logSha256": "52bd50c05286a41ff89aa29e9087a50f4711a4d5c45b74e12c33b1e299a3fde0"
+        },
+        {
+          "name": "lint-web",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:50Z",
+          "endedUTC": "2026-12-31T01:17:51Z",
+          "exitCode": 0,
+          "logSha256": "8a857d1ba09b6d4c299bba548b5fd3abdac71ebc79c396c503aabd17a3ed517f"
+        },
+        {
+          "name": "lint-aarch64-linux-android",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets --target aarch64-linux-android -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:52Z",
+          "endedUTC": "2026-12-31T01:17:56Z",
+          "exitCode": 0,
+          "logSha256": "c690ca7990929b0aef290b547ff62d7093c0f41684a86e07c13841f3058f8fc8"
+        },
+        {
+          "name": "lint-aarch64-apple-ios",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets --target aarch64-apple-ios -- -D warnings'",
+          "startedUTC": "2026-12-31T01:17:56Z",
+          "endedUTC": "2026-12-31T01:18:01Z",
+          "exitCode": 0,
+          "logSha256": "e0b902295fc21e5a5fbccafe1668551c987f496c256cdb7fed7b209669db4917"
+        },
+        {
+          "name": "lint-aarch64-apple-ios-sim",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets --target aarch64-apple-ios-sim -- -D warnings'",
+          "startedUTC": "2026-12-31T01:18:01Z",
+          "endedUTC": "2026-12-31T01:18:05Z",
+          "exitCode": 0,
+          "logSha256": "b5b424820f7da6dd1a94634a879d5e2c9c8d938b261b2afbee5d2711c51ec1d1"
+        },
+        {
+          "name": "lint-aarch64-unknown-linux-gnu",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets --target aarch64-unknown-linux-gnu -- -D warnings'",
+          "startedUTC": "2026-12-31T01:18:05Z",
+          "endedUTC": "2026-12-31T01:18:10Z",
+          "exitCode": 0,
+          "logSha256": "3060a5f663dd9ac968cffc1bf62fc0bc69db9a9daa5716dba7cb368d35a46619"
+        },
+        {
+          "name": "lint-aarch64-apple-darwin",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets --target aarch64-apple-darwin -- -D warnings'",
+          "startedUTC": "2026-12-31T01:18:10Z",
+          "endedUTC": "2026-12-31T01:18:15Z",
+          "exitCode": 0,
+          "logSha256": "6dc0a44c025390847d37d0e762db1f5f06ba8af1137c0de17eaa001e7077e98b"
+        },
+        {
+          "name": "lint-x86_64-pc-windows-msvc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings'",
+          "startedUTC": "2026-12-31T01:18:15Z",
+          "endedUTC": "2026-12-31T01:18:19Z",
+          "exitCode": 0,
+          "logSha256": "770216882db1181266f0df50b7fa7a0ac7e438b36bf1e119bbe9e2bac31df51a"
+        },
+        {
+          "name": "package-list",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo package --list --locked'",
+          "startedUTC": "2026-12-31T01:18:19Z",
+          "endedUTC": "2026-12-31T01:18:20Z",
+          "exitCode": 0,
+          "logSha256": "723f9dd111e8bc921acdcde16b4c2bc3111502620b6edcd5005eb7dcb40d68ed"
+        },
+        {
+          "name": "tree-core",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo tree --locked --no-default-features -e normal'",
+          "startedUTC": "2026-12-31T01:18:20Z",
+          "endedUTC": "2026-12-31T01:18:20Z",
+          "exitCode": 0,
+          "logSha256": "bfc3d41bf73a78af4ff85ec8257842c13e147c1ec7702af4c1fe63efb560d2ea"
+        },
+        {
+          "name": "tree",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo tree --locked -e normal'",
+          "startedUTC": "2026-12-31T01:18:20Z",
+          "endedUTC": "2026-12-31T01:18:20Z",
+          "exitCode": 0,
+          "logSha256": "5893a1eab4d51a8ac47569c3c64c2718184568bf014df63ea2626b13d0e9d024"
+        },
+        {
+          "name": "tree-alloc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'cargo tree --locked --no-default-features --features alloc -e normal'",
+          "startedUTC": "2026-12-31T01:18:20Z",
+          "endedUTC": "2026-12-31T01:18:20Z",
+          "exitCode": 0,
+          "logSha256": "bfc3d41bf73a78af4ff85ec8257842c13e147c1ec7702af4c1fe63efb560d2ea"
+        },
+        {
+          "name": "probe-build",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'WORK=\"$W\" bash docs/audits/harnesses/0.5.1/AUD-024/build.sh'",
+          "startedUTC": "2026-12-31T01:18:23Z",
+          "endedUTC": "2026-12-31T01:18:33Z",
+          "exitCode": 1,
+          "logSha256": "d3b72973c21b651f72db18fde86df9e7749b87e2f61d2d988aeeae9fa78b3ddc"
+        },
+        {
+          "name": "examples",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c '\"$W/examples\" --test-threads 1'",
+          "startedUTC": "2026-12-31T01:18:33Z",
+          "endedUTC": "2026-12-31T01:18:38Z",
+          "exitCode": 127,
+          "logSha256": "6095a660122f7b0d3c7a39dccf7db0ac496bed1ea3de48b518ef8273bd76f519"
+        },
+        {
+          "name": "link-probes",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'WORK=\"$W\" bash docs/audits/harnesses/0.5.1/AUD-024/build.sh'",
+          "startedUTC": "2026-12-31T01:18:55Z",
+          "endedUTC": "2026-12-31T01:18:56Z",
+          "exitCode": 0,
+          "logSha256": "a13905646e2aed93ec6ea9ed6ac91490a4e01f91af0215c3965279a910612149"
+        },
+        {
+          "name": "snippets",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c '\"$W/examples\" --test-threads 1'",
+          "startedUTC": "2026-12-31T01:18:56Z",
+          "endedUTC": "2026-12-31T01:18:57Z",
+          "exitCode": 0,
+          "logSha256": "c1da818c583f5e7cbebc66bb7600f7ed0680fc19f3cc8a60d5adb551c54674bf"
+        },
+        {
+          "name": "public-protect",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'CARGO_TARGET_DIR=\"$W/surface\" cargo +nightly-2026-12-19 rustdoc --offline --locked --lib  -- -Z unstable-options --output-format json; mv \"$W/surface/doc/reed_solomon_core.json\" \"$W/protect.json\"'",
+          "startedUTC": "2026-12-31T01:18:57Z",
+          "endedUTC": "2026-12-31T01:19:04Z",
+          "exitCode": 0,
+          "logSha256": "33f26a3dd8af5eb7c02441ed09452ff1017d53104a8f8f9bcb45d3436ad166e7"
+        },
+        {
+          "name": "probe",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c '\"$W/checks\" --nocapture --test-threads 1'",
+          "startedUTC": "2026-12-31T01:18:57Z",
+          "endedUTC": "2026-12-31T01:18:57Z",
+          "exitCode": 0,
+          "logSha256": "efa7a40ab81446a1cbd4c66114b954e82bf92c6ad0b5bacf10656a8742741943"
+        },
+        {
+          "name": "public-alloc",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'CARGO_TARGET_DIR=\"$W/surface\" cargo +nightly-2026-12-19 rustdoc --offline --locked --lib --no-default-features --features alloc -- -Z unstable-options --output-format json; mv \"$W/surface/doc/reed_solomon_core.json\" \"$W/alloc.json\"'",
+          "startedUTC": "2026-12-31T01:19:04Z",
+          "endedUTC": "2026-12-31T01:19:04Z",
+          "exitCode": 0,
+          "logSha256": "bd24e9f4b40500a7a03566545b438396bbb4f2902e3482c628f60ab955347256"
+        },
+        {
+          "name": "public-bare",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'CARGO_TARGET_DIR=\"$W/surface\" cargo +nightly-2026-12-19 rustdoc --offline --locked --lib --no-default-features -- -Z unstable-options --output-format json; mv \"$W/surface/doc/reed_solomon_core.json\" \"$W/bare.json\"'",
+          "startedUTC": "2026-12-31T01:19:04Z",
+          "endedUTC": "2026-12-31T01:19:05Z",
+          "exitCode": 0,
+          "logSha256": "5391120db6d5884a5b92e10a04e0bc21251dab4ae326ec0ea33ad7b480d39f09"
+        },
+        {
+          "name": "examples-x86_64",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'CARGO_TARGET_DIR=\"$W/miri\" MIRIFLAGS=\"-Zmiri-strict-provenance\" cargo +nightly-2026-12-19 miri test --locked --no-default-features --features alloc --target x86_64-unknown-linux-gnu --test suite -- examples:: vectors::'",
+          "startedUTC": "2026-12-31T01:19:05Z",
+          "endedUTC": "2026-12-31T01:19:55Z",
+          "exitCode": 0,
+          "logSha256": "110f4f94fe3ad5c3b6d88cc525502a545cda0c89177a5eb3a3b7e4ebcf96ad45"
+        },
+        {
+          "name": "examples-i686",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'CARGO_TARGET_DIR=\"$W/miri\" MIRIFLAGS=\"-Zmiri-strict-provenance\" cargo +nightly-2026-12-19 miri test --locked --no-default-features --features alloc --target i686-unknown-linux-gnu --test suite -- examples:: vectors::'",
+          "startedUTC": "2026-12-31T01:19:55Z",
+          "endedUTC": "2026-12-31T01:20:36Z",
+          "exitCode": 0,
+          "logSha256": "ac83b676cf9dffe2a13ad8d32cc8a976e7657a9e22eb766b985af78590bb8205"
+        },
+        {
+          "name": "examples-s390x",
+          "command": "run-capped --time 18m -- taskset -c 14,15 bash -eo pipefail -c 'CARGO_TARGET_DIR=\"$W/miri\" MIRIFLAGS=\"-Zmiri-strict-provenance\" cargo +nightly-2026-12-19 miri test --locked --no-default-features --features alloc --target s390x-unknown-linux-gnu --test suite -- examples:: vectors::'",
+          "startedUTC": "2026-12-31T01:20:36Z",
+          "endedUTC": "2026-12-31T01:21:23Z",
+          "exitCode": 0,
+          "logSha256": "d9ed5e4d6f0e9e981bdce1e94992f458e3fd6b67fc6c13687379900e76b5e9e6"
+        }
+      ],
+      "hostedChecks": [
+        {
+          "id": 163591984753,
+          "job": "fuzz",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591984753"
+        },
+        {
+          "id": 163591985090,
+          "job": "timing",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591985090"
+        },
+        {
+          "id": 163591985495,
+          "job": "audit / audit",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591985495"
+        },
+        {
+          "id": 163591986006,
+          "job": "ci / checks",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591986006",
+          "additionalLines": [
+            "2026-12-30T21:46:13.0613537Z test a buffer lies in secret memory ... ok",
+            "2026-12-30T21:46:13.1957133Z test a large buffer is made and kept out of dumps and children ... ok"
+          ]
+        },
+        {
+          "id": 163591986014,
+          "job": "ci / wasm",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591986014",
+          "additionalLines": [
+            "2026-12-30T21:45:07.9091626Z Node v26.15.1, V8 14.6.202.34-node.59, module SHA-256 fb9ccbc4c4ac2ce0d25dd7a313523b93318daaf024d979118890d79a7a028dd6"
+          ]
+        },
+        {
+          "id": 163591986026,
+          "job": "ci / native (ubuntu-24.04-arm)",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591986026",
+          "additionalLines": [
+            "2026-12-30T21:45:19.4799926Z test a buffer lies in secret memory ... ok",
+            "2026-12-30T21:45:19.5827803Z test a large buffer is made and kept out of dumps and children ... ok"
+          ]
+        },
+        {
+          "id": 163591986086,
+          "job": "ci / native (macos-latest)",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591986086",
+          "additionalLines": []
+        },
+        {
+          "id": 163591986137,
+          "job": "ci / native (windows-latest)",
+          "conclusion": "success",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163591986137",
+          "additionalLines": []
+        },
+        {
+          "id": 163597030366,
+          "job": "package",
+          "conclusion": "failure",
+          "commitSeen": true,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163597030366"
+        },
+        {
+          "id": 163597283651,
+          "job": "attest",
+          "conclusion": "skipped",
+          "commitSeen": false,
+          "url": "https://github.com/hobby-eng/reed-solomon-core/actions/runs/52846178528/job/163597283651"
+        }
+      ],
+      "harnessHashes": {
+        "docs/audits/harnesses/0.5.1/AUD-024/README.md": "747f7565cc231adab7faaa755fa1c58c3ed9ffd1ba61d947d1a5a5dee405b423",
+        "docs/audits/harnesses/0.5.1/AUD-024/build.sh": "95bcecfb04c851e088c7dfb424a8ee6d6b8d5e44ef540acd64b86700e60d57de",
+        "docs/audits/harnesses/0.5.1/AUD-024/checks.rs": "be8f160a18607abf189a0aca8ddd0540390c8abe8b1e9403a0ed31791d9aee88",
+        "docs/audits/harnesses/0.5.1/AUD-024/examples.py": "f259a1e0e33c5e5264511b0e1a487dc4a25604c7969af641c7a9b79231b9e63d"
+      },
+      "inventoryHashes": {
+        "public.json": "a28153a144fb29e88580be173a49bbbb47cba99ca5f1e47cae55d099d4e57a8e",
+        "inventory.json": "d63d83c60a38da3f9e1e6303a40a57b7e99691e95ded4da1efd09489e01f6152",
+        "functions.json": "c0a40c6be385f2d23ecc7f3533cf3b9fe81ca1bb60ebcc8092e79f2ac665f8cb",
+        "manifest.sha256": "b1787c2627d12b3d100258a87dce1037590ae759073cb488f59426e65081954c",
+        "previous.json": "a9d09a8939ceac57cf35df45ea95e5f5c3d66720bf11dd9703cfa939c7f919fd",
+        "hosted.json": "bcc9892e722a54c7271eb5bc25484276ef5f93d50649b9b450498368643f0761",
+        "hosted-additional.json": "f761637f7fb85166aa6c1873cf7f9be657010bf36ffffa9a7c8f6d75f0881aad",
+        "locks.json": "f6d40f217afce062975f64176c88ec37cb2c536510a3c55c770119e75a0f15cd",
+        "local-links.json": "ded914fbbf5fce49287159a6a9c97270b96f02b5b0689b6c938f3ea105ed98f7"
+      },
+      "fixChecks": [
+        {
+          "id": "AUD-024-R1",
+          "date": "2026-12-31",
+          "reviewer": {
+            "name": "Claude",
+            "model": "claude-opus-5-6",
+            "reasoningEffort": null
+          },
+          "snapshot": {
+            "commit": "55ca5ef57b1d7af4e047e09d474b336b351812bc",
+            "workingTree": {
+              "state": "the fixes of AUD-024's findings, not in the history as they were read",
+              "tree": "7de895ae6f3daac95b85eb5388ba2549832b2ccb"
+            }
+          },
+          "procedureHashes": {
+            "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+            "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+            "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+            "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+            "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+            "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+            "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+            "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+            "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7"
+          },
+          "scope": "The eight findings of AUD-024, the changes that fix them, their siblings in the whole repository, and the changelog's entry. The section of AUD-024 itself was not reviewed beyond its findings.",
+          "verdict": "PASS",
+          "decision": "Six of the eight fixes hold. Two texts, on the share report and on two errors of the shard file, still said something wrong and stay open. Three new Low findings are siblings of the eight. None blocks a release: every answer of the code is right.",
+          "head": "`55ca5ef` + edits",
+          "tree": "`55ca5ef57b1d7af4e047e09d474b336b351812bc` with the fixes, git tree `7de895ae6f3daac95b85eb5388ba2549832b2ccb`.",
+          "who": "Claude, `claude-opus-5-6`, reasoning effort not recorded, in a context of its own; it wrote none of the fixes and took no part in AUD-024. No person took part.",
+          "results": [
+            {
+              "id": "AUD-024-DOC001",
+              "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+              "before": "The example said that it finds the index a share was written for",
+              "after": "It finds the first index with the same bytes, and says so; 77 and 192 have them",
+              "siblings": "No other text says it",
+              "neighbours": "A share written for 192 is found at 77",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "docs/API.md and tests/suite/examples.rs agree with the example's answer."
+            },
+            {
+              "id": "AUD-024-DOC002",
+              "fixCommit": "replaced by the next fix",
+              "before": "One spare share and a digest were said to name one wrong share",
+              "after": "`Unknown` is named, but the new text gave it to shares that are all right too, whose report is `Agree`",
+              "siblings": "The other places that speak of the report are right",
+              "neighbours": "Shares that are all right, k from 1 to 4; one to four wrong of 3 of 4; a number 0",
+              "status": "open",
+              "releaseBlocking": false,
+              "evidence": "The text leaves out that the shares do not open together."
+            },
+            {
+              "id": "AUD-024-DOC003",
+              "fixCommit": "replaced by the next fix",
+              "before": "Both errors were described by the checksum alone",
+              "after": "The values are named, but not the place a header has to stand in, and `Conflict` no longer covers an unread header at the start with a sound copy",
+              "siblings": "`ShardFile::read` leaves out the same case; docs/TECHNICAL.md is right in all 25 cells of its table",
+              "neighbours": "A start of another version before a copy that is cut, moved or without its trailer; seven headers in the place of the copy",
+              "status": "open",
+              "releaseBlocking": false,
+              "evidence": "A sound copy that is not in its place gives `Version(2)`."
+            },
+            {
+              "id": "AUD-024-DOC004",
+              "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+              "before": "The error was said to mean a change in every file alike",
+              "after": "One changed file is enough where none is spare, and the text says so",
+              "siblings": "`SetError::Padding` and `Code::join` have the same mistake: AUD-024-DOC009",
+              "neighbours": "A changed file beside a spare, a spare with a damaged block, two copies of one shard, another digest in one file and in all",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "src/file/set.rs and docs/API.md agree with the answers."
+            },
+            {
+              "id": "AUD-024-DOC005",
+              "fixCommit": "with this record",
+              "before": "One row, release with `alloc`, for four runs",
+              "after": "Three rows, each with the profile, the features and the logs of its program",
+              "siblings": "Three rows of the 0.5.0 record: AUD-024-DOC010",
+              "neighbours": "All 19 rows of the matrix agree between both files",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The rows agree with the manifests and the logs."
+            },
+            {
+              "id": "AUD-024-DOC006",
+              "fixCommit": "with this record",
+              "before": "The test left out was called a measurement",
+              "after": "It is named, with its later run",
+              "siblings": "The same sentence in the 0.5.0 record: AUD-024-DOC011",
+              "neighbours": "It is the only test of the crate with `#[ignore]`; the first later run was cut at its limit, the second passed",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The name agrees with the logs of all three sets of features."
+            },
+            {
+              "id": "AUD-024-DOC007",
+              "fixCommit": "with this record",
+              "before": "Six of seven remediation rows gave the fix commit as the verification commit",
+              "after": "All seven give `49273a4`, as the register does; the fix commits are unchanged",
+              "siblings": "The 0.5.0 record has no row that differs",
+              "neighbours": "Tree `922f4848`, which the last check read, has the sources and tests of `49273a4`",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "Remediation and register agree for all seven findings."
+            },
+            {
+              "id": "AUD-024-DOC008",
+              "fixCommit": "with this record",
+              "before": "The three checks repeated the hash of the audited tree",
+              "after": "They give the hash that the file has in the trees they read, and the audit keeps its own",
+              "siblings": "The 0.5.0 record has no checks with hashes of their own",
+              "neighbours": "Hashes of the file in `154bed3`, `ae6430c` and `922f484`",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The three hashes are equal and are the one written."
+            }
+          ],
+          "findings": [
+            {
+              "id": "AUD-024-DOC009",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "Padding that is not zeros is said to show how the set was written",
+              "severity": "low",
+              "status": "open",
+              "origin": "existing",
+              "area": "documentation",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "The answers are right.",
+              "evidence": "src/file/set.rs:155 · src/code/owned.rs:180 · docs/API.md:1070 · docs/TECHNICAL.md:31",
+              "reproduction": "Data `abcdefg`, k = 3, blocks of 3 bytes: replace file 2 by one with the bytes `g`, 0, `X` under the same facts and rebuild from files 0, 1 and 2. Give `Code::join` shards of the right length with one wrong byte of padding.",
+              "expected": "The texts say what the answer establishes.",
+              "observed": "Every file reads whole and the answers are `SetError::Padding` and `CodeError::Length`. The texts say that the set was not written by the rules of the format and that the data has another length.",
+              "impact": "Who reads them discards all files, or looks for another length, where one file was changed.",
+              "recommendedFix": "Name the changed file beside the other causes, in all four places.",
+              "requiredVerification": "The four texts agree with both answers.",
+              "relatedIds": [
+                "AUD-024-DOC004"
+              ],
+              "originEvidence": "The sentences are in the tag v0.5.1 and have the cause of AUD-024-DOC004."
+            },
+            {
+              "id": "AUD-024-DOC010",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "Three rows of the 0.5.0 record combine two builds for WebAssembly too",
+              "severity": "low",
+              "status": "open",
+              "origin": "existing",
+              "area": "report",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "The checks ran and their results stand.",
+              "evidence": "docs/audits/0.5.0.md, the target matrices of AUD-019, AUD-021 and AUD-022, and their twins in json/0.5.0.json",
+              "reproduction": "Compare the rows with wasm/Cargo.toml, with the manifests of the programs and with the logs `wasm-node`, `files-build-wasm` and `aud021-build-wasm`.",
+              "expected": "Each result stands beside the profile and the features of the program that gave it.",
+              "observed": "One row, `release, alloc`, holds the checks of wasm/, which has the default features, and the piles of files of a program built with `alloc` in the development profile.",
+              "impact": "A reader cannot tell which checks ran against which build.",
+              "recommendedFix": "Split the rows as in the record of 0.5.1.",
+              "requiredVerification": "Every row agrees with its manifest and its log.",
+              "relatedIds": [
+                "AUD-024-DOC005"
+              ],
+              "originEvidence": "The rows were written with those audits; the cause is that of AUD-024-DOC005."
+            },
+            {
+              "id": "AUD-024-DOC011",
+              "category": "DOC",
+              "kind": "finding",
+              "title": "The 0.5.0 record calls the test that is left out a measurement too",
+              "severity": "low",
+              "status": "open",
+              "origin": "existing",
+              "area": "report",
+              "confirmation": "reproduced",
+              "releaseBlocking": false,
+              "releaseBlockingReason": "The other results of the row stand.",
+              "evidence": "docs/audits/0.5.0.md, the checks of AUD-022, and its twin in json/0.5.0.json",
+              "reproduction": "Compare the row of the tests with the ignored test in the logs of AUD-022.",
+              "expected": "The row names the test.",
+              "observed": "It says that a measurement is left out. The test proves the largest fields.",
+              "impact": "A reader takes a check that did not run for a benchmark.",
+              "recommendedFix": "Name the test.",
+              "requiredVerification": "The name agrees with the logs.",
+              "relatedIds": [
+                "AUD-024-DOC006"
+              ],
+              "originEvidence": "The sentence was written with that audit; the cause is that of AUD-024-DOC006."
+            }
+          ],
+          "tally": {
+            "missed": {
+              "count": 3,
+              "of": "AUD-024-DOC009: AUD-023 and AUD-024. AUD-024-DOC010 and AUD-024-DOC011: AUD-024, which read those records for earlier related cases"
+            },
+            "regressions": {
+              "count": 0,
+              "of": null
+            },
+            "closedWrongly": {
+              "count": 2,
+              "of": "AUD-024-DOC002 and AUD-024-DOC003: their fixes, set back to `open` by this check"
+            },
+            "unfounded": {
+              "count": 0,
+              "of": null
+            }
+          },
+          "checks": [
+            {
+              "check": "A probe of the reviewer for the shares, the headers and the sets",
+              "outcome": "passed",
+              "evidence": "7 tests whose printed answers were read against the texts"
+            },
+            {
+              "check": "The programs of AUD-024",
+              "outcome": "passed",
+              "evidence": "4 checks with 810 round trips, and the 10 examples of the documents"
+            },
+            {
+              "check": "Tests in debug",
+              "outcome": "passed",
+              "evidence": "with `protect` 58 unit tests (1 left out), 205 of the suite, 15 strict, the secret pages, the full heap, 3 of the documentation; with `alloc` 53 and 204; without an allocator 33"
+            },
+            {
+              "check": "Clippy with warnings denied on x86-64 Linux for three sets of features; formatting; documentation",
+              "outcome": "passed",
+              "evidence": "no warning; the changes in src and tests are comments only"
+            }
+          ],
+          "limitations": [
+            "The strict forms of the probed calls were read, not run.",
+            "The reviewer did not read the records of 0.1.0 to 0.4.0. A search of them for the rows of AUD-024-DOC010 and the sentence of AUD-024-DOC011 found no further case.",
+            "Only comments, documents and records changed, so the other targets, release builds, Miri and fuzzing were not repeated."
+          ],
+          "commands": [
+            {
+              "name": "lints",
+              "command": "$H/heavy single 2G 8m -- bash $W/lints.sh",
+              "start": "2026-12-31T02:31:46Z",
+              "end": "2026-12-31T02:31:48Z",
+              "exitCode": 0,
+              "logSha256": "16ea45cfece39df45e4a99a6d1b145d8e402f6719c95ec90dd24b6262dc2bb5f"
+            },
+            {
+              "name": "tests-protect",
+              "command": "$H/heavy build 2G 10m -- bash $W/t-protect.sh",
+              "start": "2026-12-31T02:31:48Z",
+              "end": "2026-12-31T02:32:04Z",
+              "exitCode": 0,
+              "logSha256": "ac58bde7dc2e34cc5897cd389f56497c09d7f9ec6322bef0a0de843eb5b75b60"
+            },
+            {
+              "name": "tests-alloc-none",
+              "command": "$H/heavy single 2G 10m -- bash $W/t-nodefault.sh",
+              "start": "2026-12-31T02:31:48Z",
+              "end": "2026-12-31T02:33:00Z",
+              "exitCode": 0,
+              "logSha256": "7f601edb5d10b4ffa2217aa1d9a8ed08dd191273f143fcca3ee6290d411e2088"
+            },
+            {
+              "name": "harness",
+              "command": "$H/heavy single 1G 5m -- bash $W/harness.sh",
+              "start": "2026-12-31T02:31:48Z",
+              "end": "2026-12-31T02:32:03Z",
+              "exitCode": 0,
+              "logSha256": "b97ab9a4582cc4eb27d8f7cff06fa5e8c98073adcdc4527329bd04b034add7bd"
+            }
+          ]
+        },
+        {
+          "id": "AUD-024-R2",
+          "date": "2026-12-31",
+          "reviewer": {
+            "name": "Claude",
+            "model": "claude-opus-5-6",
+            "reasoningEffort": null
+          },
+          "snapshot": {
+            "commit": "55ca5ef57b1d7af4e047e09d474b336b351812bc",
+            "workingTree": {
+              "state": "the fixes after AUD-024-R1, not in the history as they were read",
+              "tree": "4a8bbaffcca318ab7c41b34f477acef8abb46e52"
+            }
+          },
+          "procedureHashes": {
+            "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+            "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+            "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+            "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+            "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+            "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+            "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+            "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+            "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7"
+          },
+          "scope": "The two findings that AUD-024-R1 left open, its three new ones, every sentence their fixes touch and the siblings of those.",
+          "verdict": "PASS",
+          "decision": "Four of the five fixes hold. The texts on the errors of the shard file still left out two conditions, so AUD-024-DOC003 stays open. No new finding.",
+          "head": "`55ca5ef` + edits",
+          "tree": "`55ca5ef57b1d7af4e047e09d474b336b351812bc` with the fixes, git tree `4a8bbaffcca318ab7c41b34f477acef8abb46e52`.",
+          "who": "Claude, `claude-opus-5-6`, reasoning effort not recorded: the reviewer of AUD-024-R1, who wrote none of the fixes. No person took part.",
+          "results": [
+            {
+              "id": "AUD-024-DOC002",
+              "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+              "before": "The new text gave `Unknown` to shares that are all right",
+              "after": "It starts from shares that do not open together",
+              "siblings": "docs/TECHNICAL.md and the changelog say the same",
+              "neighbours": "The rule as written gives the report's answer in 25 cases: k from 1 to 5, GF(2^16), none to k + 1 wrong shares",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The rule in the texts gives the answers of `Sharing::report`."
+            },
+            {
+              "id": "AUD-024-DOC003",
+              "fixCommit": "replaced by the next fix",
+              "before": "The place of a header was missing",
+              "after": "It is named, but `Conflict` does not ask for the checksum of the unread header, and `Version` counts the place of the copy also after a start that does not hold",
+              "siblings": "`Unsupported` and `ShardFile::read` need the same words",
+              "neighbours": "1,521 files of 13 kinds of header at each end, three trailers and three lengths: the texts, read strictly, differ from the reader in 396",
+              "status": "open",
+              "releaseBlocking": false,
+              "evidence": "The wording proposed by AUD-024-R1 was not exact."
+            },
+            {
+              "id": "AUD-024-DOC009",
+              "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+              "before": "The texts drew one conclusion on how the set was written",
+              "after": "They name the changed file or shard beside it",
+              "siblings": "Five other texts on padding draw no conclusion",
+              "neighbours": "A wrong parity shard, a right shard under a wrong number and data one byte longer all give `Length`; two sets mixed under one identifier give `Padding`",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The four texts agree with both answers."
+            },
+            {
+              "id": "AUD-024-DOC010",
+              "fixCommit": "with this record",
+              "before": "Three rows held two builds each",
+              "after": "Seven rows, each with the build of its program",
+              "siblings": "No such row in the records of 0.1.0 to 0.4.0",
+              "neighbours": "The 400,000 piles in WebAssembly have no log of their own, and the row says so",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "All 57 rows of the three audits agree between both files, and with the manifests and logs that were kept."
+            },
+            {
+              "id": "AUD-024-DOC011",
+              "fixCommit": "with this record",
+              "before": "The test left out was called a measurement",
+              "after": "It is named",
+              "siblings": "The wording is in no other record",
+              "neighbours": "The logs show the same test in all three sets of features, in debug and release",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The name agrees with the logs of AUD-022."
+            }
+          ],
+          "findings": [],
+          "tally": {
+            "missed": {
+              "count": 0,
+              "of": null
+            },
+            "regressions": {
+              "count": 0,
+              "of": null
+            },
+            "closedWrongly": {
+              "count": 1,
+              "of": "AUD-024-DOC003: its second fix, which followed the wording proposed by AUD-024-R1"
+            },
+            "unfounded": {
+              "count": 0,
+              "of": null
+            }
+          },
+          "checks": [
+            {
+              "check": "A second probe of the reviewer for shares, headers and padding",
+              "outcome": "passed",
+              "evidence": "7 tests; a rule written from the proposed texts gives the reader's answer for all 1,521 files"
+            },
+            {
+              "check": "The programs of AUD-024",
+              "outcome": "passed",
+              "evidence": "4 checks with 810 round trips, and the 10 examples of the documents"
+            },
+            {
+              "check": "Tests in debug",
+              "outcome": "passed",
+              "evidence": "with `protect` 58 unit tests (1 left out), 205 of the suite, 15 strict, the secret pages, the full heap, 3 of the documentation; with `alloc` 53 and 204; without an allocator 33"
+            },
+            {
+              "check": "Clippy with warnings denied on x86-64 Linux for three sets of features; formatting; documentation",
+              "outcome": "passed",
+              "evidence": "no warning; the changes in src and tests are comments only"
+            }
+          ],
+          "limitations": [
+            "The 400,000 piles were not run again.",
+            "The 1,521 files have identifiers of one or two bytes, no digest and one shape of shard.",
+            "Only comments, documents and records changed, so the other targets, release builds, Miri and fuzzing were not repeated."
+          ],
+          "commands": [
+            {
+              "name": "lints-r2",
+              "command": "$H/heavy single 2G 8m -- bash $W/lints.sh",
+              "start": "2026-12-31T02:40:48Z",
+              "end": "2026-12-31T02:40:50Z",
+              "exitCode": 0,
+              "logSha256": "a550e03de9ac4c3614b66ad470d2bca6ae876024db97f181b2c1b8a1433ccdd8"
+            },
+            {
+              "name": "tests-protect-r2",
+              "command": "$H/heavy build 2G 10m -- bash $W/t-protect.sh",
+              "start": "2026-12-31T02:40:50Z",
+              "end": "2026-12-31T02:41:11Z",
+              "exitCode": 0,
+              "logSha256": "5c8752572de4f20cc9c59593c378853b78727c4b9bff855cb4da417744f73abf"
+            },
+            {
+              "name": "tests-alloc-none-r2",
+              "command": "$H/heavy single 2G 10m -- bash $W/t-nodefault.sh",
+              "start": "2026-12-31T02:40:50Z",
+              "end": "2026-12-31T02:41:17Z",
+              "exitCode": 0,
+              "logSha256": "39b67a84d07791ebc9a7ceba60549219958485a9e5957d632736bece22c8da75"
+            },
+            {
+              "name": "harness-r2",
+              "command": "$H/heavy single 1G 5m -- bash $W/harness.sh",
+              "start": "2026-12-31T02:41:17Z",
+              "end": "2026-12-31T02:41:19Z",
+              "exitCode": 0,
+              "logSha256": "9a95a74532ecf96ee165ad425111f9399d6bdb54d0087ebcebb261e54e76dd57"
+            }
+          ]
+        },
+        {
+          "id": "AUD-024-R3",
+          "date": "2026-12-31",
+          "reviewer": {
+            "name": "Claude",
+            "model": "claude-opus-5-6",
+            "reasoningEffort": null
+          },
+          "snapshot": {
+            "commit": "55ca5ef57b1d7af4e047e09d474b336b351812bc",
+            "workingTree": {
+              "state": "the fixes after AUD-024-R2: the documentation as it is committed, the records before these checks were entered",
+              "tree": "34f2fa48b1e79d8cc07273ccfd1bb33ee460eb70"
+            }
+          },
+          "procedureHashes": {
+            "AUDIT_STANDARD.md": "ff28db10127c1bf0be5ad20d1265ba5c1c2bb7a3d5bd2db04e6afe8d3cd5a504",
+            "AUDIT_TEMPLATE.md": "e7c41d4d728676c8bd654b8c8873ef9d6d3a179f3c37478966632e92071895b3",
+            "FULL_AUDIT_GUIDE_V2.md": "ad7f6cd9042eb4c157df3653d18397766e2ba7691ffe30385e78cd1ee36e99d5",
+            "FULL_AUDIT_GUIDE_V3.md": "274868faa82d10845ba85d01e203f01b61a067776b4f36511ece507d0691575b",
+            "audit-report-major.schema.json": "c78eba7c4c871d3e9cfbd6a03846ca1d5dde157829c0370b3e4ae1988d457b2b",
+            "audit-report-rust.schema.json": "9a3c9114d1d4a2aa0eedb874b73186e583de898d712dcdb009b328287f7c3600",
+            "audit-report.schema.json": "78703a18559795a8eb3ef448fc09901895a839b2f5550dc9c6900b3418cd702d",
+            "audit-version.schema.json": "e11f7e620875d20ea137fa86d384581a6fd71387e76e30cadba31361d1ecdb76",
+            "TARGETS.md": "33287470750b15414b44e3bd2191bfc09b2d3f36e5220b34621904f634003ae7"
+          },
+          "scope": "AUD-024-DOC003 and the texts changed since AUD-024-R2.",
+          "verdict": "PASS",
+          "decision": "The last open fix holds. No new finding.",
+          "head": "`55ca5ef` + edits",
+          "tree": "`cce70d57028c2a3fea723deca2bb6694d73c2a46` with the changed records, git tree `34f2fa48b1e79d8cc07273ccfd1bb33ee460eb70`.",
+          "who": "Claude, `claude-opus-5-6`, reasoning effort not recorded: the reviewer of AUD-024-R1, who wrote none of the fixes. No person took part.",
+          "results": [
+            {
+              "id": "AUD-024-DOC003",
+              "fixCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+              "before": "`Conflict` and `Version` left out a condition each",
+              "after": "All five texts name the checksum, the values and the place",
+              "siblings": "The rows of docs/API.md on the errors and the table in docs/TECHNICAL.md agree",
+              "neighbours": "2,304 files of 16 kinds of header at each end, among them a digest, an unread flag beside a digest and an unread field with a threshold of zero, with three trailers and three lengths",
+              "status": "verified",
+              "releaseBlocking": false,
+              "evidence": "The rule in the texts gives the reader's answer for all 2,304 files."
+            }
+          ],
+          "findings": [],
+          "tally": {
+            "missed": {
+              "count": 0,
+              "of": null
+            },
+            "regressions": {
+              "count": 0,
+              "of": null
+            },
+            "closedWrongly": {
+              "count": 0,
+              "of": null
+            },
+            "unfounded": {
+              "count": 0,
+              "of": null
+            }
+          },
+          "checks": [
+            {
+              "check": "The reviewer's probe with three more kinds of header",
+              "outcome": "passed",
+              "evidence": "the rule written from the texts gives the reader's answer for all 2,304 files"
+            },
+            {
+              "check": "The programs of AUD-024",
+              "outcome": "passed",
+              "evidence": "4 checks with 810 round trips, and the 10 examples of the documents"
+            },
+            {
+              "check": "Tests in debug",
+              "outcome": "passed",
+              "evidence": "with `protect` 58 unit tests (1 left out), 205 of the suite, 15 strict, the secret pages, the full heap, 3 of the documentation; with `alloc` 53 and 204; without an allocator 33"
+            },
+            {
+              "check": "Clippy with warnings denied on x86-64 Linux for three sets of features; formatting; documentation",
+              "outcome": "passed",
+              "evidence": "no warning; the changes in src and tests are comments only"
+            }
+          ],
+          "limitations": [
+            "The files of the probe have one shape of shard, 9 bytes in blocks of 4.",
+            "Only comments, documents and records changed, so the other targets, release builds, Miri and fuzzing were not repeated."
+          ],
+          "commands": [
+            {
+              "name": "lints-r3",
+              "command": "$H/heavy single 2G 8m -- bash $W/lints.sh",
+              "start": "2026-12-31T02:45:27Z",
+              "end": "2026-12-31T02:45:30Z",
+              "exitCode": 0,
+              "logSha256": "2365ab68239019705285d13825c4c0107e100a813da414448c6d66e5f0cc8a6f"
+            },
+            {
+              "name": "tests-protect-r3",
+              "command": "$H/heavy build 2G 10m -- bash $W/t-protect.sh",
+              "start": "2026-12-31T02:45:30Z",
+              "end": "2026-12-31T02:46:17Z",
+              "exitCode": 0,
+              "logSha256": "58969f69598bcd05102e3791258fd434762dd2229e8504db7490c6bbfecd0a91"
+            },
+            {
+              "name": "tests-alloc-none-r3",
+              "command": "$H/heavy single 2G 10m -- bash $W/t-nodefault.sh",
+              "start": "2026-12-31T02:45:30Z",
+              "end": "2026-12-31T02:46:22Z",
+              "exitCode": 0,
+              "logSha256": "35881aaa97134583ba8b3ba06d2585ae817073c26df719ed6ae0d985aed70a6d"
+            },
+            {
+              "name": "harness-r3",
+              "command": "$H/heavy single 1G 5m -- bash $W/harness.sh",
+              "start": "2026-12-31T02:46:22Z",
+              "end": "2026-12-31T02:46:24Z",
+              "exitCode": 0,
+              "logSha256": "21383fd0e258d5418dd6ae4600a0252a26db90d9f546f09755d01ea7ff0008ca"
             }
           ]
         }
@@ -2990,6 +5044,176 @@
         "AUD-023-ARC005"
       ],
       "evidence": "docs/audits/harnesses/0.5.1/AUD-023/README.md:5,11 · Fixed: The guide agrees with the program and its output. The fix is in the commit that brings this record."
+    },
+    {
+      "id": "AUD-024-DOC001",
+      "severity": "low",
+      "status": "verified",
+      "title": "The index example describes a first match as the original index",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [
+        "cce70d57028c2a3fea723deca2bb6694d73c2a46"
+      ],
+      "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+      "relatedIds": [],
+      "evidence": "docs/API.md:766–778 and tests/suite/examples.rs:30–42. AUD-024 checks.rs, the_first_matching_index_need_not_be_the_original_index. Fixed: docs/API.md and tests/suite/examples.rs agree with the example's answer."
+    },
+    {
+      "id": "AUD-024-DOC002",
+      "severity": "low",
+      "status": "verified",
+      "title": "One spare share can leave more than one explanation",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [
+        "cce70d57028c2a3fea723deca2bb6694d73c2a46"
+      ],
+      "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+      "relatedIds": [],
+      "evidence": "docs/API.md:181,209 and src/sharing.rs:225–228,266–282. tests/suite/shares.rs:244–256. Fixed: The rule in the texts gives the answers of `Sharing::report`."
+    },
+    {
+      "id": "AUD-024-DOC003",
+      "severity": "low",
+      "status": "verified",
+      "title": "The Version and Conflict descriptions equate a valid checksum with a usable header",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [
+        "cce70d57028c2a3fea723deca2bb6694d73c2a46"
+      ],
+      "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+      "relatedIds": [],
+      "evidence": "src/file.rs:74–84, src/file/header.rs:335–342,381–392 and src/file/reading.rs:242–252,272–279. docs/TECHNICAL.md:112–122. AUD-024 checks.rs, a_checksum_alone_does_not_make_a_header_usable. Fixed: The rule in the texts gives the reader's answer for all 2,304 files."
+    },
+    {
+      "id": "AUD-024-DOC004",
+      "severity": "low",
+      "status": "verified",
+      "title": "A digest mismatch does not imply that every file changed",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [
+        "cce70d57028c2a3fea723deca2bb6694d73c2a46"
+      ],
+      "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+      "relatedIds": [],
+      "evidence": "docs/API.md:1069 and src/file/set.rs:158–160,430–442,769–793. AUD-024 checks.rs, one_changed_data_shard_can_give_a_digest_error. Fixed: src/file/set.rs and docs/API.md agree with the answers."
+    },
+    {
+      "id": "AUD-024-DOC005",
+      "severity": "low",
+      "status": "verified",
+      "title": "The AUD-023 WebAssembly row combines two different configurations",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [],
+      "evidence": "docs/audits/0.5.1.md:267 and docs/audits/json/0.5.1.json:904–916,1329–1330. wasm/Cargo.toml:7–8 and docs/audits/harnesses/0.5.0/AUD-019/shard_files/Cargo.toml:18–27. Fixed: The rows agree with the manifests and the logs. The fix is in the commit that brings this record."
+    },
+    {
+      "id": "AUD-024-DOC006",
+      "severity": "low",
+      "status": "verified",
+      "title": "The ordinary test summary names the wrong ignored test",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [],
+      "evidence": "docs/audits/0.5.1.md:214,491, AUD-023 results in JSON, src/field/proof.rs:130–137 and the field-proof-again log. Fixed: The name agrees with the logs of all three sets of features. The fix is in the commit that brings this record."
+    },
+    {
+      "id": "AUD-024-DOC007",
+      "severity": "low",
+      "status": "verified",
+      "title": "Six fixes have two unexplained verification revisions",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [],
+      "evidence": "docs/audits/json/0.5.1.json:673–718,2757–2869 and docs/audits/0.5.1.md:22–28. previous.json, mismatchedRevisions. Fixed: Remediation and register agree for all seven findings. The fix is in the commit that brings this record."
+    },
+    {
+      "id": "AUD-024-DOC008",
+      "severity": "low",
+      "status": "verified",
+      "title": "Three follow-ups repeat the earlier TARGETS.md hash",
+      "foundIn": {
+        "auditId": "AUD-024",
+        "commit": "8e1548590fa1f06bd8c10b761ac8521936ab2131"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [],
+      "evidence": "docs/audits/json/0.5.1.json, procedureHashes for AUD-023-R1 through R3. docs/audits/TARGETS.md:17. previous.json records both hashes for each tree. Fixed: The three hashes are equal and are the one written. The fix is in the commit that brings this record."
+    },
+    {
+      "id": "AUD-024-DOC009",
+      "severity": "low",
+      "status": "verified",
+      "title": "Padding that is not zeros is said to show how the set was written",
+      "foundIn": {
+        "auditId": "AUD-024-R1",
+        "commit": "55ca5ef57b1d7af4e047e09d474b336b351812bc"
+      },
+      "fixCommits": [
+        "cce70d57028c2a3fea723deca2bb6694d73c2a46"
+      ],
+      "verificationCommit": "cce70d57028c2a3fea723deca2bb6694d73c2a46",
+      "relatedIds": [
+        "AUD-024-DOC004"
+      ],
+      "evidence": "src/file/set.rs:155 · src/code/owned.rs:180 · docs/API.md:1070 · docs/TECHNICAL.md:31. Fixed: The four texts agree with both answers."
+    },
+    {
+      "id": "AUD-024-DOC010",
+      "severity": "low",
+      "status": "verified",
+      "title": "Three rows of the 0.5.0 record combine two builds for WebAssembly too",
+      "foundIn": {
+        "auditId": "AUD-024-R1",
+        "commit": "55ca5ef57b1d7af4e047e09d474b336b351812bc"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [
+        "AUD-024-DOC005"
+      ],
+      "evidence": "docs/audits/0.5.0.md, the target matrices of AUD-019, AUD-021 and AUD-022, and their twins in json/0.5.0.json. Fixed: All 57 rows of the three audits agree between both files, and with the manifests and logs that were kept. The fix is in the commit that brings this record."
+    },
+    {
+      "id": "AUD-024-DOC011",
+      "severity": "low",
+      "status": "verified",
+      "title": "The 0.5.0 record calls the test that is left out a measurement too",
+      "foundIn": {
+        "auditId": "AUD-024-R1",
+        "commit": "55ca5ef57b1d7af4e047e09d474b336b351812bc"
+      },
+      "fixCommits": [],
+      "verificationCommit": null,
+      "relatedIds": [
+        "AUD-024-DOC006"
+      ],
+      "evidence": "docs/audits/0.5.0.md, the checks of AUD-022, and its twin in json/0.5.0.json. Fixed: The name agrees with the logs of AUD-022. The fix is in the commit that brings this record."
     }
   ]
 }
